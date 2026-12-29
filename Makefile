@@ -1,4 +1,4 @@
-.PHONY: dev dev-build dev-down dev-restart dev-logs css-build san-generate test test-unit test-integration lint format compile clean help
+.PHONY: dev dev-build dev-down dev-restart dev-logs css-build san-generate lexicons-generate test test-unit test-integration lint format compile clean help
 
 dev: ## Start development environment
 	docker compose up
@@ -20,6 +20,9 @@ css-build: ## Build static CSS with the Tailwind standalone CLI
 
 san-generate: ## Generate or update the PKCS12 keystore using $SAN
 	bash scripts/generate-san.sh
+
+lexicons-generate: ## Regenerate lexicon YAML from the terminology asset
+	python3 scripts/generate-lexicons.py
 
 test: ## Run all tests
 	mvn --batch-mode --no-transfer-progress test

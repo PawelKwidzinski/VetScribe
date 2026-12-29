@@ -118,15 +118,15 @@ Load `assets/srw-vet-pl.csv` into ConcurrentHashMap keyed by `srwCode` (Kod_SRW)
 ---
 
 ### TASK-008: Lexicon & ASR Prompt Loaders
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Load clinical lexicon YAMLs (`species-ranges.yml`, `parameter-synonyms.yml`, `srw-synonyms.yml`, `symptom-lexicon.yml`, `asr-corrections.yml`, `whisper-prompts.yml`) fed by `assets/Baza Terminologii Weterynaryjnej dla ASR.txt` for species-conditioned norms and veterinary terminology transcription accuracy.
 
 **Acceptance Criteria**:
-- [ ] species-ranges.yml, parameter-synonyms.yml, srw-synonyms.yml, symptom-lexicon.yml, asr-corrections.yml, whisper-prompts.yml loaders present
-- [ ] whisper-prompts.yml fed by assets/Baza Terminologii Weterynaryjnej dla ASR.txt
-- [ ] read-only lookup maps for ASR normalization and metric extraction species norms; Other wide conservative bands supported
+- [x] species-ranges.yml, parameter-synonyms.yml, srw-synonyms.yml, symptom-lexicon.yml, asr-corrections.yml, whisper-prompts.yml loaders present
+- [x] whisper-prompts.yml fed by assets/Baza Terminologii Weterynaryjnej dla ASR.txt
+- [x] read-only lookup maps for ASR normalization and metric extraction species norms; Other wide conservative bands supported
 
 **Blocked by**: TASK-003
 **Blocks**: TASK-011, TASK-019, TASK-027, TASK-028
