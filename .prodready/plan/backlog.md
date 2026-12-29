@@ -610,15 +610,15 @@ Implement GET `/api/diagnosis/catalog` paginated catalog listing and GET `/api/d
 ---
 
 ### TASK-038: Diagnosis Code Validation & Grounded Codes Backend (US-020 coding backend)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/diagnosis-codes` validating SRW code against catalog rejecting unknown `DIAGNOSIS_CODE_UNKNOWN`, storing validated DiagnosisCodeEntry derived fields; GET `/api/sessions/{sessionId}/diagnosis-codes` returns grounded codes for 1:1 approved export.
 
 **Acceptance Criteria**:
-- [ ] POST diagnosis-codes validates srwCode against catalog and creates DiagnosisCodeEntry with derived veNomCode/officialPolishName/latinName/species validated=true
-- [ ] Unknown diagnosis code rejected with DIAGNOSIS_CODE_UNKNOWN error
-- [ ] GET diagnosis-codes returns validated grounded diagnosis codes available 1:1 in approved export; approved session edit attempt returns 403 SOAP_APPROVED_LOCKED
+- [x] POST diagnosis-codes validates srwCode against catalog and creates DiagnosisCodeEntry with derived veNomCode/officialPolishName/latinName/species validated=true
+- [x] Unknown diagnosis code rejected with DIAGNOSIS_CODE_UNKNOWN error
+- [x] GET diagnosis-codes returns validated grounded diagnosis codes available 1:1 in approved export; approved session edit attempt returns 403 SOAP_APPROVED_LOCKED
 
 **Blocked by**: TASK-006, TASK-007, TASK-037
 **Blocks**: TASK-039, TASK-041, TASK-043
