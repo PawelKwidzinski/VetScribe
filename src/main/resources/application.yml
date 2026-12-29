@@ -36,6 +36,9 @@ vetassistant:
     compute-placement: "${WHISPER_COMPUTE_PLACEMENT:Vulkan}"
     timeout: "${WHISPER_TIMEOUT_SECONDS:60}s"
     no-fallback: "${WHISPER_NO_FALLBACK:true}"
+  vad:
+    model-path: "${SILERO_VAD_MODEL_PATH:/app/models/silero_vad.onnx}"
+    spectral-fallback: "${SILERO_VAD_SPECTRAL_FALLBACK:true}"
   bielik:
     model-path: "${BIELIK_MODEL_PATH:/app/models/Bielik-11B-v3.2-Instruct.Q4_K_M.gguf}"
     model-alias: "${BIELIK_MODEL_ALIAS:bielik-11b}"

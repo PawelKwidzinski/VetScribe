@@ -13,6 +13,7 @@ public class VetAssistantProperties {
     private Hardware hardware = new Hardware();
     private Whisper whisper = new Whisper();
     private Bielik bielik = new Bielik();
+    private Vad vad = new Vad();
 
     @Getter
     @Setter
@@ -30,6 +31,13 @@ public class VetAssistantProperties {
         private ComputePlacement computePlacement = ComputePlacement.VULKAN;
         private Duration timeout = Duration.ofSeconds(60);
         private boolean noFallback = true;
+    }
+
+    @Getter
+    @Setter
+    public static class Vad {
+        private String modelPath = "/app/models/silero_vad.onnx";
+        private boolean spectralFallback = true;
     }
 
     @Getter

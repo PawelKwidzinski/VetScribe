@@ -283,15 +283,15 @@ Implement POST `/api/sessions/clinician-note` creating a new AWAITING_APPROVAL s
 ## Sprint 3: Transcription & SOAP Synthesis
 
 ### TASK-018: Silero VAD v5 ONNX Runtime Integration + Spectral Fallback (US-007 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Integrate Silero VAD v5 via ONNX Runtime 1.20.0 (`silero_vad.onnx`, 32 ms frames) with spectral fallback; segment speech utterances using pre-roll 250 ms, min-speech 300 ms, silence-flush 900 ms, max-segment 10 s from per-room ring buffer queue.
 
 **Acceptance Criteria**:
-- [ ] Silero VAD v5 via ONNX Runtime 1.20.0 `silero_vad.onnx` with 32 ms frames + spectral fallback
-- [ ] Utterance segmentation thresholds pre-roll 250 ms, min-speech 300 ms, silence-flush 900 ms, max-segment 10 s
-- [ ] VAD consumes per-room ring buffer queue and emits speech segments for incremental ASR
+- [x] Silero VAD v5 via ONNX Runtime 1.20.0 `silero_vad.onnx` with 32 ms frames + spectral fallback
+- [x] Utterance segmentation thresholds pre-roll 250 ms, min-speech 300 ms, silence-flush 900 ms, max-segment 10 s
+- [x] VAD consumes per-room ring buffer queue and emits speech segments for incremental ASR
 
 **Blocked by**: TASK-003, TASK-015
 **Blocks**: TASK-019, TASK-020, TASK-025, TASK-046
