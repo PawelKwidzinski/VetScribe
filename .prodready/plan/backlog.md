@@ -447,15 +447,15 @@ Implement deterministic species-conditioned extraction of Row 1 Basic metrics fr
 ---
 
 ### TASK-028: Deterministic Species-Conditioned Row 2 Extended Metric Extraction (US-012 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement deterministic species-conditioned extraction of Row 2 Extended metrics always visible in chip verification; condition Dog/Cat norms, use wide conservative bands for rabbits/exotics under Other, exclude SpO2 from crucial chip set.
 
 **Acceptance Criteria**:
-- [ ] Row 2 extended metrics extracted and always visible: CRT s, mucous membranes, dehydration %, BCS 1-9, MCS 1-9, systolic BP mmHg Dog/Other, lymph nodes, heart auscultation Levine I-VI murmur grade ("Serce"), lung auscultation, abdomen, head & oral cavity, skin & coat
-- [ ] Species norms Dog/Cat conditioning; rabbits/exotics under Other use wide conservative review bands; deterministic parsing preserves decimal separators without numeric/decimal shift errors
-- [ ] SpO2 deliberately excluded as crucial chip; available only as custom parameter chip
+- [x] Row 2 extended metrics extracted and always visible: CRT s, mucous membranes, dehydration %, BCS 1-9, MCS 1-9, systolic BP mmHg Dog/Other, lymph nodes, heart auscultation Levine I-VI murmur grade ("Serce"), lung auscultation, abdomen, head & oral cavity, skin & coat
+- [x] Species norms Dog/Cat conditioning; rabbits/exotics under Other use wide conservative review bands; deterministic parsing preserves decimal separators without numeric/decimal shift errors
+- [x] SpO2 deliberately excluded as crucial chip; available only as custom parameter chip
 
 **Blocked by**: TASK-006, TASK-008, TASK-011, TASK-021, TASK-025, TASK-027
 **Blocks**: TASK-029, TASK-030

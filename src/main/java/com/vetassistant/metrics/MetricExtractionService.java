@@ -170,7 +170,8 @@ public final class MetricExtractionService {
         }
         String lower = transcript.toLowerCase(Locale.ROOT);
         String bestLabel = null;
-        int bestLength = -1;
+        String bestSpoken = null;
+        int bestScore = -1;
         for (String section : List.of("normalFindings", "abnormalFindings")) {
             if (!(entry.get(section) instanceof List<?> findings)) {
                 continue;
@@ -180,13 +181,40 @@ public final class MetricExtractionService {
                     continue;
                 }
                 String spoken = String.valueOf(values.get("spoken")).toLowerCase(Locale.ROOT);
-                if (lower.contains(spoken) && spoken.length() > bestLength) {
-                    bestLength = spoken.length();
-                    bestLabel = String.valueOf(values.get("clinicalLabel"));
+                int matchingWords = matchingWords(spoken, lower);
+                if (matchingWords >= 2 || lower.contains(spoken)) {
+                    int score = matchingWords * 1000 + spoken.length();
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestLabel = String.valueOf(values.get("clinicalLabel"));
+                        bestSpoken = spoken;
+                    }
                 }
             }
         }
-        return bestLabel;
+        if (bestLabel == null) {
+            return null;
+        }
+        int labelMatches = matchingWords(bestLabel, lower);
+        int spokenMatches = matchingWords(bestSpoken, lower);
+        return labelMatches >= spokenMatches ? bestLabel : bestSpoken;
+    }
+
+    private int matchingWords(String spoken, String transcript) {
+        int matches = 0;
+        for (String word : spoken.split("[^\\p{L}\\p{N}]+")) {
+            if (word.length() >= 3
+                    && Pattern.compile(
+                                    "(?<![\\p{L}\\p{N}])"
+                                            + Pattern.quote(word)
+                                            + "(?![\\p{L}\\p{N}])",
+                                    PATTERN_FLAGS)
+                            .matcher(transcript)
+                            .find()) {
+                matches++;
+            }
+        }
+        return matches;
     }
 
     private ClinicalMetric toMetric(
