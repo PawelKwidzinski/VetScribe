@@ -656,16 +656,15 @@ Build Screen 3 ApprovalControls with explicit clinician approve button and expor
 ---
 
 ### TASK-041: Approved Dual-Format Export Payload Backend Endpoint (US-019 backend)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Blocked
-**Blocked reason**: TASK-039 is blocked; the approved export snapshot requires the mandatory approval flow.
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/sessions/{sessionId}/export` returning ExportPayload `html`, `plain` and `sectionPlain` S/O/A/P reflecting approved edits and SRW/VeNom grounded diagnosis codes; approved export snapshot purged after delivery; unapproved export rejected with `EXPORT_NOT_APPROVED`.
 
 **Acceptance Criteria**:
-- [ ] GET `/api/sessions/{sessionId}/export` returns ExportPayload with `html`, `plain`, `sectionPlain` reflecting approved edits and SRW/VeNom grounded diagnosis codes
-- [ ] Approved export snapshot purged after delivery; no persistent export files written to disk
-- [ ] Export attempt for unapproved note rejected with 403 `EXPORT_NOT_APPROVED`; export buttons disabled until clinician approval
+- [x] GET `/api/sessions/{sessionId}/export` returns ExportPayload with `html`, `plain`, `sectionPlain` reflecting approved edits and SRW/VeNom grounded diagnosis codes
+- [x] Approved export snapshot purged after delivery; no persistent export files written to disk
+- [x] Export attempt for unapproved note rejected with 403 `EXPORT_NOT_APPROVED`; export buttons disabled until clinician approval
 
 **Blocked by**: TASK-005, TASK-030, TASK-032, TASK-038, TASK-039
 **Blocks**: TASK-042

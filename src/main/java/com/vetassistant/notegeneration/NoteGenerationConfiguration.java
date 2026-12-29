@@ -54,6 +54,13 @@ public class NoteGenerationConfiguration {
     }
 
     @Bean
+    ApprovedExportService approvedExportService(
+            SessionRepository sessionRepository,
+            ApprovedExportSnapshotRepository snapshotRepository) {
+        return new ApprovedExportService(sessionRepository, snapshotRepository);
+    }
+
+    @Bean
     LlamaSidecar llamaSidecar(VetAssistantProperties properties) {
         return new LlamaCppSidecar(RestClient.builder(), properties.getBielik());
     }

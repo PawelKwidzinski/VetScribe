@@ -17,4 +17,8 @@ public class ApprovedExportSnapshotRepository {
     public Optional<ApprovedExportSnapshot> findBySessionId(UUID sessionId) {
         return Optional.ofNullable(snapshots.get(sessionId));
     }
+
+    public boolean remove(UUID sessionId, ApprovedExportSnapshot snapshot) {
+        return snapshots.remove(sessionId, snapshot);
+    }
 }
