@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.sound.sampled.AudioFileFormat;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
@@ -55,6 +56,76 @@ class AsrFixtureCalibrationUnitTest {
         assertThat(result.phantomTextRate()).isZero();
         assertThat(segments.getFirst().durationMs()).isEqualTo(100);
         assertThat(segments.getFirst().pcm()).hasSize(3_200);
+    }
+
+    @Test
+    void shouldSkipSilentFixtureBeforeInference() throws IOException {
+        Path dialogue = wav("dialogue.wav", 16_000, 1_600);
+        Path phantom = silentWav("phantom.wav", 1_600);
+        Files.writeString(Path.of(dialogue + ".txt"), "Puls");
+        AtomicInteger calls = new AtomicInteger();
+        AsrFixtureCalibration calibration =
+                new AsrFixtureCalibration(segment -> {
+                    calls.incrementAndGet();
+                    return new WhisperHypothesis("Puls", 0.1f, -0.2f, 1.1f);
+                });
+
+        AsrFixtureCalibration.Result result = calibration.evaluate(dialogue, phantom);
+
+        assertThat(result.dialogueWordRecall()).isEqualTo(1.0);
+        assertThat(result.phantomTextRate()).isZero();
+        assertThat(calls).hasValue(1);
+    }
+
+    @Test
+    void shouldApplyAsrCorrectionsWithoutReplacingInsideWords() throws IOException {
+        Path dialogue = wav("dialogue.wav", 16_000, 1_600);
+        Path phantom = wav("phantom.wav", 16_000, 1_600);
+        Files.writeString(Path.of(dialogue + ".txt"), "mocno mocz");
+        AtomicInteger calls = new AtomicInteger();
+        AsrFixtureCalibration calibration =
+                new AsrFixtureCalibration(segment -> {
+                    if (calls.getAndIncrement() == 0) {
+                        return new WhisperHypothesis("mocno moc", 0.1f, -0.2f, 1.1f);
+                    }
+                    return new WhisperHypothesis("", 0.1f, -0.2f, 1.1f);
+                });
+
+        AsrFixtureCalibration.Result result = calibration.evaluate(dialogue, phantom);
+
+        assertThat(result.dialogueWordRecall()).isEqualTo(1.0);
+        assertThat(result.phantomTextRate()).isZero();
+    }
+
+    @Test
+    void shouldNormalizeReferenceAndHypothesisConsistently() throws IOException {
+        Path dialogue = wav("dialogue.wav", 16_000, 1_600);
+        Path phantom = wav("phantom.wav", 16_000, 1_600);
+        Files.writeString(Path.of(dialogue + ".txt"), "wenter");
+        AtomicInteger calls = new AtomicInteger();
+        AsrFixtureCalibration calibration =
+                new AsrFixtureCalibration(segment -> {
+                    if (calls.getAndIncrement() == 0) {
+                        return new WhisperHypothesis("wenter", 0.1f, -0.2f, 1.1f);
+                    }
+                    return new WhisperHypothesis("", 0.1f, -0.2f, 1.1f);
+                });
+
+        AsrFixtureCalibration.Result result = calibration.evaluate(dialogue, phantom);
+
+        assertThat(result.dialogueWordRecall()).isEqualTo(1.0);
+        assertThat(result.phantomTextRate()).isZero();
+    }
+
+    private Path silentWav(String name, int frames) throws IOException {
+        byte[] pcm = new byte[frames * 2];
+        AudioFormat format = new AudioFormat(16_000, 16, 1, true, false);
+        Path path = tempDir.resolve(name);
+        try (AudioInputStream input =
+                new AudioInputStream(new ByteArrayInputStream(pcm), format, frames)) {
+            AudioSystem.write(input, AudioFileFormat.Type.WAVE, path.toFile());
+        }
+        return path;
     }
 
     private Path wav(String name, int sampleRate, int frames) throws IOException {

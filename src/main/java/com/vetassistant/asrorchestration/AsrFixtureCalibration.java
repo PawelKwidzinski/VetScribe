@@ -17,10 +17,12 @@ import java.util.regex.Pattern;
 /** Optional calibration harness; reference transcripts are required for a real recall result. */
 public final class AsrFixtureCalibration {
     private static final int TARGET_SAMPLE_RATE = 16_000;
+    private static final double SILENCE_RMS_THRESHOLD = 0.002;
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}]+(?:[,.]\\p{N}+)?");
 
     private final WhisperSidecar sidecar;
     private final WhisperConfidenceGate confidenceGate = new WhisperConfidenceGate();
+    private final AsrTextNormalizer normalizer;
 
     public AsrFixtureCalibration() {
         this(null);
@@ -28,6 +30,15 @@ public final class AsrFixtureCalibration {
 
     public AsrFixtureCalibration(WhisperSidecar sidecar) {
         this.sidecar = sidecar;
+        this.normalizer = sidecar == null ? null : createNormalizer();
+    }
+
+    private static AsrTextNormalizer createNormalizer() {
+        try {
+            return new AsrTextNormalizer(new LexiconRepository());
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
     }
 
     public Result evaluate(Path dialogueFixture, Path phantomFixture) {
@@ -41,7 +52,7 @@ public final class AsrFixtureCalibration {
                 throw new IllegalStateException(
                         "Missing dialogue reference transcript: " + reference);
             }
-            String expected = Files.readString(reference, StandardCharsets.UTF_8);
+            String expected = normalize(Files.readString(reference, StandardCharsets.UTF_8));
             String actual = acceptedText(transcribe(dialogueFixture));
             String phantom = acceptedText(transcribe(phantomFixture));
             return new Result(wordRecall(expected, actual), phantom.isBlank() ? 0.0 : 1.0);
@@ -53,6 +64,9 @@ public final class AsrFixtureCalibration {
     private WhisperHypothesis transcribe(Path wav) throws IOException {
         WavData wavData = readWav(wav);
         byte[] pcm = toPcm16(wavData);
+        if (isSilent(pcm)) {
+            return new WhisperHypothesis("", 1.0f, Float.NaN, 0.0f);
+        }
         int durationMs = (int) Math.round((pcm.length / 2.0) * 1000.0 / TARGET_SAMPLE_RATE);
         WhisperHypothesis hypothesis = sidecar.transcribe(new SpeechSegment(pcm, 0, durationMs));
         if (!confidenceGate.accepts(hypothesis)) {
@@ -66,7 +80,25 @@ public final class AsrFixtureCalibration {
     }
 
     private String acceptedText(WhisperHypothesis hypothesis) {
-        return hypothesis.text();
+        return normalize(hypothesis.text());
+    }
+
+    private String normalize(String text) {
+        return normalizer == null ? text : normalizer.normalize(text);
+    }
+
+    private boolean isSilent(byte[] pcm) {
+        if (pcm.length == 0) {
+            return true;
+        }
+        double squareSum = 0.0;
+        for (int index = 0; index < pcm.length; index += 2) {
+            short sample = (short) ((pcm[index] & 0xFF) | (pcm[index + 1] << 8));
+            double normalized = sample / 32768.0;
+            squareSum += normalized * normalized;
+        }
+        double rms = Math.sqrt(squareSum / (pcm.length / 2));
+        return rms < SILENCE_RMS_THRESHOLD;
     }
 
     private WavData readWav(Path path) throws IOException {

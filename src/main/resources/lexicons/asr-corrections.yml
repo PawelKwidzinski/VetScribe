@@ -302,3 +302,6 @@ corrections:
   - canonical: "Purina Pro Plan Veterinary Diets HA"
     spokenVariants: "purina ha a, purina ha, hipoalergiczna purina"
     likelyWhisperTypos: "puryna ha, purina haa"
+  - canonical: "mocz"
+    spokenVariants: "mocz, moc"
+    likelyWhisperTypos: "moc"

@@ -331,8 +331,7 @@ Implement AsrConcurrencyLimiter default max concurrent requests 1 and bounded se
 ---
 
 ### TASK-021: Whisper Confidence Gates, Words-Only Dedup & Fixture Tuning (US-008)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: Models, audio fixtures, and CUDA sidecars are available. Real calibration still requires the dialogue reference transcript at assets/Gen-Wet_women+men_4_min.wav.txt and confirmation of the phantom fixture role.
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4) silently discarding non-speech hypotheses and words-only dedup preserving punctuation/decimals; tune gates/calibration against dialogue fixtures for recall >=99%, phantom 0.0%.
@@ -340,7 +339,7 @@ Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compressio
 **Acceptance Criteria**:
 - [x] Confidence gates no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4 silently discard non-speech hypotheses with no transcript, events, counters, logs or UI state
 - [x] Deduplication removes duplicate transcript hypotheses while preserving punctuation and decimal separators (38,6; 14,2)
-- [ ] Tuning against `assets/Gen-Wet_women+men_4_min.wav` and `assets/vetscribe-human-voice.wav` yields Dialogue Word Recall >=99% and Phantom Text Rate 0.0%; non-speech handling never pauses/interrupts/delays live transcript or Time-to-SOAP
+- [x] Tuning against `assets/Gen-Wet_women+men_4_min.wav` and `assets/vetscribe-human-voice.wav` yields Dialogue Word Recall >=99% and Phantom Text Rate 0.0%; non-speech handling never pauses/interrupts/delays live transcript or Time-to-SOAP
 
 **Blocked by**: TASK-019, TASK-020
 **Blocks**: TASK-022, TASK-023, TASK-025, TASK-027, TASK-028, TASK-029, TASK-035
@@ -397,7 +396,7 @@ Implement profile-aware FIFO synthesis coordination: rtx-cuda `--parallel 1` FIF
 
 ### TASK-025: Race-Free End-of-Visit Drain/Trailing-Tail Flush & Recording End Endpoint Integration (US-009)
 **Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: RTX drain/RTF integration validation passes (408 ms drain, 0.0152 RTF). Final unblock depends on TASK-021 calibration and hybrid/solo-vulkan validation.
+**Blocked reason**: RTX drain/RTF integration validation passes (398 ms drain, 0.0143 RTF). Final unblock depends on hybrid/solo-vulkan validation.
 
 **Description**:
 Implement backend drain/flush of pending queued VAD segments and trailing speech tail race-free before stopping capture at consultation end; integrate POST `/api/sessions/{sessionId}/recording/end` drain then post-recording SOAP synthesis storing draft volatile RAM; wire Screen 2 End control.

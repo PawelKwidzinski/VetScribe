@@ -83,14 +83,26 @@ public final class WhisperCppSidecar implements WhisperSidecar {
             float noSpeechProbability = 0.0f;
             float logProbability = Float.POSITIVE_INFINITY;
             float compressionRatio = 0.0f;
+            StringBuilder reconstructedText = new StringBuilder();
+            boolean hasWordTimestamps = false;
             for (JsonNode segment : segments) {
+                String segmentText = segment.path("text").asText("");
+                JsonNode words = segment.path("words");
+                if (words.isArray() && !words.isEmpty()) {
+                    hasWordTimestamps = true;
+                    for (JsonNode word : words) {
+                        reconstructedText.append(word.path("word").asText(""));
+                    }
+                } else {
+                    reconstructedText.append(segmentText);
+                }
                 noSpeechProbability =
                         Math.max(noSpeechProbability, metric(segment, "no_speech_prob"));
                 logProbability = Math.min(logProbability, metric(segment, "avg_logprob"));
-                compressionRatio =
-                        Math.max(
-                                compressionRatio,
-                                compressionRatio(segment.path("text").asText("")));
+                compressionRatio = Math.max(compressionRatio, compressionRatio(segmentText));
+            }
+            if (hasWordTimestamps) {
+                text = reconstructedText.toString();
             }
             return new WhisperHypothesis(
                     text, noSpeechProbability, logProbability, compressionRatio);

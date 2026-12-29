@@ -80,4 +80,22 @@ class WhisperCppSidecarTest {
         assertThat(result.compressionRatio()).isGreaterThan(2.4f);
         server.verify();
     }
+
+    @Test
+    void shouldReconstructTextFromWordTimestamps() throws IOException {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        RestClient client = builder.baseUrl("http://whisper.test").build();
+        server.expect(requestTo("http://whisper.test/inference"))
+                .andRespond(
+                        withSuccess(
+                                "{\"text\":\"zj\\nadł\",\"segments\":[{\"text\":\"zj\\nadł\",\"avg_logprob\":-0.1,\"no_speech_prob\":0.1,\"words\":[{\"word\":\" z\"},{\"word\":\"jadł\"}]}]}",
+                                MediaType.APPLICATION_JSON));
+        WhisperCppSidecar sidecar = new WhisperCppSidecar(client, new LexiconRepository());
+
+        WhisperHypothesis result = sidecar.transcribe(new SpeechSegment(new byte[] {1, 0}, 0, 32));
+
+        assertThat(result.text()).isEqualTo(" zjadł");
+        server.verify();
+    }
 }
