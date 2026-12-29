@@ -1,0 +1,47 @@
+# Git and agent metadata
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+*.swp
+.opencode
+.agents
+.gemini
+AGENTS.md
+
+# ProdReady artifacts
+.prodready
+
+# Build artifacts
+target/
+build/
+jte-classes/
+jte-work/
+coverage/
+
+# Environment files (keep example only)
+.env
+.env.*
+!.env.example
+
+# TLS certs/keys bind-mounted at runtime; not baked into images
+certs/*
+scripts/certs/*.key
+
+# Large gitignored runtime artifacts
+models/
+fixtures/
+native/
+swap/*
+logs/
+
+# Raw WAV fixtures excluded from runtime images
+assets/Gen-Wet_women+men_4_min.wav
+assets/vetscribe-human-voice.wav
+assets/skryba-ui-mockup.html
+
+# Testing artifacts
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/

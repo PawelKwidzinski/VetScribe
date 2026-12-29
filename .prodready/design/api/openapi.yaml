@@ -1,0 +1,1915 @@
+openapi: 3.1.0
+
+info:
+  title: VetAssistant API
+  version: "1.0.0"
+  description: >
+    VetAssistant is a 100% on-premise offline clinic LAN appliance for consent-gated spoken triadic dialogue capture, local whisper.cpp ASR + Silero VAD v5 segmentation, deterministic species-conditioned Fail-Safe metric extraction, llama.cpp/Bielik SOAP synthesis, clinician approval, dual-format clipboard export into clinic PMS, and RAM-only privacy. Administrative scribe, not clinical decision-maker. Zero-auth LAN/WLAN perimeter isolation with volatile per-room tab lease; no accounts, JWT, or OAuth.
+
+servers:
+  - url: https://localhost:8443
+    description: Development LAN appliance
+  - url: https://vetscribe.lan:8443
+    description: Production clinic LAN appliance (HTTPS/WSS 8443; HTTP :8080 redirects to HTTPS)
+
+tags:
+  - name: consent
+    description: Consent clause v1.3 gate, registration, withdrawal and RAM purge
+  - name: sessions
+    description: Session lifecycle, recording controls, clinician-only dictation exception
+  - name: audio
+    description: Secure WebSocket PCM ingestion, dictation streaming and multiplexed SSE events
+  - name: metrics
+    description: Species-conditioned Row 1/Row 2 metric extraction, chip verification and edits
+  - name: soap
+    description: SOAP review, editing, regeneration, dictation and clinician approval
+  - name: export
+    description: Dual-format clipboard export payloads
+  - name: diagnosis
+    description: In-memory SRW/VeNom catalog lookup and validated diagnosis codes
+  - name: audit
+    description: Append-only anonymized audit evidence endpoint
+  - name: diagnostics
+    description: Operational health and ASR diagnostics endpoints
+  - name: rooms
+    description: Gabinet 1-3 dashboard status, room context, tab lease and safe takeover
+
+paths:
+  /api/consent/clause:
+    get:
+      tags:
+        - consent
+      summary: Retrieve versioned Polish consent clause v1.3 with GDPR/RODO citations
+      operationId: getConsentClause
+      responses:
+        '200':
+          description: Consent clause v1.3 with citations Art. 13, Art. 9(2)(h), Art. 7§3
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentClause'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/sessions:
+    post:
+      tags:
+        - sessions
+      summary: Create a volatile consultation session in AWAITING_CONSENT state
+      operationId: createSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+      responses:
+        '201':
+          description: Session created in volatile RAM
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/sessions/{sessionId}/species:
+    put:
+      tags:
+        - sessions
+      summary: Select Dog/Cat/Other species tile conditioning norms and prompts
+      operationId: selectSpecies
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpeciesSelectionRequest'
+      responses:
+        '200':
+          description: Species selection applied to volatile session state; species norms and prompt context conditioned to Dog/Cat/Other (rabbits/exotics wide conservative bands)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/sessions/{sessionId}/consent:
+    post:
+      tags:
+        - consent
+      summary: Register informed oral consent clause v1.3
+      operationId: registerConsent
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentRegistrationRequest'
+      responses:
+        '200':
+          description: Consent state stored in volatile session state; consent timestamp and clause version volatile only; consent audit entry references clause version without PII
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/ConsentClauseInvalid'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/sessions/{sessionId}/consent/revoke:
+    post:
+      tags:
+        - consent
+      summary: Withdraw consent and purge audio/transcript buffers immediately
+      operationId: revokeConsent
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Consent withdrawn, capture halted, WebSocket closed, buffers purged <1.0 s; consentState CONSENT_REVOKED; audit RAM_PURGED_SUCCESS with purgeLatencyMs; Screen 1 confirmation banner cites RODO Art. 17
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentRevokeResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/sessions/clinician-note:
+    post:
+      tags:
+        - sessions
+      summary: Start clinician-only post-visit dictation exception after consent declined/revoked
+      operationId: createClinicianNoteSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClinicianNoteRequest'
+      responses:
+        '201':
+          description: New AWAITING_APPROVAL session with clinicianOnly=true, oralConsent=null, consentState CONSENT_REVOKED; CLINICIAN_NOTE_STARTED audited; /ws/audio locked; consent-before-capture enforcement remains intact for owner-audio ingestion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/sessions/{sessionId}:
+    get:
+      tags:
+        - sessions
+      summary: Retrieve volatile session state and status
+      operationId: getSession
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Volatile session state in RAM
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/sessions/{sessionId}/recording/start:
+    post:
+      tags:
+        - sessions
+      summary: Start browser audio capture in RECORDING state after consent is registered
+      operationId: startRecording
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Session transitioned to RECORDING; consent registered; frames accepted over /ws/audio; frames arriving outside RECORDING or in CONSENT_REVOKED refused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '403':
+          $ref: '#/components/responses/ConsentRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/sessions/{sessionId}/recording/end:
+    post:
+      tags:
+        - sessions
+      summary: End consultation; race-free drain/trailing-tail flush then post-recording SOAP synthesis
+      operationId: endRecording
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Pending queued VAD segments and trailing speech drained/flushed race-free before stopping capture (drain ≤1.5 s on rtx-cuda; ASR RTF ≤0.35 on rtx-hybrid/solo-vulkan); llama.cpp/Bielik synthesis runs strictly after recording ends, producing S/O/A/P draft and deterministic species-conditioned metrics in volatile RAM; FIFO coordination respected (rtx-cuda --parallel 1, rtx-hybrid --parallel 2..3, solo-vulkan sequential swap cleanup guaranteed); Time-to-SOAP budgets respected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordingEndResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/SidecarUnavailable'
+        '504':
+          $ref: '#/components/responses/SidecarTimeout'
+
+  /api/sessions/{sessionId}/recording/cancel:
+    post:
+      tags:
+        - sessions
+      summary: Cancel consultation; stop capture and purge RAM buffers in <1.0 s
+      operationId: cancelRecording
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Capture stopped and audio/transcript/metrics/SOAP buffers purged <1.0 s; RAM_PURGED_SUCCESS logged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /ws/audio:
+    get:
+      tags:
+        - audio
+      summary: Secure WebSocket upgrade for browser AudioWorkletNode Float32 48 kHz PCM audio streaming
+      operationId: wsAudioStream
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '101':
+          description: WebSocket upgrade (WSS port 8443); binary Float32 48 kHz PCM frames downsample server-side to 16 kHz mono PCM16 into isolated per-room volatile ring buffer (30-min cap) and bounded producer-consumer queue; frames refused without consent with WebSocket close code 4403; ingestion refused outside RECORDING or in CONSENT_REVOKED; /ws/audio locked in clinician-only mode
+        '403':
+          $ref: '#/components/responses/ConsentRequired'
+
+  /ws/dictation:
+    get:
+      tags:
+        - audio
+      summary: Secure WebSocket upgrade for Screen 3 targeted S/O/A/P dictation clip capture
+      operationId: wsDictationClip
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: section
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [S, O, A, P]
+      responses:
+        '101':
+          description: WebSocket upgrade for Nagraj/Right-Ctrl push-to-talk dictation clip captured into transient RAM and transcribed via whisper.cpp; transient RAM only, zero disk persistence, transcript volatile RAM only, works in clinician-only mode
+        '403':
+          $ref: '#/components/responses/ApprovedLocked'
+        '503':
+          $ref: '#/components/responses/SidecarUnavailable'
+        '504':
+          $ref: '#/components/responses/SidecarTimeout'
+
+  /api/events:
+    get:
+      tags:
+        - audio
+      summary: Multiplexed SSE EventSource stream per client for volatile live state updates
+      operationId: multiplexedSseEvents
+      responses:
+        '200':
+          description: Multiplexed SSE stream (text/event-stream) for partial transcript/synthesis status/room state updates per browser client
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/EventStreamMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/sessions/{sessionId}/transcript:
+    get:
+      tags:
+        - sessions
+      summary: Retrieve finalized transcript segments from volatile RAM
+      operationId: getTranscriptSegments
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Ordered transcript segments from volatile RAM preserving punctuation and decimal separators (e.g. 38,6; 14,2); confidence gates silently discard non-speech hypotheses producing no transcript/events/logs/UI state; dedup preserves punctuation/decimals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranscriptSegmentList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/sessions/{sessionId}/metrics:
+    get:
+      tags:
+        - metrics
+      summary: Retrieve deterministic species-conditioned Row 1/Row 2 ClinicalMetric chips from volatile RAM
+      operationId: getMetrics
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Row 1 Basic metrics and Row 2 Extended metrics always visible with species norm hints, amber warnings, missing/impossible rendered --, manual edit ✎ protection, decimals preserved without numeric/decimal shift errors, SpO₂ excluded as crucial chip and available only as custom parameter chip; values volatile RAM only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicalMetricList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/sessions/{sessionId}/metrics/{metricId}:
+    put:
+      tags:
+        - metrics
+      summary: Apply basic manual correction to a metric chip with edit protection
+      operationId: correctMetric
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - $ref: '#/components/parameters/MetricId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetricEditRequest'
+      responses:
+        '200':
+          description: Corrected metric persists server-side in volatile RAM with manuallyEdited=true, editMark ✎, source MANUAL; appears 1:1 in approved note and clipboard export; protected from later ASR overwrite; purges <1.0 s on approval/revocation/cancel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicalMetric'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/ApprovedLocked'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/sessions/{sessionId}/metrics/custom:
+    post:
+      tags:
+        - metrics
+      summary: Add vet-added custom clinical parameter chip (e.g. SpO₂)
+      operationId: addCustomMetric
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomMetricRequest'
+      responses:
+        '201':
+          description: Custom parameter chip accepted with custom=true and source=CUSTOM; reflected 1:1 in approved note and clipboard export; processed in volatile RAM only and purged <1.0 s on approval/revocation/cancel; no PII/clinical content written to audit.log or disk
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicalMetric'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/ApprovedLocked'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/sessions/{sessionId}/soap:
+    get:
+      tags:
+        - soap
+      summary: Retrieve synthesized SOAP draft from volatile RAM
+      operationId: getSoapDraft
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Synthesized S/O/A/P draft stored only in volatile RAM; raw unverified LLM output never injected into PMS until clinician approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoapDraft'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - soap
+      summary: Apply clinician edits to S/O/A/P review sections in volatile RAM
+      operationId: editSoapDraft
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoapEditRequest'
+      responses:
+        '200':
+          description: Clinician edits persist server-side in volatile RAM and appear 1:1 in approved export; raw unverified LLM output never injected into external clinical software until approval; edits purged <1.0 s on approval/revocation/cancel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoapDraft'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/ApprovedLocked'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/sessions/{sessionId}/soap/regenerate:
+    post:
+      tags:
+        - soap
+      summary: Re-run post-recording llama.cpp/Bielik SOAP synthesis before approval
+      operationId: regenerateSoapDraft
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Synthesis re-runnable before approval; updated draft stored in volatile RAM; FIFO coordination respected and solo-vulkan swap-gate cleanup guaranteed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoapDraft'
+        '403':
+          $ref: '#/components/responses/ApprovedLocked'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/ClinicianNoteNoTranscript'
+        '503':
+          $ref: '#/components/responses/SidecarUnavailable'
+        '504':
+          $ref: '#/components/responses/SidecarTimeout'
+
+  /api/sessions/{sessionId}/approve:
+    post:
+      tags:
+        - soap
+      summary: Explicit clinician approval of SOAP draft with approval purge
+      operationId: approveSoapDraft
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+      responses:
+        '200':
+          description: NOTE_APPROVED audit event logged; approved edits persist server-side and appear 1:1 in export; approved export snapshot created in transient volatile RAM before purge; session RAM buffers audio/transcript/metrics/SOAP draft purged <1.0 s and RAM_PURGED_SUCCESS logged with purge latency/status; raw unverified LLM output never injected into PMS before approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/ApprovedLocked'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/sessions/{sessionId}/export:
+    get:
+      tags:
+        - export
+      summary: Retrieve approved dual-format clipboard export payload
+      operationId: getExportPayload
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Export payload for one-click clipboard export populates text/html and text/plain simultaneously reflecting approved S/O/A/P edits and SRW/VeNom diagnosis codes; per-section plain-text copy uses sectionPlain strings without degrading full-note dual-MIME guarantee; approved snapshot purged after delivery; no persistent export files
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportPayload'
+        '403':
+          $ref: '#/components/responses/ExportNotApproved'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/diagnosis/catalog:
+    get:
+      tags:
+        - diagnosis
+      summary: Retrieve SRW/VeNom catalog entries loaded into ConcurrentHashMap at boot
+      operationId: listDiagnosisCatalog
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: 550+ catalog entries available with lookup <0.5 ms; SRW/VeNom catalog sole diagnosis source with ICD-10 unused; suggestion/adjudication/manual-search UI deferred v1.1; minimal deterministic catalog lookup core slice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosisCatalogList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/diagnosis/catalog/{srwCode}:
+    get:
+      tags:
+        - diagnosis
+      summary: Deterministic SRW/VeNom catalog lookup by SRW code
+      operationId: lookupDiagnosisCatalogEntry
+      parameters:
+        - $ref: '#/components/parameters/SrwCode'
+      responses:
+        '200':
+          description: Catalog entry retrieved from ConcurrentHashMap with lookup <0.5 ms; SRW/VeNom catalog sole diagnosis source; ICD-10 unused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosisCatalogEntry'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/sessions/{sessionId}/diagnosis-codes:
+    post:
+      tags:
+        - diagnosis
+      summary: Validate and add grounded SRW diagnosis code
+      operationId: addDiagnosisCode
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiagnosisCodeRequest'
+      responses:
+        '201':
+          description: Grounded diagnosis code validated against catalog; validated=true with derived veNomCode/officialPolishName/latinName/species; unknown code rejected DIAGNOSIS_CODE_UNKNOWN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosisCodeEntry'
+        '400':
+          $ref: '#/components/responses/DiagnosisCodeUnknown'
+        '403':
+          $ref: '#/components/responses/ApprovedLocked'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    get:
+      tags:
+        - diagnosis
+      summary: Retrieve validated grounded diagnosis codes for session
+      operationId: listDiagnosisCodes
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Validated grounded diagnosis codes from catalog that appear 1:1 in approved export; SRW/VeNom catalog sole diagnosis source with ICD-10 unused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosisCodeList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/audit/logs:
+    get:
+      tags:
+        - audit
+      summary: Read append-only anonymized audit evidence
+      operationId: getAuditLogs
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: sessionId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Readable append-only anonymized audit evidence fields eventId, timestamp, sessionId, eventType, durationSeconds, purgeLatencyMs, status, consentClauseVersion referencing clause version without identity data; consent granted/revoked, session start/stop, duration, purge RAM_PURGED_SUCCESS evidence, error codes; excludes owner names, pet names, microchip IDs, transcript text, clinical data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/health:
+    get:
+      tags:
+        - diagnostics
+      summary: Operational health endpoint with sidecar status/profile visibility and deployment smoke verification
+      operationId: getHealthReport
+      responses:
+        '200':
+          description: Returns sidecar status/profile visibility and deployment smoke verification; selected hardware profile (rtx-hybrid, solo-vulkan, rtx-cuda) status reported
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthReport'
+
+  /api/diagnostics/asr:
+    get:
+      tags:
+        - diagnostics
+      summary: ASR inference counters/metrics endpoint for SLA/RTF validation
+      operationId: getAsrDiagnostics
+      responses:
+        '200':
+          description: Returns ASR inference counters/metrics for SLA/RTF validation with partial inference counters isolated from finalized RTF metrics; metrics reflect status/runtime for profile/hardware
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AsrDiagnostics'
+
+  /api/rooms:
+    get:
+      tags:
+        - rooms
+      summary: Room dashboard and Gabinet 1-3 status
+      operationId: getRoomDashboard
+      responses:
+        '200':
+          description: Room dashboard displays Gabinet 1-3 status (occupancy/tab lease/session state), routes to /rooms/{roomId} consent->recording->review flow, and is accessible with zero-auth LAN perimeter requiring no accounts/login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomDashboard'
+
+  /api/rooms/{roomId}:
+    get:
+      tags:
+        - rooms
+      summary: Retrieve volatile room context status for Gabinet 1-3
+      operationId: getRoomContextStatus
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: Volatile room context with isolated audio buffers and transcript context, occupancy/tab lease/session state for Gabinet 1-3
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomStatus'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/rooms/{roomId}/lease:
+    post:
+      tags:
+        - rooms
+      summary: Acquire volatile per-room single-session tab lease
+      operationId: acquireTabLease
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcquireLeaseRequest'
+      responses:
+        '201':
+          description: Volatile leaseToken created for single-session tab lease; concurrent LAN browser attempts on same room prevented by lock banner blocking conflicting browser session; lease tokens volatile only with no accounts/auth
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TabLease'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/RoomLocked'
+
+    delete:
+      tags:
+        - rooms
+      summary: Release volatile per-room tab lease
+      operationId: releaseTabLease
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+        - name: leaseToken
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Volatile lease released; lease tokens volatile only with no accounts/auth
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/rooms/{roomId}/lease/takeover:
+    post:
+      tags:
+        - rooms
+      summary: Safe takeover updates lease token without clobbering active visit data/state
+      operationId: takeoverTabLease
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaseTakeoverRequest'
+      responses:
+        '200':
+          description: Lease token updated safely without clobbering active visit data/state; lease tokens remain volatile only without accounts/auth
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TabLease'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/RoomLocked'
+
+components:
+  parameters:
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    MetricId:
+      name: metricId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: integer
+        enum: [1, 2, 3]
+
+    SrwCode:
+      name: srwCode
+      in: path
+      required: true
+      schema:
+        type: string
+
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  responses:
+    BadRequest:
+      description: Bad request or malformed request payload (code depends on validation failure)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Session, metric, room, or catalog resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Conflict:
+      description: Conflicting session transition or resource state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ConsentRequired:
+      description: Consent not registered; backend refuses transition out of AWAITING_CONSENT; audio frames refused with WebSocket close code 4403 (code CONSENT_REQUIRED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ConsentClauseInvalid:
+      description: Consent clause version invalid or consent confirmation not explicit (code CONSENT_CLAUSE_INVALID)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ApprovedLocked:
+      description: SOAP approved lock rejects edit/dictation/regeneration attempts with code SOAP_APPROVED_LOCKED
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ClinicianNoteNoTranscript:
+      description: Clinician-only session has no transcript; regeneration rejected with code CLINICIAN_NOTE_NO_TRANSCRIPT
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    DiagnosisCodeUnknown:
+      description: Unknown/unvalidated diagnosis code rejected with code DIAGNOSIS_CODE_UNKNOWN
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ExportNotApproved:
+      description: Export attempted for unapproved note; rejected with code EXPORT_NOT_APPROVED and export buttons disabled until clinician approval
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    RoomLocked:
+      description: Conflicting browser blocked by volatile tab lease lock banner; code ROOM_LOCKED prevents silent overwrite/pause
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    SidecarUnavailable:
+      description: ASR/synthesis sidecar unavailable; clear error handling with no data loss; code ASR_SIDECAR_ERROR (503)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    SidecarTimeout:
+      description: ASR/synthesis sidecar timeout; clear error handling with no data loss; code ASR_TIMEOUT (504)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Error code (e.g. CONSENT_REQUIRED, SOAP_APPROVED_LOCKED, CLINICIAN_NOTE_NO_TRANSCRIPT, DIAGNOSIS_CODE_UNKNOWN, EXPORT_NOT_APPROVED, ROOM_LOCKED, ASR_SIDECAR_ERROR, ASR_TIMEOUT)
+        message:
+          type: string
+          description: Human-readable error message
+      required: [code, message]
+
+    ConsentClause:
+      type: object
+      properties:
+        version:
+          type: string
+          enum: ["v1.3"]
+          description: Versioned Polish consent clause v1.3
+        text:
+          type: string
+          description: Polish consent clause text displayed before capture
+        citations:
+          type: array
+          description: GDPR/RODO citations Art. 13, Art. 9(2)(h), Art. 7§3
+          items:
+            type: string
+          minItems: 3
+      required: [version, text, citations]
+
+    ConsentRegistrationRequest:
+      type: object
+      properties:
+        clauseVersion:
+          type: string
+          enum: ["v1.3"]
+          description: Consent clause version v1.3
+        consentConfirmed:
+          type: boolean
+          enum: [true]
+          description: Informed oral consent explicitly confirmed via checkbox
+      required: [clauseVersion, consentConfirmed]
+
+    CreateSessionRequest:
+      type: object
+      properties:
+        roomId:
+          type: integer
+          enum: [1, 2, 3]
+          description: Active room context 1-3
+        species:
+          type: string
+          enum: ["Dog", "Cat", "Other"]
+          description: Species selection Dog/Cat/Other (Polish tiles Pies/Kot/Inne)
+        leaseToken:
+          type: ["string", "null"]
+          format: uuid
+          description: Optional volatile per-room tab lease token reference
+      required: [roomId, species]
+
+    SpeciesSelectionRequest:
+      type: object
+      properties:
+        species:
+          type: string
+          enum: ["Dog", "Cat", "Other"]
+          description: Selected species tile conditioning norms and prompts
+      required: [species]
+
+    ClinicianNoteRequest:
+      type: object
+      properties:
+        roomId:
+          type: integer
+          enum: [1, 2, 3]
+          description: Active room context for clinician-only session
+        species:
+          type: string
+          enum: ["Dog", "Cat", "Other"]
+          description: Species for clinician-only post-visit dictation
+        leaseToken:
+          type: ["string", "null"]
+          format: uuid
+          description: Optional volatile per-room tab lease token reference
+      required: [roomId, species]
+
+    ConsentRevokeResult:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        consentState:
+          type: string
+          enum: ["CONSENT_REVOKED"]
+          description: Session consent state after withdrawal
+        recordingState:
+          type: string
+          enum: ["RECORDING", "ENDED", "CANCELLED", "AWAITING_APPROVAL", "APPROVED", "PURGED"]
+          description: Session recording state after withdrawal purge (PURGED)
+        purgeLatencyMs:
+          type: number
+          description: Measured purge latency in milliseconds; purge completes <1.0 s
+        purgeStatus:
+          type: string
+          enum: ["RAM_PURGED_SUCCESS"]
+          description: Audit status RAM_PURGED_SUCCESS recorded without PII/clinical content
+        bannerCitation:
+          type: string
+          enum: ["RODO Art. 17"]
+          description: Screen 1 confirmation banner cites RODO Art. 17
+        clinicianNoteButtonAvailable:
+          type: boolean
+          description: Clinician-only post-visit dictation exception button available after withdrawal
+      required: [sessionId, consentState, purgeLatencyMs, purgeStatus, bannerCitation]
+
+    CancelResult:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        recordingState:
+          type: string
+          enum: ["CANCELLED", "PURGED"]
+          description: Session state after cancel/purge
+        purgeLatencyMs:
+          type: number
+          description: Measured purge latency in milliseconds; purge completes <1.0 s
+        purgeStatus:
+          type: string
+          enum: ["RAM_PURGED_SUCCESS"]
+          description: Audit status RAM_PURGED_SUCCESS recorded without PII/clinical content
+      required: [sessionId, purgeLatencyMs, purgeStatus]
+
+    ApproveRequest:
+      type: object
+      properties:
+        confirmed:
+          type: boolean
+          enum: [true]
+          description: Explicit clinician approval confirmation
+      required: [confirmed]
+
+    MetricEditRequest:
+      type: object
+      properties:
+        valueText:
+          type: string
+          description: Corrected metric value text preserving comma decimals (e.g. 38,6; 14,2)
+      required: [valueText]
+
+    CustomMetricRequest:
+      type: object
+      properties:
+        canonicalName:
+          type: string
+          description: Custom clinical parameter canonical name (e.g. SpO₂ excluded as crucial chip)
+        valueText:
+          type: string
+          description: Custom parameter rendered value text
+        unit:
+          type: ["string", "null"]
+          description: Optional unit (e.g. %, kg, °C, bpm, /min, mmHg)
+      required: [canonicalName, valueText]
+
+    SoapEditRequest:
+      type: object
+      properties:
+        sectionS:
+          type: ["string", "null"]
+          description: Clinician-edited S section
+        sectionO:
+          type: ["string", "null"]
+          description: Clinician-edited O section
+        sectionA:
+          type: ["string", "null"]
+          description: Clinician-edited A section
+        sectionP:
+          type: ["string", "null"]
+          description: Clinician-edited P section
+      minProperties: 1
+
+    RecordingEndResult:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        recordingState:
+          type: string
+          enum: ["RECORDING", "ENDED", "CANCELLED", "AWAITING_APPROVAL", "APPROVED", "PURGED"]
+          description: Session recording state after end/drain/synthesis (AWAITING_APPROVAL)
+        drainLatencyMs:
+          type: number
+          description: Race-free drain/trailing-tail flush latency; STORED ≤1500 ms on rtx-cuda
+        timeToSoapMs:
+          type: number
+          description: Time-to-SOAP measured synthesis latency respecting profile budgets
+        soapDraft:
+          $ref: '#/components/schemas/SoapDraft'
+          description: S/O/A/P draft stored in volatile RAM; raw unverified LLM output not injected into PMS before approval
+        metrics:
+          $ref: '#/components/schemas/ClinicalMetricList'
+          description: Deterministic species-conditioned Row 1/Row 2 metrics extracted in volatile RAM
+      required: [sessionId, recordingState, drainLatencyMs, timeToSoapMs, soapDraft, metrics]
+
+    ApprovalResult:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        approved:
+          type: boolean
+          enum: [true]
+          description: Explicit clinician approval applied
+        approvedTimestamp:
+          type: string
+          format: date-time
+          description: Approval timestamp
+        purgeLatencyMs:
+          type: number
+          description: Session RAM buffer purge latency in milliseconds; purge completes <1.0 s
+        purgeStatus:
+          type: string
+          enum: ["RAM_PURGED_SUCCESS"]
+          description: Audit status RAM_PURGED_SUCCESS logged
+        approvedSnapshotReady:
+          type: boolean
+          description: Approved export snapshot created in transient volatile RAM for approved export 1:1 edits/diagnosis codes
+      required: [sessionId, approved, approvedTimestamp, purgeLatencyMs, purgeStatus, approvedSnapshotReady]
+
+    ExportPayload:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        approved:
+          type: boolean
+          enum: [true]
+          description: Export payload only for clinician-approved note
+        html:
+          type: string
+          description: text/html export reflecting approved S/O/A/P edits and SRW/VeNom diagnosis codes
+        plain:
+          type: string
+          description: text/plain export reflecting approved S/O/A/P edits and SRW/VeNom diagnosis codes
+        sectionPlain:
+          type: object
+          description: Per-section plain-text strings for per-section copy buttons
+          properties:
+            S:
+              type: string
+              description: Plain-text S section for per-section copy
+            O:
+              type: string
+              description: Plain-text O section for per-section copy
+            A:
+              type: string
+              description: Plain-text A section for per-section copy
+            P:
+              type: string
+              description: Plain-text P section for per-section copy
+          required: [S, O, A, P]
+      required: [sessionId, approved, html, plain, sectionPlain]
+
+    DiagnosisCodeRequest:
+      type: object
+      properties:
+        srwCode:
+          type: string
+          description: SRW catalog code to validate and ground in export; unknown rejected DIAGNOSIS_CODE_UNKNOWN
+      required: [srwCode]
+
+    Session:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+          description: Volatile technical session identifier
+        roomId:
+          type: integer
+          enum: [1, 2, 3]
+          description: Active room context
+        species:
+          type: string
+          enum: ["Dog", "Cat", "Other"]
+          description: Species selection
+        consentState:
+          type: string
+          enum: ["AWAITING_CONSENT", "CONSENT_GRANTED", "CONSENT_REVOKED"]
+          description: Consent state in volatile session state
+        consentClauseVersion:
+          type: ["string", "null"]
+          enum: ["v1.3", null]
+          description: Versioned Polish consent clause v1.3; volatile only
+        consentTimestamp:
+          type: ["string", "null"]
+          format: date-time
+          description: Consent timestamp; volatile only
+        clinicianOnly:
+          type: boolean
+          description: Post-visit clinician-only dictation exception flag
+        oralConsent:
+          type: ["boolean", "null"]
+          description: Oral consent confirmation; null in clinician-only mode
+        recordingState:
+          type: string
+          enum: ["RECORDING", "ENDED", "CANCELLED", "AWAITING_APPROVAL", "APPROVED", "PURGED"]
+          description: Recording state
+        leaseToken:
+          type: ["string", "null"]
+          format: uuid
+          description: Volatile per-room tab lease reference
+        startedAt:
+          type: ["string", "null"]
+          format: date-time
+          description: Volatile session start timestamp
+        endedAt:
+          type: ["string", "null"]
+          format: date-time
+          description: Volatile session end timestamp
+        isApproved:
+          type: boolean
+          description: HITL clinician approval status
+      required:
+        - sessionId
+        - roomId
+        - species
+        - consentState
+        - consentClauseVersion
+        - consentTimestamp
+        - clinicianOnly
+        - oralConsent
+        - recordingState
+        - leaseToken
+        - startedAt
+        - endedAt
+        - isApproved
+
+    TranscriptSegment:
+      type: object
+      properties:
+        segmentId:
+          type: string
+          format: uuid
+          description: Volatile transcript segment identifier
+        sessionId:
+          type: string
+          format: uuid
+          description: FK Session.sessionId
+        roomId:
+          type: integer
+          enum: [1, 2, 3]
+          description: Room context
+        sequenceOrder:
+          type: integer
+          description: Ordered transcript assembly index
+        text:
+          type: string
+          description: ASR transcript preserving punctuation and decimal separators (e.g. 38,6; 14,2); volatile
+        utteranceStartMs:
+          type: integer
+          description: Silero VAD segment start in ms
+        utteranceEndMs:
+          type: integer
+          description: Silero VAD segment end in ms
+        speakerRole:
+          type: ["string", "null"]
+          enum: ["OWNER", "CLINICIAN", "TECHNICIAN", "UNKNOWN", null]
+          description: Speaker role resolved during synthesis
+        confidenceAccepted:
+          type: boolean
+          description: Whisper confidence gates accepted segment
+      required:
+        - segmentId
+        - sessionId
+        - roomId
+        - sequenceOrder
+        - text
+        - utteranceStartMs
+        - utteranceEndMs
+        - speakerRole
+        - confidenceAccepted
+
+    ClinicalMetric:
+      type: object
+      properties:
+        metricId:
+          type: string
+          format: uuid
+          description: Volatile metric identifier
+        sessionId:
+          type: string
+          format: uuid
+          description: FK Session.sessionId
+        canonicalName:
+          type: string
+          description: Metric canonical name (weight, rectal temp, HR/pulse, respiration rate, systolic BP, pain score, behavior, CRT, mucous membranes, dehydration %, BCS, MCS, lymph nodes, heart auscultation, murmur grade, lung auscultation, abdomen, head & oral cavity, skin & coat, custom)
+        row:
+          type: ["integer", "null"]
+          enum: [1, 2, null]
+          description: Row 1 Basic, Row 2 Extended, or null for custom
+        valueText:
+          type: string
+          description: Rendered value (e.g. 38,6; -- for missing/impossible) preserving comma decimals
+        numericValue:
+          type: ["number", "null"]
+          description: Decimal numeric value nullable; zero numeric/decimal shift errors
+        unit:
+          type: ["string", "null"]
+          description: Unit (kg, °C, bpm, /min, mmHg, 0-10, s, %, 1-9, Levine I-VI)
+        status:
+          type: string
+          enum: ["VALID", "MISSING", "IMPOSSIBLE", "OUT_OF_SPECIES_NORM"]
+          description: Fail-Safe metric status
+        amberWarning:
+          type: boolean
+          description: True when within absolute bounds but outside species norms; amber warning ⚠
+        manuallyEdited:
+          type: boolean
+          description: Clinician manual correction flag
+        editMark:
+          type: ["string", "null"]
+          enum: ["✎", null]
+          description: Edit mark ✎ for manually edited values protected from ASR overwrite
+        source:
+          type: string
+          enum: ["SPOKEN", "MANUAL", "CUSTOM"]
+          description: Metric source
+        isCrucial:
+          type: boolean
+          description: Crucial chip flag (SpO₂ excluded as crucial chip, available only as custom parameter)
+        custom:
+          type: boolean
+          description: Vet-added custom parameter flag
+      required:
+        - metricId
+        - sessionId
+        - canonicalName
+        - row
+        - valueText
+        - numericValue
+        - unit
+        - status
+        - amberWarning
+        - manuallyEdited
+        - editMark
+        - source
+        - isCrucial
+        - custom
+
+    SoapDraft:
+      type: object
+      properties:
+        draftId:
+          type: string
+          format: uuid
+          description: Volatile draft identifier
+        sessionId:
+          type: string
+          format: uuid
+          description: FK Session.sessionId; unique per session
+        sectionS:
+          type: ["string", "null"]
+          description: S section professional 3rd-person prose grounded in transcript
+        sectionO:
+          type: ["string", "null"]
+          description: O section species-conditioned metrics
+        sectionA:
+          type: ["string", "null"]
+          description: A section clinician diagnostic findings
+        sectionP:
+          type: ["string", "null"]
+          description: P section clinician plan
+        approved:
+          type: boolean
+          description: Clinician approval flag
+        approvedTimestamp:
+          type: ["string", "null"]
+          format: date-time
+          description: Approval timestamp nullable
+        revisionCount:
+          type: integer
+          description: Revision count; defaults to 0
+        lastModifiedAt:
+          type: ["string", "null"]
+          format: date-time
+          description: Volatile last modification timestamp
+      required:
+        - draftId
+        - sessionId
+        - sectionS
+        - sectionO
+        - sectionA
+        - sectionP
+        - approved
+        - approvedTimestamp
+        - revisionCount
+        - lastModifiedAt
+
+    DiagnosisCatalogEntry:
+      type: object
+      properties:
+        srwCode:
+          type: string
+          description: Kod_SRW primary key; ConcurrentHashMap key; lookup <0.5 ms
+        category:
+          type: string
+          description: Kategoria_Narządowa
+        officialPolishName:
+          type: string
+          description: Oficjalne_Rozpoznanie_Polskie
+        latinName:
+          type: string
+          description: Miano_Łacińskie
+        veNomCode:
+          type: string
+          description: Odpowiednik_VeNom_Code
+        species:
+          type: string
+          description: Gatunek
+        diagnosticStatus:
+          type: string
+          description: Status_Diagnostyczny
+        estimatedPrevalence:
+          type: string
+          description: Szacowana_Prewalencja
+      required:
+        - srwCode
+        - category
+        - officialPolishName
+        - latinName
+        - veNomCode
+        - species
+        - diagnosticStatus
+        - estimatedPrevalence
+
+    DiagnosisCodeEntry:
+      type: object
+      properties:
+        diagnosisEntryId:
+          type: string
+          format: uuid
+          description: Volatile diagnosis code entry identifier
+        sessionId:
+          type: string
+          format: uuid
+          description: FK Session.sessionId
+        srwCode:
+          type: string
+          description: FK DiagnosisCatalogEntry.srwCode
+        veNomCode:
+          type: string
+          description: Derived VeNom code from catalog
+        officialPolishName:
+          type: string
+          description: Derived official Polish diagnosis name
+        latinName:
+          type: string
+          description: Derived Latin diagnosis name
+        species:
+          type: string
+          description: Derived species from catalog
+        validated:
+          type: boolean
+          description: Grounded in catalog; unknown codes rejected DIAGNOSIS_CODE_UNKNOWN
+      required:
+        - diagnosisEntryId
+        - sessionId
+        - srwCode
+        - veNomCode
+        - officialPolishName
+        - latinName
+        - species
+        - validated
+
+    AuditEvent:
+      type: object
+      properties:
+        eventId:
+          type: string
+          format: uuid
+          description: Technical event key
+        timestamp:
+          type: string
+          format: date-time
+          description: Technical/compliance timestamp
+        sessionId:
+          type: string
+          format: uuid
+          description: Technical session UUID; no patient identity
+        eventType:
+          type: string
+          enum:
+            - CONSENT_GRANTED
+            - CONSENT_REVOKED
+            - CLINICIAN_NOTE_STARTED
+            - SESSION_START
+            - RECORDING_PAUSE
+            - RECORDING_RESUME
+            - RECORDING_STOP
+            - ASR_COMPLETED
+            - SYMPTOM_RECORDED
+            - PARAMETER_ADDED
+            - SOAP_SYNTHESIZED
+            - SOAP_REGENERATED
+            - NOTE_APPROVED
+            - RAM_PURGED
+            - ERROR
+          description: Anonymized lifecycle event type
+        durationSeconds:
+          type: ["integer", "null"]
+          description: Optional duration in seconds
+        purgeLatencyMs:
+          type: ["number", "null"]
+          description: Optional purge latency in milliseconds
+        status:
+          type: string
+          description: Status string e.g. SUCCESS or RAM_PURGED_SUCCESS
+        consentClauseVersion:
+          type: ["string", "null"]
+          enum: ["v1.3", null]
+          description: Consent clause version reference without PII/identity data
+      required:
+        - eventId
+        - timestamp
+        - sessionId
+        - eventType
+        - durationSeconds
+        - purgeLatencyMs
+        - status
+        - consentClauseVersion
+
+    RoomContext:
+      type: object
+      properties:
+        roomId:
+          type: integer
+          enum: [1, 2, 3]
+          description: Gabinet room context primary key
+        activeSessionId:
+          type: ["string", "null"]
+          format: uuid
+          description: Active session reference nullable
+        synthesisQueuePosition:
+          type: ["integer", "null"]
+          description: FIFO synthesis coordination queue position nullable
+        tabLeaseToken:
+          type: ["string", "null"]
+          format: uuid
+          description: Volatile tab lease token nullable
+        tabLocked:
+          type: boolean
+          description: Tab lock flag
+      required:
+        - roomId
+        - activeSessionId
+        - synthesisQueuePosition
+        - tabLeaseToken
+        - tabLocked
+
+    AudioRingBuffer:
+      type: object
+      properties:
+        bufferId:
+          type: string
+          format: uuid
+          description: Volatile buffer identifier
+        roomId:
+          type: integer
+          enum: [1, 2, 3]
+          description: FK RoomContext.roomId
+        sampleRate:
+          type: integer
+          description: 16 kHz mono PCM16 after server downsampling; default 16000
+        maxDurationSeconds:
+          type: integer
+          description: 1800 s / 30-min cap per room; default 1800
+        capacityBytes:
+          type: integer
+          description: ~57 MB max per room (~173 MB total for 3 rooms)
+        frames:
+          type: ["string", "null"]
+          description: Volatile PCM16 frames producer-consumer queue reference; not persisted to disk
+        isPurged:
+          type: boolean
+          description: Volatile buffer purge flag
+      required:
+        - bufferId
+        - roomId
+        - sampleRate
+        - maxDurationSeconds
+        - capacityBytes
+        - frames
+        - isPurged
+
+    TabLease:
+      type: object
+      properties:
+        leaseId:
+          type: string
+          format: uuid
+          description: Volatile lease identifier
+        roomId:
+          type: integer
+          enum: [1, 2, 3]
+          description: FK RoomContext.roomId
+        leaseToken:
+          type: string
+          format: uuid
+          description: Volatile per-room tab lease token
+        holderTabToken:
+          type: string
+          format: uuid
+          description: Anonymous browser tab identifier; volatile
+        locked:
+          type: boolean
+          description: Tab lock flag
+        lockBannerVisible:
+          type: boolean
+          description: Lock banner visibility flag
+        createdAt:
+          type: string
+          format: date-time
+          description: Volatile lease creation timestamp
+      required:
+        - leaseId
+        - roomId
+        - leaseToken
+        - holderTabToken
+        - locked
+        - lockBannerVisible
+        - createdAt
+
+    TranscriptSegmentList:
+      type: object
+      properties:
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranscriptSegment'
+          description: Ordered transcript segments from volatile RAM
+      required: [segments]
+
+    ClinicalMetricList:
+      type: object
+      properties:
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClinicalMetric'
+          description: Row 1 Basic and Row 2 Extended ClinicalMetric chips
+      required: [metrics]
+
+    DiagnosisCatalogList:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiagnosisCatalogEntry'
+          description: SRW/VeNom catalog entries loaded in ConcurrentHashMap
+      required: [entries]
+
+    DiagnosisCodeList:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiagnosisCodeEntry'
+          description: Validated grounded diagnosis codes for session
+      required: [entries]
+
+    AuditLogList:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+          description: Append-only anonymized audit evidence events; no PII/clinical fields
+      required: [events]
+
+    EventStreamMessage:
+      type: object
+      properties:
+        eventType:
+          type: string
+          description: SSE event type for partial transcript, synthesis status, or room state updates
+        sessionId:
+          type: ["string", "null"]
+          format: uuid
+          description: Technical session UUID if applicable
+        payload:
+          type: ["object", "null"]
+          description: Multiplexed SSE payload for volatile live state updates
+      required:
+        - eventType
+        - sessionId
+        - payload
+
+    RoomStatus:
+      type: object
+      properties:
+        roomId:
+          type: integer
+          enum: [1, 2, 3]
+          description: Gabinet room context 1-3
+        route:
+          type: string
+          description: UI route /rooms/{roomId} consent->recording->review flow
+        occupancy:
+          type: boolean
+          description: Active visit occupancy status
+        activeSessionId:
+          type: ["string", "null"]
+          format: uuid
+          description: Active session UUID nullable
+        sessionState:
+          type: ["string", "null"]
+          enum: ["RECORDING", "ENDED", "CANCELLED", "AWAITING_APPROVAL", "APPROVED", "PURGED", null]
+          description: Active visit session state nullable
+        synthesisQueuePosition:
+          type: ["integer", "null"]
+          description: FIFO synthesis queue position nullable
+        tabLeaseToken:
+          type: ["string", "null"]
+          format: uuid
+          description: Volatile tab lease token nullable
+        tabLocked:
+          type: boolean
+          description: Tab lock flag
+        lockBannerVisible:
+          type: boolean
+          description: Lock banner visibility flag
+      required:
+        - roomId
+        - route
+        - occupancy
+        - activeSessionId
+        - sessionState
+        - synthesisQueuePosition
+        - tabLeaseToken
+        - tabLocked
+        - lockBannerVisible
+
+    RoomDashboard:
+      type: object
+      properties:
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomStatus'
+          description: Gabinet 1-3 room status cards accessible with zero-auth LAN perimeter
+      required: [rooms]
+
+    AcquireLeaseRequest:
+      type: object
+      properties:
+        holderTabToken:
+          type: string
+          format: uuid
+          description: Anonymous browser tab identifier; volatile
+        leaseToken:
+          type: ["string", "null"]
+          format: uuid
+          description: Optional requested volatile lease token reference
+      required: [holderTabToken]
+
+    LeaseTakeoverRequest:
+      type: object
+      properties:
+        holderTabToken:
+          type: string
+          format: uuid
+          description: Anonymous browser tab identifier for safe takeover
+        leaseToken:
+          type: ["string", "null"]
+          format: uuid
+          description: Optional current lease token to secure safe takeover
+        confirm:
+          type: boolean
+          enum: [true]
+          description: Explicit safe takeover request; lease token updated without clobbering active visit data/state
+      required: [holderTabToken, confirm]
+
+    SidecarStatuses:
+      type: object
+      properties:
+        whisper:
+          type: string
+          enum: ["UP", "DOWN", "UNAVAILABLE"]
+          description: whisper.cpp ASR sidecar status
+        sileroVad:
+          type: string
+          enum: ["UP", "DOWN", "UNAVAILABLE"]
+          description: Silero VAD v5 ONNX Runtime sidecar status
+        llamaBielik:
+          type: string
+          enum: ["UP", "DOWN", "UNAVAILABLE"]
+          description: llama.cpp/Bielik OpenAI-compatible sidecar status
+      required:
+        - whisper
+        - sileroVad
+        - llamaBielik
+
+    PartialInferenceMetrics:
+      type: object
+      properties:
+        partialInferenceCount:
+          type: integer
+          description: Partial transcript inference request count isolated from finalized RTF metrics
+        partialSkippedPreemptedCount:
+          type: integer
+          description: Partial inference skipped/preempted when finalized inference is queued
+      required:
+        - partialInferenceCount
+        - partialSkippedPreemptedCount
+
+    FinalizedInferenceMetrics:
+      type: object
+      properties:
+        finalizedInferenceCount:
+          type: integer
+          description: Finalized inference request count
+        finalizedRTF:
+          type: number
+          description: Finalized ASR RTF metric for SLA validation (rtx-cuda <=0.10, rtx-hybrid/solo-vulkan <=0.35)
+        drainLatencyMs:
+          type: ["number", "null"]
+          description: End-of-visit drain latency in ms (rtx-cuda <=1500 ms)
+      required:
+        - finalizedInferenceCount
+        - finalizedRTF
+        - drainLatencyMs
+
+    HealthReport:
+      type: object
+      properties:
+        profile:
+          type: string
+          enum: ["rtx-hybrid", "solo-vulkan", "rtx-cuda"]
+          description: Selected hardware profile visibility
+        profileStatus:
+          type: string
+          enum: ["READY", "DEGRADED", "UNAVAILABLE"]
+          description: Hardware profile status
+        overallStatus:
+          type: string
+          enum: ["UP", "DEGRADED", "DOWN"]
+          description: Overall appliance deployment smoke status
+        sidecars:
+          $ref: '#/components/schemas/SidecarStatuses'
+          description: Sidecar status visibility
+        deploymentSmokePassed:
+          type: boolean
+          description: Deployment smoke verification result
+      required:
+        - profile
+        - profileStatus
+        - overallStatus
+        - sidecars
+        - deploymentSmokePassed
+
+    AsrDiagnostics:
+      type: object
+      properties:
+        profile:
+          type: string
+          enum: ["rtx-hybrid", "solo-vulkan", "rtx-cuda"]
+          description: Hardware profile visibility
+        runtimeStatus:
+          type: string
+          enum: ["UP", "DEGRADED", "DOWN"]
+          description: ASR runtime status
+        queueCapacity:
+          type: integer
+          description: Bounded ASR segment queue capacity (16 default)
+        queuePendingCount:
+          type: integer
+          description: Pending queued segments count
+        partialMetrics:
+          $ref: '#/components/schemas/PartialInferenceMetrics'
+          description: Partial inference counters isolated from finalized RTF metrics
+        finalizedMetrics:
+          $ref: '#/components/schemas/FinalizedInferenceMetrics'
+          description: Finalized inference counters/metrics for SLA/RTF validation
+        timestamp:
+          type: string
+          format: date-time
+          description: Diagnostic snapshot timestamp
+      required:
+        - profile
+        - runtimeStatus
+        - queueCapacity
+        - queuePendingCount
+        - partialMetrics
+        - finalizedMetrics
+        - timestamp
+

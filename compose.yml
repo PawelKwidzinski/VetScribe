@@ -1,0 +1,20 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    ports:
+      - "8443:8443"
+    volumes:
+      - .:/app
+    environment:
+      SERVER_PORT: 8443
+      TLS_KEYSTORE_PATH: file:/app/certs/keystore.p12
+      TLS_KEYSTORE_PASSWORD: devpassword
+      TLS_KEY_PASSWORD: devpassword
+      TLS_KEY_ALIAS: vetassistant
+      VETASSISTANT_PROFILE: rtx-hybrid
+    command: mvn spring-boot:run
+
+# Database=NONE / ORM=NONE: no database service required
