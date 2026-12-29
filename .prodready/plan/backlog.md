@@ -672,16 +672,15 @@ Implement GET `/api/sessions/{sessionId}/export` returning ExportPayload `html`,
 ---
 
 ### TASK-042: ExportControls UI Dual ClipboardItem Export & Per-Section Plain Copy (US-019 UI)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: TASK-034, TASK-040, and TASK-041 are blocked; export UI requires review, approval, and export backend work.
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Build Screen 3 ExportControls: one-click dual-format clipboard export populating text/html and text/plain simultaneously via ClipboardItem reflecting approved edits and SRW/VeNom codes; per-section plain-text copy buttons write text/plain only; export disabled until approval.
 
 **Acceptance Criteria**:
-- [ ] One-click ExportControls populates clipboard with text/html and text/plain simultaneously via ClipboardItem reflecting approved edits and SRW/VeNom diagnosis codes
-- [ ] Per-section plain-text copy buttons write text/plain only for that section without degrading full-note dual-MIME guarantee
-- [ ] Export buttons disabled until clinician approval; unapproved export rejected; 100% approved notes produce both formats and permit Ctrl+V paste into clinic PMS
+- [x] One-click ExportControls populates clipboard with text/html and text/plain simultaneously via ClipboardItem reflecting approved edits and SRW/VeNom diagnosis codes
+- [x] Per-section plain-text copy buttons write text/plain only for that section without degrading full-note dual-MIME guarantee
+- [x] Export buttons disabled until clinician approval; unapproved export rejected; 100% approved notes produce both formats and permit Ctrl+V paste into clinic PMS
 
 **Blocked by**: TASK-034, TASK-040, TASK-041
 **Blocks**: TASK-058

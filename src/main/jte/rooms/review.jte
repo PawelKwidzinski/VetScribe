@@ -28,8 +28,15 @@
         @if(!approved)
           <button id="approve-note" type="button" class="rounded bg-teal-600 px-4 py-2 text-white" x-on:click="VetApproval.approve('${sessionId.toString()}')">Zatwierdź notatkę</button>
         @endif
-        <button id="export-full-note" disabled="${!approved}" type="button" class="ml-2 rounded border border-slate-300 px-4 py-2">Eksportuj notatkę</button>
+        <button id="export-full-note" disabled="${!approved}" type="button" class="ml-2 rounded border border-slate-300 px-4 py-2" x-on:click="VetExport.exportFull('${sessionId.toString()}')">Eksportuj notatkę</button>
+        <div class="mt-3 flex flex-wrap gap-2" aria-label="Per-section plain copy">
+          <button id="export-section-S" disabled="${!approved}" type="button" class="rounded border border-slate-300 px-3 py-1" x-on:click="VetExport.copySection('${sessionId.toString()}', 'S')">Kopiuj S</button>
+          <button id="export-section-O" disabled="${!approved}" type="button" class="rounded border border-slate-300 px-3 py-1" x-on:click="VetExport.copySection('${sessionId.toString()}', 'O')">Kopiuj O</button>
+          <button id="export-section-A" disabled="${!approved}" type="button" class="rounded border border-slate-300 px-3 py-1" x-on:click="VetExport.copySection('${sessionId.toString()}', 'A')">Kopiuj A</button>
+          <button id="export-section-P" disabled="${!approved}" type="button" class="rounded border border-slate-300 px-3 py-1" x-on:click="VetExport.copySection('${sessionId.toString()}', 'P')">Kopiuj P</button>
+        </div>
         <div id="approval-error" role="alert" class="mt-2 text-red-700" hidden></div>
+        <div id="export-error" role="alert" class="mt-2 text-red-700" hidden></div>
       </section>
 
       <section class="mb-8 grid gap-4 md:grid-cols-2" aria-label="SOAP review">
@@ -154,6 +161,7 @@
     <script src="/static/js/metrics.js" defer></script>
     <script src="/static/js/dictation.js" defer></script>
     <script src="/static/js/approval.js" defer></script>
+    <script src="/static/js/export.js" defer></script>
     <script src="/static/vendor/htmx.min.js"></script>
     <script src="/static/vendor/alpine.min.js" defer></script>
   </body>
