@@ -5,7 +5,8 @@
             "session.rooms",
             "asrorchestration",
             "config.tls",
-            "metrics"
+            "metrics",
+            "audioingest"
         },
         exposedPackages = {"com.vetassistant.notegeneration.."})
 package com.vetassistant.notegeneration;

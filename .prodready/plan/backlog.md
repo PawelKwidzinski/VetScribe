@@ -560,16 +560,15 @@ Build Screen 3 review UI with S/O/A/P panels and clinician editing controls via 
 ---
 
 ### TASK-035: Screen 3 Dictation Backend WebSocket `/ws/dictation` & Transcription (US-017 backend)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: TASK-021 and TASK-033 are incomplete; Whisper calibration and the SOAP editing lifecycle must be completed first.
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement secure WebSocket upgrade `/ws/dictation` accepting targeted S/O/A/P dictation clips in transient RAM and transcribing via whisper.cpp; transcript volatile RAM only, zero disk persistence, clinician-only support, approved lock and ASR sidecar error handling.
 
 **Acceptance Criteria**:
-- [ ] `/ws/dictation` secure WebSocket upgrade accepts targeted S/O/A/P dictation clip in transient RAM and transcribes via Whisper
-- [ ] Zero disk persistence; transcript stored volatile RAM only; works in clinician-only mode
-- [ ] Approved SOAP dictation attempt returns 403 SOAP_APPROVED_LOCKED; ASR sidecar errors/timeouts return 503/504 with clear error handling and no data loss
+- [x] `/ws/dictation` secure WebSocket upgrade accepts targeted S/O/A/P dictation clip in transient RAM and transcribes via Whisper
+- [x] Zero disk persistence; transcript stored volatile RAM only; works in clinician-only mode
+- [x] Approved SOAP dictation attempt returns 403 SOAP_APPROVED_LOCKED; ASR sidecar errors/timeouts return 503/504 with clear error handling and no data loss
 
 **Blocked by**: TASK-004, TASK-017, TASK-019, TASK-021, TASK-033
 **Blocks**: TASK-036
