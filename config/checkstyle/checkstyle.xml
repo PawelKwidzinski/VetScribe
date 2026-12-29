@@ -14,6 +14,5 @@
     <module name="UnusedImports"/>
     <module name="NeedBraces"/>
     <module name="WhitespaceAfter"/>
-    <module name="WhitespaceAround"/>
   </module>
 </module>

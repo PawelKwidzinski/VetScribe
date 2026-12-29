@@ -86,15 +86,15 @@ Implement centralized privacy module with deterministic RAM purge helper and app
 ---
 
 ### TASK-006: Volatile Java 25 Records/DTOs & Runtime Structures
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Define volatile Java 25 Records/DTOs for Session, TranscriptSegment, ClinicalMetric, SoapDraft, DiagnosisCatalogEntry, DiagnosisCodeEntry, AuditEvent, RoomContext, AudioRingBuffer and TabLease mirroring entities.md/schema.sql; Database=NONE, ORM=NONE.
 
 **Acceptance Criteria**:
-- [ ] Session record fields sessionId UUID, roomId 1-3, species Dog/Cat/Other, consentState enum, consentClauseVersion nullable `v1.3`, consentTimestamp nullable, clinicianOnly, oralConsent nullable, recordingState enum, leaseToken nullable UUID, startedAt/endedAt nullable, isApproved
-- [ ] TranscriptSegment, ClinicalMetric, SoapDraft, DiagnosisCatalogEntry, DiagnosisCodeEntry, AuditEvent, RoomContext, AudioRingBuffer, TabLease records mirror entity fields/schema checks
-- [ ] No patient/owner identity fields; schema.sql remains reference DDL only; runtime state volatile RAM only
+- [x] Session record fields sessionId UUID, roomId 1-3, species Dog/Cat/Other, consentState enum, consentClauseVersion nullable `v1.3`, consentTimestamp nullable, clinicianOnly, oralConsent nullable, recordingState enum, leaseToken nullable UUID, startedAt/endedAt nullable, isApproved
+- [x] TranscriptSegment, ClinicalMetric, SoapDraft, DiagnosisCatalogEntry, DiagnosisCodeEntry, AuditEvent, RoomContext, AudioRingBuffer, TabLease records mirror entity fields/schema checks
+- [x] No patient/owner identity fields; schema.sql remains reference DDL only; runtime state volatile RAM only
 
 **Blocked by**: TASK-002
 **Blocks**: TASK-007, TASK-010, TASK-011, TASK-015, TASK-022, TASK-027, TASK-028, TASK-029, TASK-030, TASK-032, TASK-033, TASK-037, TASK-038, TASK-039, TASK-045, TASK-048, TASK-050
