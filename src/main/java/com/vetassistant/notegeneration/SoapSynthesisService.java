@@ -19,6 +19,8 @@ public final class SoapSynthesisService {
     private final SoapDraftRepository draftRepository;
     private final LlamaSidecar llamaSidecar;
     private final SoapSectionParser sectionParser = new SoapSectionParser();
+    private final SpeakerRoleAttribution roleAttribution = new SpeakerRoleAttribution();
+    private final GroundedSoapNormalizer groundedNormalizer = new GroundedSoapNormalizer();
 
     public SoapSynthesisService(
             SessionRepository sessionRepository,
@@ -40,6 +42,16 @@ public final class SoapSynthesisService {
         String prompt = prompt(segments);
         String rawOutput = llamaSidecar.synthesize(prompt);
         SoapSectionParser.SoapSections sections = sectionParser.parse(rawOutput);
+        if (!groundedNormalizer.hasGroundedNumbers(sections.sectionS(), segments)
+                || !groundedNormalizer.hasGroundedNumbers(sections.sectionO(), segments)) {
+            GroundedSoapNormalizer.SoapText grounded = groundedNormalizer.normalize(segments);
+            sections =
+                    new SoapSectionParser.SoapSections(
+                            grounded.sectionS(),
+                            grounded.sectionO(),
+                            sections.sectionA(),
+                            sections.sectionP());
+        }
         SoapDraft previous = draftRepository.findBySessionId(sessionId).orElse(null);
         int revision = previous == null ? 0 : previous.revisionCount() + 1;
         return draftRepository.save(
@@ -65,7 +77,7 @@ public final class SoapSynthesisService {
     private String prompt(List<TranscriptSegment> segments) {
         String transcript =
                 segments.stream()
-                        .map(segment -> segment.speakerRole() + ": " + segment.text())
+                        .map(segment -> roleAttribution.attribute(segment) + ": " + segment.text())
                         .collect(Collectors.joining("\n"));
         return "Create a grounded veterinary SOAP draft as JSON with S, O, A and P string fields. "
                 + "Use only the transcript; do not invent facts.\n"

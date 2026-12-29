@@ -364,15 +364,15 @@ Orchestrate llama.cpp/Bielik OpenAI-compatible sidecar with configurable GGUF mo
 ---
 
 ### TASK-023: Role Attribution, Colloquial-to-Clinical Normalization & Zero Hallucination in S/O (US-011)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Resolve role attribution from chaotic triadic single transcript stream (owner narratives->Section S, clinician diagnostic findings->Sections A/P); normalize colloquial owner narratives into concise professional 3rd-person clinical prose grounded only in transcript; enforce Zero-Hallucination Rate in S/O = 0.0%.
 
 **Acceptance Criteria**:
-- [ ] Role attribution resolves owner narratives to Section S, clinician diagnostic findings to Sections A/P
-- [ ] Colloquial owner narratives normalized into concise professional 3rd-person clinical prose grounded only transcript content
-- [ ] No facts invented outside transcript; Zero-Hallucination Rate in S/O = 0.0% fixture tests
+- [x] Role attribution resolves owner narratives to Section S, clinician diagnostic findings to Sections A/P
+- [x] Colloquial owner narratives normalized into concise professional 3rd-person clinical prose grounded only transcript content
+- [x] No facts invented outside transcript; Zero-Hallucination Rate in S/O = 0.0% fixture tests
 
 **Blocked by**: TASK-021, TASK-022
 **Blocks**: TASK-025, TASK-026
