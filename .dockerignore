@@ -15,6 +15,7 @@ AGENTS.md
 
 # Build artifacts
 target/
+.cache/
 build/
 jte-classes/
 jte-work/

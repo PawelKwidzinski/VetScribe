@@ -3,16 +3,16 @@
 ## Sprint 1: Foundation
 
 ### TASK-001: Project Scaffolding
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Initialize Maven Spring Boot 4.0.9 Java 25 LTS project with Lombok 1.18.46, JTE 3.2.4, HTMX 2.0.4, vendored Alpine.js 3.14.x, Tailwind CSS 4 standalone CLI build setup and base modular monolith package structure.
 
 **Acceptance Criteria**:
-- [ ] Maven 3.9+ Spring Boot 4.0.9 project initialized with Java 25 LTS
-- [ ] Lombok 1.18.46 configured; JTE 3.2.4 templates + HTMX 2.0.4 + vendored Alpine.js 3.14.x + Tailwind 4 standalone CLI build setup
-- [ ] Base package structure stubbing modular monolith modules
-- [ ] Spotless/Checkstyle configured; project compiles via mvn
+- [x] Maven 3.9+ Spring Boot 4.0.9 project initialized with Java 25 LTS
+- [x] Lombok 1.18.46 configured; JTE 3.2.4 templates + HTMX 2.0.4 + vendored Alpine.js 3.14.x + Tailwind 4 standalone CLI build setup
+- [x] Base package structure stubbing modular monolith modules
+- [x] Spotless/Checkstyle configured; project compiles via mvn
 
 **Blocked by**: None
 **Blocks**: TASK-002, TASK-003, TASK-004, TASK-009
