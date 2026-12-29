@@ -594,15 +594,15 @@ Build Screen 3 dictation controls: Nagraj button + Right-Ctrl push-to-talk captu
 ---
 
 ### TASK-037: Diagnosis Catalog Lookup Endpoints (US-020 catalog slice backend)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/diagnosis/catalog` paginated catalog listing and GET `/api/diagnosis/catalog/{srwCode}` deterministic lookup from ConcurrentHashMap loaded at boot; SRW/VeNom catalog sole diagnosis source, ICD-10 unused, lookup <0.5 ms.
 
 **Acceptance Criteria**:
-- [ ] GET `/api/diagnosis/catalog` returns paginated SRW/VeNom catalog entries from ConcurrentHashMap loaded at boot (550+ entries, lookup <0.5 ms)
-- [ ] GET `/api/diagnosis/catalog/{srwCode}` deterministic lookup returns DiagnosisCatalogEntry SRW/VeNom fields; unknown returns NotFound
-- [ ] SRW/VeNom catalog sole diagnosis source with ICD-10 unused; lookup latency <0.5 ms verified
+- [x] GET `/api/diagnosis/catalog` returns paginated SRW/VeNom catalog entries from ConcurrentHashMap loaded at boot (550+ entries, lookup <0.5 ms)
+- [x] GET `/api/diagnosis/catalog/{srwCode}` deterministic lookup returns DiagnosisCatalogEntry SRW/VeNom fields; unknown returns NotFound
+- [x] SRW/VeNom catalog sole diagnosis source with ICD-10 unused; lookup latency <0.5 ms verified
 
 **Blocked by**: TASK-006, TASK-007
 **Blocks**: TASK-038, TASK-043
