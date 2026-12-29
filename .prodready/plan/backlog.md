@@ -69,16 +69,16 @@ Configure embedded Spring Boot HTTPS/WSS port 8443 with bind-mounted PKCS12 keys
 ---
 
 ### TASK-005: Privacy & Audit Core Module
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement centralized privacy module with deterministic RAM purge helper and append-only anonymized `audit.log` writer via Logback/SLF4J async appenders using technical fields only.
 
 **Acceptance Criteria**:
-- [ ] RAM purge helper clears session buffers deterministically and tracks purgeLatencyMs
-- [ ] append-only anonymized audit.log writer records eventId timestamp sessionId eventType durationSeconds purgeLatencyMs status consentClauseVersion
-- [ ] sanitized fields exclude owner names, pet names, microchip IDs, transcript text and clinical data
-- [ ] RAM_PURGED_SUCCESS audit evidence helper + unit tests
+- [x] RAM purge helper clears session buffers deterministically and tracks purgeLatencyMs
+- [x] append-only anonymized audit.log writer records eventId timestamp sessionId eventType durationSeconds purgeLatencyMs status consentClauseVersion
+- [x] sanitized fields exclude owner names, pet names, microchip IDs, transcript text and clinical data
+- [x] RAM_PURGED_SUCCESS audit evidence helper + unit tests
 
 **Blocked by**: TASK-002, TASK-003
 **Blocks**: TASK-010, TASK-012, TASK-016, TASK-017, TASK-026, TASK-030, TASK-032, TASK-033, TASK-039, TASK-041, TASK-044, TASK-045
