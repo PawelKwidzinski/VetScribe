@@ -315,15 +315,15 @@ Orchestrate whisper.cpp ASR sidecar with configurable model variants, threads, c
 ---
 
 ### TASK-020: AsrConcurrencyLimiter, Bounded Queue & Partial Preemption (US-007 part 3)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement AsrConcurrencyLimiter default max concurrent requests 1 and bounded segment queue capacity 16; partial transcript inference skipped/preempted when finalized inference is queued.
 
 **Acceptance Criteria**:
-- [ ] AsrConcurrencyLimiter default max concurrent requests 1
-- [ ] Bounded segment queue capacity 16 respected
-- [ ] Partial transcript inference skipped/preempted when finalized inference queued; queue processing respects bounded capacity
+- [x] AsrConcurrencyLimiter default max concurrent requests 1
+- [x] Bounded segment queue capacity 16 respected
+- [x] Partial transcript inference skipped/preempted when finalized inference queued; queue processing respects bounded capacity
 
 **Blocked by**: TASK-018, TASK-019
 **Blocks**: TASK-021, TASK-025, TASK-047

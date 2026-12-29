@@ -13,6 +13,7 @@ public final class IncrementalAsrService {
     private final AsrTranscriptStore transcriptStore;
     private final TranscriptRepository compatibilityRepository;
     private final AsrTextNormalizer normalizer;
+    private final AsrConcurrencyLimiter limiter;
 
     public IncrementalAsrService(
             PerRoomVadPipeline vadPipeline,
@@ -20,35 +21,69 @@ public final class IncrementalAsrService {
             AsrTranscriptStore transcriptStore,
             TranscriptRepository compatibilityRepository,
             LexiconRepository lexicons) {
+        this(
+                vadPipeline,
+                whisperSidecar,
+                transcriptStore,
+                compatibilityRepository,
+                lexicons,
+                new AsrConcurrencyLimiter());
+    }
+
+    public IncrementalAsrService(
+            PerRoomVadPipeline vadPipeline,
+            WhisperSidecar whisperSidecar,
+            AsrTranscriptStore transcriptStore,
+            TranscriptRepository compatibilityRepository,
+            LexiconRepository lexicons,
+            AsrConcurrencyLimiter limiter) {
         this.vadPipeline = Objects.requireNonNull(vadPipeline, "vadPipeline");
         this.whisperSidecar = Objects.requireNonNull(whisperSidecar, "whisperSidecar");
         this.transcriptStore = Objects.requireNonNull(transcriptStore, "transcriptStore");
         this.compatibilityRepository =
                 Objects.requireNonNull(compatibilityRepository, "compatibilityRepository");
         this.normalizer = new AsrTextNormalizer(lexicons);
+        this.limiter = Objects.requireNonNull(limiter, "limiter");
     }
 
     public List<TranscriptSegment> processRoom(UUID sessionId, int roomId) {
         List<SpeechSegment> speechSegments = vadPipeline.drain(roomId);
         List<TranscriptSegment> result = new ArrayList<>();
         for (SpeechSegment speech : speechSegments) {
-            WhisperHypothesis hypothesis = whisperSidecar.transcribe(speech);
-            String text = normalizer.normalize(hypothesis.text()).trim();
-            if (text.isEmpty()) {
+            AsrRequest request = new AsrRequest(sessionId, roomId, speech, InferenceKind.FINAL);
+            if (!limiter.enqueue(request)) {
+                continue;
+            }
+            AsrRequest queued = limiter.dequeue().orElse(null);
+            if (queued == null) {
                 continue;
             }
             TranscriptSegment segment =
-                    transcriptStore.add(
-                            sessionId,
-                            roomId,
-                            speech.startMs(),
-                            speech.endMs(),
-                            text,
-                            com.vetassistant.session.rooms.SpeakerRole.UNKNOWN,
-                            true);
-            compatibilityRepository.addSegment(sessionId, text);
-            result.add(segment);
+                    limiter.execute(
+                            queued, () -> transcribeAndStore(sessionId, roomId, queued.segment()));
+            if (segment != null) {
+                result.add(segment);
+            }
         }
         return List.copyOf(result);
+    }
+
+    private TranscriptSegment transcribeAndStore(UUID sessionId, int roomId, SpeechSegment speech) {
+        WhisperHypothesis hypothesis = whisperSidecar.transcribe(speech);
+        String text = normalizer.normalize(hypothesis.text()).trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        TranscriptSegment segment =
+                transcriptStore.add(
+                        sessionId,
+                        roomId,
+                        speech.startMs(),
+                        speech.endMs(),
+                        text,
+                        com.vetassistant.session.rooms.SpeakerRole.UNKNOWN,
+                        true);
+        compatibilityRepository.addSegment(sessionId, text);
+        return segment;
     }
 }

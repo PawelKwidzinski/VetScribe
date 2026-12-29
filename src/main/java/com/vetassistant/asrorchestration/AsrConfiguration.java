@@ -40,13 +40,24 @@ public class AsrConfiguration {
     }
 
     @Bean
+    AsrConcurrencyLimiter asrConcurrencyLimiter() {
+        return new AsrConcurrencyLimiter();
+    }
+
+    @Bean
     IncrementalAsrService incrementalAsrService(
             PerRoomVadPipeline vadPipeline,
             WhisperSidecar whisperSidecar,
             AsrTranscriptStore transcriptStore,
             TranscriptRepository compatibilityRepository,
-            LexiconRepository lexicons) {
+            LexiconRepository lexicons,
+            AsrConcurrencyLimiter limiter) {
         return new IncrementalAsrService(
-                vadPipeline, whisperSidecar, transcriptStore, compatibilityRepository, lexicons);
+                vadPipeline,
+                whisperSidecar,
+                transcriptStore,
+                compatibilityRepository,
+                lexicons,
+                limiter);
     }
 }
