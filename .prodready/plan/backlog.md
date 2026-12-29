@@ -530,7 +530,8 @@ Implement POST `/api/sessions/{sessionId}/metrics/custom` accepting vet-added cu
 ## Sprint 5: Clinician Review, Dictation, Approval, Export & Diagnosis
 
 ### TASK-033: SOAP GET/PUT Backend Endpoints & Clinician Edit Persistence (US-016 backend)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Blocked
+**Blocked reason**: TASK-025 is blocked on hardware drain/sidecar validation; complete the recording-end lifecycle before SOAP edit persistence.
 
 **Description**:
 Implement GET `/api/sessions/{sessionId}/soap` returning synthesized draft from volatile RAM and PUT `/api/sessions/{sessionId}/soap` applying clinician edits to S/O/A/P sections with revisionCount/lastModifiedAt persistence and approved lock.
@@ -546,7 +547,8 @@ Implement GET `/api/sessions/{sessionId}/soap` returning synthesized draft from 
 ---
 
 ### TASK-034: Screen 3 S/O/A/P Review Panels & Clinician Editing UI (US-016 UI)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
+**Blocked reason**: TASK-033 is blocked; the review/editing UI requires the SOAP GET/PUT backend first.
 
 **Description**:
 Build Screen 3 review UI with S/O/A/P panels and clinician editing controls via HTMX forms backed by soap edit endpoints; integrate metric chip groups/custom chip display; display approved lock state.
@@ -562,7 +564,8 @@ Build Screen 3 review UI with S/O/A/P panels and clinician editing controls via 
 ---
 
 ### TASK-035: Screen 3 Dictation Backend WebSocket `/ws/dictation` & Transcription (US-017 backend)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Blocked
+**Blocked reason**: TASK-021 and TASK-033 are incomplete; Whisper calibration and the SOAP editing lifecycle must be completed first.
 
 **Description**:
 Implement secure WebSocket upgrade `/ws/dictation` accepting targeted S/O/A/P dictation clips in transient RAM and transcribing via whisper.cpp; transcript volatile RAM only, zero disk persistence, clinician-only support, approved lock and ASR sidecar error handling.
@@ -578,7 +581,8 @@ Implement secure WebSocket upgrade `/ws/dictation` accepting targeted S/O/A/P di
 ---
 
 ### TASK-036: Screen 3 Dictation UI Controls Nagraj + Right-Ctrl Push-to-Talk (US-017 UI)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 2h | **Status**: Blocked
+**Blocked reason**: TASK-034 and TASK-035 are blocked; dictation controls require the review UI and `/ws/dictation` backend.
 
 **Description**:
 Build Screen 3 dictation controls: Nagraj button + Right-Ctrl push-to-talk capture targeted S/O/A/P dictation clip into transient RAM, stream via `/ws/dictation`, display transcript updates and error handling.
@@ -626,7 +630,8 @@ Implement POST `/api/sessions/{sessionId}/diagnosis-codes` validating SRW code a
 ---
 
 ### TASK-039: Mandatory Clinician Approval Endpoint & Approval Purge (US-018 backend)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
+**Blocked reason**: TASK-025 and TASK-033 are blocked; approval and purge require the completed recording and SOAP edit lifecycles.
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/approve` requiring explicit confirmed approval; logs NOTE_APPROVED audit event, persists approved edits server-side volatile RAM, creates approved export snapshot transient volatile RAM from approved edits and validated diagnosis codes, and purges session RAM buffers audio/transcript/metrics/SOAP draft <1.0 s with RAM_PURGED_SUCCESS audit evidence.
@@ -642,7 +647,8 @@ Implement POST `/api/sessions/{sessionId}/approve` requiring explicit confirmed 
 ---
 
 ### TASK-040: ApprovalControls UI & Export Disabled Until Approval (US-018 UI)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Blocked
+**Blocked reason**: TASK-034 and TASK-039 are blocked; approval controls require the review UI and approval backend.
 
 **Description**:
 Build Screen 3 ApprovalControls with explicit clinician approve button and export disabled state until approval; show approved lock UI state and ensure raw unverified LLM output never injected PMS before approval.
@@ -658,7 +664,8 @@ Build Screen 3 ApprovalControls with explicit clinician approve button and expor
 ---
 
 ### TASK-041: Approved Dual-Format Export Payload Backend Endpoint (US-019 backend)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Blocked
+**Blocked reason**: TASK-039 is blocked; the approved export snapshot requires the mandatory approval flow.
 
 **Description**:
 Implement GET `/api/sessions/{sessionId}/export` returning ExportPayload `html`, `plain` and `sectionPlain` S/O/A/P reflecting approved edits and SRW/VeNom grounded diagnosis codes; approved export snapshot purged after delivery; unapproved export rejected with `EXPORT_NOT_APPROVED`.
@@ -674,7 +681,8 @@ Implement GET `/api/sessions/{sessionId}/export` returning ExportPayload `html`,
 ---
 
 ### TASK-042: ExportControls UI Dual ClipboardItem Export & Per-Section Plain Copy (US-019 UI)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
+**Blocked reason**: TASK-034, TASK-040, and TASK-041 are blocked; export UI requires review, approval, and export backend work.
 
 **Description**:
 Build Screen 3 ExportControls: one-click dual-format clipboard export populating text/html and text/plain simultaneously via ClipboardItem reflecting approved edits and SRW/VeNom codes; per-section plain-text copy buttons write text/plain only; export disabled until approval.
@@ -690,7 +698,8 @@ Build Screen 3 ExportControls: one-click dual-format clipboard export populating
 ---
 
 ### TASK-043: DiagnosisPanel UI Minimal Deterministic Catalog Lookup & Grounded Codes (US-020 UI)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 2h | **Status**: Blocked
+**Blocked reason**: TASK-034 is blocked; the diagnosis panel requires Screen 3 review UI. TASK-037 and TASK-038 are Done.
 
 **Description**:
 Build Screen 3 DiagnosisPanel UI displaying validated grounded SRW/VeNom diagnosis code cards; support minimal deterministic catalog lookup core slice; defer suggestion/adjudication/manual-search UI to v1.1; show DIAGNOSIS_CODE_UNKNOWN errors.
