@@ -23,6 +23,15 @@
         <p class="mb-6 text-sm text-slate-600">Edytuj sekcje S/O/A/P i zapisz zmiany.</p>
       @endif
 
+      <section id="approval-controls" data-approved="${Boolean.toString(approved)}" class="mb-8 rounded-lg border border-slate-200 bg-white p-4" aria-label="Approval and export controls">
+        <h2 class="mb-3 text-xl font-semibold">Zatwierdzenie i eksport</h2>
+        @if(!approved)
+          <button id="approve-note" type="button" class="rounded bg-teal-600 px-4 py-2 text-white" x-on:click="VetApproval.approve('${sessionId.toString()}')">Zatwierdź notatkę</button>
+        @endif
+        <button id="export-full-note" disabled="${!approved}" type="button" class="ml-2 rounded border border-slate-300 px-4 py-2">Eksportuj notatkę</button>
+        <div id="approval-error" role="alert" class="mt-2 text-red-700" hidden></div>
+      </section>
+
       <section class="mb-8 grid gap-4 md:grid-cols-2" aria-label="SOAP review">
         <form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()">
           <label class="rounded-lg border border-slate-200 bg-white p-4">S
@@ -144,6 +153,7 @@
     </main>
     <script src="/static/js/metrics.js" defer></script>
     <script src="/static/js/dictation.js" defer></script>
+    <script src="/static/js/approval.js" defer></script>
     <script src="/static/vendor/htmx.min.js"></script>
     <script src="/static/vendor/alpine.min.js" defer></script>
   </body>

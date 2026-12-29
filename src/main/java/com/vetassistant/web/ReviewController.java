@@ -2,6 +2,8 @@ package com.vetassistant.web;
 
 import com.vetassistant.metrics.ClinicalMetric;
 import com.vetassistant.metrics.FailSafeMetricService;
+import com.vetassistant.notegeneration.ApprovedExportSnapshot;
+import com.vetassistant.notegeneration.ApprovedExportSnapshotRepository;
 import com.vetassistant.notegeneration.SoapDraft;
 import com.vetassistant.notegeneration.SoapDraftRepository;
 import com.vetassistant.session.rooms.Session;
@@ -29,16 +31,19 @@ public class ReviewController {
     private final SessionRepository sessionRepository;
     private final FailSafeMetricService metricService;
     private final SoapDraftRepository draftRepository;
+    private final ApprovedExportSnapshotRepository snapshotRepository;
     private final TemplateEngine templateEngine;
 
     public ReviewController(
             SessionRepository sessionRepository,
             FailSafeMetricService metricService,
             SoapDraftRepository draftRepository,
+            ApprovedExportSnapshotRepository snapshotRepository,
             TemplateEngine templateEngine) {
         this.sessionRepository = sessionRepository;
         this.metricService = metricService;
         this.draftRepository = draftRepository;
+        this.snapshotRepository = snapshotRepository;
         this.templateEngine = templateEngine;
     }
 
@@ -56,14 +61,22 @@ public class ReviewController {
                                     new SessionNotFoundException(
                                             "Session not found: " + sessionId));
         }
-        List<ClinicalMetric> metrics = metricService.getMetrics(sessionId);
+        boolean approved = session != null && session.isApproved();
+        ApprovedExportSnapshot snapshot =
+                approved ? snapshotRepository.findBySessionId(sessionId).orElse(null) : null;
+        List<ClinicalMetric> metrics =
+                snapshot != null ? snapshot.metrics() : metricService.getMetrics(sessionId);
         SoapDraft draft =
-                draftRepository.findBySessionId(sessionId).orElseGet(() -> emptyDraft(sessionId));
+                snapshot != null
+                        ? snapshot.soapDraft()
+                        : draftRepository
+                                .findBySessionId(sessionId)
+                                .orElseGet(() -> emptyDraft(sessionId));
         Map<String, Object> model = new HashMap<>();
         model.put("sessionId", sessionId);
         model.put("metrics", metrics);
         model.put("soapDraft", draft);
-        model.put("approved", draft.approved() || (session != null && session.isApproved()));
+        model.put("approved", approved || draft.approved());
         StringOutput output = new StringOutput();
         templateEngine.render("rooms/review.jte", model, output);
         return ResponseEntity.ok()

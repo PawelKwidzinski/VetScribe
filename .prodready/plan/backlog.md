@@ -640,16 +640,15 @@ Implement POST `/api/sessions/{sessionId}/approve` requiring explicit confirmed 
 ---
 
 ### TASK-040: ApprovalControls UI & Export Disabled Until Approval (US-018 UI)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Blocked
-**Blocked reason**: TASK-034 and TASK-039 are blocked; approval controls require the review UI and approval backend.
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build Screen 3 ApprovalControls with explicit clinician approve button and export disabled state until approval; show approved lock UI state and ensure raw unverified LLM output never injected PMS before approval.
 
 **Acceptance Criteria**:
-- [ ] Screen 3 explicit clinician approval button enforces mandatory approval
-- [ ] Export buttons disabled until clinician explicitly approves; approval action persists approved edits 1:1 in export
-- [ ] Approved lock UI state shows edits/dictation locked; raw unverified LLM output never injected PMS before approval
+- [x] Screen 3 explicit clinician approval button enforces mandatory approval
+- [x] Export buttons disabled until clinician explicitly approves; approval action persists approved edits 1:1 in export
+- [x] Approved lock UI state shows edits/dictation locked; raw unverified LLM output never injected PMS before approval
 
 **Blocked by**: TASK-034, TASK-039
 **Blocks**: TASK-042, TASK-058
