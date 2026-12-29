@@ -8,7 +8,7 @@
     <title>VetAssistant — Gabinet ${roomId}</title>
     <link rel="stylesheet" href="/static/css/app.css">
   </head>
-  <body x-data="{ consentConfirmed: false, species: 'Dog' }" class="bg-slate-50 text-slate-900">
+  <body x-data="{ consentConfirmed: false, species: 'Dog', gain: VetAudioPreflight.getGain() }" class="bg-slate-50 text-slate-900">
     <main class="mx-auto max-w-3xl p-6">
       <h1 class="mb-6 text-2xl font-bold">Gabinet ${roomId} — zgoda na nagranie</h1>
       <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -27,6 +27,19 @@
             <button type="button" x-on:click="species = 'Other'" x-bind:aria-pressed="species === 'Other'" x-bind:class="species === 'Other' ? 'bg-teal-600 text-white' : 'bg-white text-slate-700'" class="rounded-lg border border-slate-200 px-4 py-3">Inne</button>
           </div>
         </div>
+        <div class="mb-6 rounded-lg border border-slate-200 p-4">
+          <h3 class="mb-3 text-sm font-semibold">Mikrofon — preflight</h3>
+          <label class="mb-3 flex items-center gap-3">
+            <span>Gain</span>
+            <input type="range" min="1" max="8" step="0.5" value="4"
+              x-model="gain" x-on:change="VetAudioPreflight.setGain(gain)">
+            <span x-text="gain"></span>
+          </label>
+          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2"
+            x-on:click="VetAudioPreflight.calibrateRoomNoise()">Kalibracja hałasu</button>
+          <button type="button" class="ml-2 rounded-lg border border-slate-300 px-4 py-2"
+            x-on:click="VetAudioPreflight.manualOverride(18)">Ręczne nadpisanie</button>
+        </div>
         <label class="mb-6 flex items-center gap-3">
           <input type="checkbox" x-model="consentConfirmed" class="h-5 w-5">
           <span>Potwierdzam świadomą zgodę ustną</span>
@@ -41,6 +54,7 @@
         </button>
       </section>
     </main>
+    <script src="/static/js/audio-preflight.js" defer></script>
     <script src="/static/vendor/htmx.min.js"></script>
     <script src="/static/vendor/alpine.min.js" defer></script>
   </body>

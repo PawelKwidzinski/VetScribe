@@ -201,15 +201,15 @@ Implement POST `/api/sessions/{sessionId}/consent/revoke`: halt capture, close W
 ---
 
 ### TASK-013: Mic Gain Trim & Room-Noise Calibration (US-004)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement Screen 1 mic preflight gain trim 1.0x–8.0x step 0.5 default 4.0x persisted client-side localStorage applied to capture; automatic room-noise calibration ~10 s transient RAM using sample-seconds 10, min-floor-rms 6, max-floor-rms 40, activity-margin 2.0, hysteresis-ms 400, manual override.
 
 **Acceptance Criteria**:
-- [ ] Gain trim configurable 1.0x–8.0x step 0.5 default 4.0x persisted client-side localStorage and applied to audio capture
-- [ ] Room-noise calibration runs ~10 s with constants 10/6/40/2.0/400 ms using transient RAM only, released when dialog closes; manual override supported
-- [ ] Calibration data never buffered, transcribed, persisted or transmitted; consent-before-capture not violated
+- [x] Gain trim configurable 1.0x–8.0x step 0.5 default 4.0x persisted client-side localStorage and applied to audio capture
+- [x] Room-noise calibration runs ~10 s with constants 10/6/40/2.0/400 ms using transient RAM only, released when dialog closes; manual override supported
+- [x] Calibration data never buffered, transcribed, persisted or transmitted; consent-before-capture not violated
 
 **Blocked by**: TASK-009
 **Blocks**: TASK-014, TASK-058
