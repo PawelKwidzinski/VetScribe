@@ -49,22 +49,37 @@ public final class IncrementalAsrService {
     }
 
     public List<TranscriptSegment> processRoom(UUID sessionId, int roomId) {
-        List<SpeechSegment> speechSegments = vadPipeline.drain(roomId);
         List<TranscriptSegment> result = new ArrayList<>();
-        for (SpeechSegment speech : speechSegments) {
-            AsrRequest request = new AsrRequest(sessionId, roomId, speech, InferenceKind.FINAL);
-            if (!limiter.enqueue(request)) {
-                continue;
+        while (true) {
+            List<SpeechSegment> speechSegments = vadPipeline.drain(roomId);
+            if (speechSegments.isEmpty()) {
+                break;
             }
-            AsrRequest queued = limiter.dequeue().orElse(null);
-            if (queued == null) {
-                continue;
+            try {
+                for (SpeechSegment speech : speechSegments) {
+                    AsrRequest request =
+                            new AsrRequest(sessionId, roomId, speech, InferenceKind.FINAL);
+                    if (!limiter.enqueue(request)) {
+                        continue;
+                    }
+                    AsrRequest queued = limiter.dequeue().orElse(null);
+                    if (queued == null) {
+                        continue;
+                    }
+                    TranscriptSegment segment =
+                            limiter.execute(
+                                    queued,
+                                    () -> transcribeAndStore(sessionId, roomId, queued.segment()));
+                    if (segment != null) {
+                        result.add(segment);
+                    }
+                }
+            } catch (RuntimeException exception) {
+                vadPipeline.requeue(roomId);
+                throw exception;
             }
-            TranscriptSegment segment =
-                    limiter.execute(
-                            queued, () -> transcribeAndStore(sessionId, roomId, queued.segment()));
-            if (segment != null) {
-                result.add(segment);
+            if (vadPipeline.pendingCount(roomId) == 0) {
+                break;
             }
         }
         return List.copyOf(result);

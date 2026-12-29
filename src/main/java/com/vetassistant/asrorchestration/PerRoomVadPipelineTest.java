@@ -31,4 +31,19 @@ class PerRoomVadPipelineTest {
         assertThat(first.queuePendingCount()).isZero();
         assertThat(second.queuePendingCount()).isEqualTo(1);
     }
+
+    @Test
+    void shouldRequeueDrainedFramesAfterSidecarFailure() {
+        RoomAudioRingBufferRegistry registry = new RoomAudioRingBufferRegistry();
+        registry.get(1).offer(new byte[] {1, 0, 2, 0});
+        PerRoomVadPipeline pipeline =
+                new PerRoomVadPipeline(
+                        registry, (pcm, sampleRate) -> List.of(new SpeechSegment(pcm, 0, 1)));
+
+        pipeline.drain(1);
+        pipeline.requeue(1);
+
+        assertThat(registry.get(1).queuePendingCount()).isEqualTo(1);
+        assertThat(registry.get(1).poll()).containsExactly(1, 0, 2, 0);
+    }
 }

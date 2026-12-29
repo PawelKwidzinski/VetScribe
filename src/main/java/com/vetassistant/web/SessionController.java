@@ -1,5 +1,8 @@
 package com.vetassistant.web;
 
+import com.vetassistant.asrorchestration.AsrSidecarException;
+import com.vetassistant.notegeneration.LlamaSidecarException;
+import com.vetassistant.notegeneration.RecordingEndOrchestrator;
 import com.vetassistant.session.rooms.ConsentRequiredException;
 import com.vetassistant.session.rooms.CreateSessionRequest;
 import com.vetassistant.session.rooms.RecordingLifecycleService;
@@ -8,6 +11,7 @@ import com.vetassistant.session.rooms.SessionNotFoundException;
 import com.vetassistant.session.rooms.SessionService;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,11 +27,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class SessionController {
     private final SessionService sessionService;
     private final RecordingLifecycleService lifecycleService;
+    private final RecordingEndOrchestrator recordingEndOrchestrator;
 
     public SessionController(
             SessionService sessionService, RecordingLifecycleService lifecycleService) {
+        this(sessionService, lifecycleService, null);
+    }
+
+    @Autowired
+    public SessionController(
+            SessionService sessionService,
+            RecordingLifecycleService lifecycleService,
+            RecordingEndOrchestrator recordingEndOrchestrator) {
         this.sessionService = sessionService;
         this.lifecycleService = lifecycleService;
+        this.recordingEndOrchestrator = recordingEndOrchestrator;
     }
 
     @PostMapping("/api/sessions")
@@ -47,7 +61,10 @@ public class SessionController {
     }
 
     @PostMapping("/api/sessions/{sessionId}/recording/end")
-    public Session endRecording(@PathVariable UUID sessionId) {
+    public Object endRecording(@PathVariable UUID sessionId) {
+        if (recordingEndOrchestrator != null) {
+            return recordingEndOrchestrator.endRecording(sessionId);
+        }
         return lifecycleService.endRecording(sessionId);
     }
 
@@ -66,6 +83,23 @@ public class SessionController {
     public ResponseEntity<Map<String, String>> consentRequired(ConsentRequiredException exception) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Map.of("error", "CONSENT_REQUIRED", "message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(AsrSidecarException.class)
+    public ResponseEntity<Map<String, String>> asrSidecar(AsrSidecarException exception) {
+        return sidecarError(exception.code(), exception.getMessage(), exception.isTimeout());
+    }
+
+    @ExceptionHandler(LlamaSidecarException.class)
+    public ResponseEntity<Map<String, String>> llamaSidecar(LlamaSidecarException exception) {
+        return sidecarError(exception.code(), exception.getMessage(), exception.isTimeout());
+    }
+
+    private ResponseEntity<Map<String, String>> sidecarError(
+            String code, String message, boolean timeout) {
+        return ResponseEntity.status(
+                        timeout ? HttpStatus.GATEWAY_TIMEOUT : HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("error", code, "message", message));
     }
 
     @ExceptionHandler(IllegalStateException.class)

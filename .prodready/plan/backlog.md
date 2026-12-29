@@ -396,15 +396,16 @@ Implement profile-aware FIFO synthesis coordination: rtx-cuda `--parallel 1` FIF
 ---
 
 ### TASK-025: Race-Free End-of-Visit Drain/Trailing-Tail Flush & Recording End Endpoint Integration (US-009)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
+**Blocked reason**: Drain/ASR/SOAP orchestration and API tests are implemented. Hardware drain-latency and ASR RTF validation requires the actual sidecars and GPU profiles.
 
 **Description**:
 Implement backend drain/flush of pending queued VAD segments and trailing speech tail race-free before stopping capture at consultation end; integrate POST `/api/sessions/{sessionId}/recording/end` drain then post-recording SOAP synthesis storing draft volatile RAM; wire Screen 2 End control.
 
 **Acceptance Criteria**:
-- [ ] Backend drains pending queued VAD segments and trailing speech tail race-free before stopping capture
+- [x] Backend drains pending queued VAD segments and trailing speech tail race-free before stopping capture
 - [ ] Drain completes ≤1.5 s on rtx-cuda and ASR RTF ≤0.35 on rtx-hybrid/solo-vulkan; finalized transcript available for synthesis with no trailing speech loss
-- [ ] POST `/api/sessions/{sessionId}/recording/end` integrates drain, synthesis orchestration and FIFO coordination and stores S/O/A/P draft in volatile RAM; Screen 2 End control wired
+- [x] POST `/api/sessions/{sessionId}/recording/end` integrates drain, synthesis orchestration and FIFO coordination and stores S/O/A/P draft in volatile RAM; Screen 2 End control wired
 
 **Blocked by**: TASK-016, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024
 **Blocks**: TASK-026, TASK-027, TASK-028, TASK-030, TASK-033, TASK-039, TASK-047, TASK-049

@@ -1,10 +1,13 @@
 package com.vetassistant.notegeneration;
 
 import com.vetassistant.asrorchestration.AsrTranscriptStore;
+import com.vetassistant.asrorchestration.IncrementalAsrService;
 import com.vetassistant.config.tls.HardwareProfile;
 import com.vetassistant.config.tls.VetAssistantProperties;
+import com.vetassistant.privacy.AuditLogWriter;
 import com.vetassistant.session.rooms.SessionRepository;
 import com.vetassistant.session.rooms.TranscriptRepository;
+import com.vetassistant.session.rooms.WebSocketSessionRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
@@ -43,6 +46,25 @@ public class NoteGenerationConfiguration {
                 draftRepository,
                 llamaSidecar,
                 synthesisCoordinator);
+    }
+
+    @Bean
+    RecordingEndOrchestrator recordingEndOrchestrator(
+            SessionRepository sessionRepository,
+            IncrementalAsrService asrService,
+            SoapSynthesisService synthesisService,
+            AsrTranscriptStore transcriptStore,
+            SoapDraftRepository draftRepository,
+            WebSocketSessionRegistry webSocketRegistry,
+            AuditLogWriter auditLogWriter) {
+        return new RecordingEndOrchestrator(
+                sessionRepository,
+                asrService,
+                synthesisService,
+                transcriptStore,
+                draftRepository,
+                webSocketRegistry,
+                auditLogWriter);
     }
 
     @Bean

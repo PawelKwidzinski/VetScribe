@@ -27,15 +27,23 @@ public class WebSocketSessionRegistry {
     }
 
     public void close(UUID sessionId) {
+        close(sessionId, new CloseStatus(4403, "Consent revoked"));
+    }
+
+    public void closeNormally(UUID sessionId) {
+        close(sessionId, new CloseStatus(1000, "Recording ended"));
+    }
+
+    private void close(UUID sessionId, CloseStatus status) {
         Set<WebSocketSession> roomSessions = sessions.remove(sessionId);
         if (roomSessions == null) {
             return;
         }
         for (WebSocketSession session : roomSessions) {
             try {
-                session.close(new CloseStatus(4403, "Consent revoked"));
+                session.close(status);
             } catch (IOException ignored) {
-                // The socket is already closing; revocation remains deterministic.
+                // The socket is already closing; lifecycle cleanup remains deterministic.
             }
         }
     }
