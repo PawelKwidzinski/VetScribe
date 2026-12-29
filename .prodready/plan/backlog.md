@@ -331,14 +331,15 @@ Implement AsrConcurrencyLimiter default max concurrent requests 1 and bounded se
 ---
 
 ### TASK-021: Whisper Confidence Gates, Words-Only Dedup & Fixture Tuning (US-008)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
+**Blocked reason**: Gates and deduplication are implemented and tested. Real fixture calibration requires reference transcripts and a runnable whisper sidecar; neither is present in the repository.
 
 **Description**:
 Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4) silently discarding non-speech hypotheses and words-only dedup preserving punctuation/decimals; tune gates/calibration against dialogue fixtures for recall >=99%, phantom 0.0%.
 
 **Acceptance Criteria**:
-- [ ] Confidence gates no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4 silently discard non-speech hypotheses with no transcript, events, counters, logs or UI state
-- [ ] Deduplication removes duplicate transcript hypotheses while preserving punctuation and decimal separators (38,6; 14,2)
+- [x] Confidence gates no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4 silently discard non-speech hypotheses with no transcript, events, counters, logs or UI state
+- [x] Deduplication removes duplicate transcript hypotheses while preserving punctuation and decimal separators (38,6; 14,2)
 - [ ] Tuning against `assets/Gen-Wet_women+men_4_min.wav` and `assets/vetscribe-human-voice.wav` yields Dialogue Word Recall >=99% and Phantom Text Rate 0.0%; non-speech handling never pauses/interrupts/delays live transcript or Time-to-SOAP
 
 **Blocked by**: TASK-019, TASK-020

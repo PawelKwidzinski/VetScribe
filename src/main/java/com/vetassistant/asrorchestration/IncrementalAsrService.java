@@ -14,6 +14,8 @@ public final class IncrementalAsrService {
     private final TranscriptRepository compatibilityRepository;
     private final AsrTextNormalizer normalizer;
     private final AsrConcurrencyLimiter limiter;
+    private final WhisperConfidenceGate confidenceGate = new WhisperConfidenceGate();
+    private final TranscriptDeduplicator deduplicator = new TranscriptDeduplicator();
 
     public IncrementalAsrService(
             PerRoomVadPipeline vadPipeline,
@@ -70,8 +72,17 @@ public final class IncrementalAsrService {
 
     private TranscriptSegment transcribeAndStore(UUID sessionId, int roomId, SpeechSegment speech) {
         WhisperHypothesis hypothesis = whisperSidecar.transcribe(speech);
+        if (!confidenceGate.accepts(hypothesis)) {
+            return null;
+        }
         String text = normalizer.normalize(hypothesis.text()).trim();
         if (text.isEmpty()) {
+            return null;
+        }
+        boolean duplicate =
+                transcriptStore.findBySessionId(sessionId).stream()
+                        .anyMatch(existing -> deduplicator.isDuplicate(existing.text(), text));
+        if (duplicate) {
             return null;
         }
         TranscriptSegment segment =
