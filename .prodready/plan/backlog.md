@@ -20,15 +20,15 @@ Initialize Maven Spring Boot 4.0.9 Java 25 LTS project with Lombok 1.18.46, JTE 
 ---
 
 ### TASK-002: Modular Monolith Module Boundaries & ArchUnit Rules
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Define modular monolith package boundaries and enforce dependency rules/no circular dependencies via ArchUnit.
 
 **Acceptance Criteria**:
-- [ ] packages for modules web, consent, audioingest, asrorchestration, notegeneration, metrics, dictionary, session/rooms, privacy, config/tls
-- [ ] ArchUnit dependency rules forbid circular dependencies and enforce module boundaries
-- [ ] ArchUnit tests pass
+- [x] packages for modules web, consent, audioingest, asrorchestration, notegeneration, metrics, dictionary, session/rooms, privacy, config/tls
+- [x] ArchUnit dependency rules forbid circular dependencies and enforce module boundaries
+- [x] ArchUnit tests pass
 
 **Blocked by**: TASK-001
 **Blocks**: TASK-005, TASK-006, TASK-009
