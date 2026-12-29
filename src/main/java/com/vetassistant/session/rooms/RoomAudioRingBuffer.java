@@ -1,7 +1,9 @@
 package com.vetassistant.session.rooms;
 
 import com.vetassistant.privacy.RamPurgeable;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 
 /** Bounded volatile PCM16 ring buffer with a bounded producer-consumer queue. */
@@ -61,6 +63,15 @@ public final class RoomAudioRingBuffer implements RamPurgeable {
 
     public synchronized byte[] poll() {
         return queue.poll();
+    }
+
+    public synchronized List<byte[]> drain() {
+        List<byte[]> drained = new ArrayList<>();
+        byte[] frame;
+        while ((frame = queue.poll()) != null) {
+            drained.add(frame);
+        }
+        return drained;
     }
 
     public synchronized int queuePendingCount() {

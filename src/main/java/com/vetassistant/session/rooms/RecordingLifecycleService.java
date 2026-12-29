@@ -9,16 +9,19 @@ import java.util.UUID;
 /** End/cancel lifecycle with deterministic volatile-buffer cleanup. */
 public class RecordingLifecycleService {
     private final SessionRepository repository;
+    private final RoomAudioRingBufferRegistry rooms;
     private final SessionBufferRegistry bufferRegistry;
     private final WebSocketSessionRegistry webSocketRegistry;
     private final AuditLogWriter auditLogWriter;
 
     public RecordingLifecycleService(
             SessionRepository repository,
+            RoomAudioRingBufferRegistry rooms,
             SessionBufferRegistry bufferRegistry,
             WebSocketSessionRegistry webSocketRegistry,
             AuditLogWriter auditLogWriter) {
         this.repository = repository;
+        this.rooms = rooms;
         this.bufferRegistry = bufferRegistry;
         this.webSocketRegistry = webSocketRegistry;
         this.auditLogWriter = auditLogWriter;
@@ -30,6 +33,7 @@ public class RecordingLifecycleService {
                 || session.recordingState() != RecordingState.RECORDING) {
             throw new IllegalStateException("CONSENT_TRANSITION_REFUSED");
         }
+        rooms.get(session.roomId()).drain();
         return repository.save(session.withRecordingEnded(Instant.now()));
     }
 

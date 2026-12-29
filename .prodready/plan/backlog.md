@@ -249,15 +249,15 @@ Implement `/ws/audio` binary PCM handler: downsample Float32 48 kHz PCM to 16 kH
 ---
 
 ### TASK-016: Recording Lifecycle UI Controls Start/End/Cancel + Cancel Purge (US-005 lifecycle part)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement Screen 2 recording cockpit controls Start/End/Cancel and recording state badge; Cancel stops capture and purges RAM buffers <1.0 s; End wires backend lifecycle endpoint for race-free drain/flush before stopping capture.
 
 **Acceptance Criteria**:
-- [ ] Screen 2 recording cockpit controls Start, End Consultation and Cancel with recording state badge; Start enabled after consent registered
-- [ ] Cancel stops capture and purges audio/transcript/metrics/SOAP RAM buffers <1.0 s; RAM_PURGED_SUCCESS logged
-- [ ] Frames arriving outside RECORDING or in CONSENT_REVOKED refused; End control wired to backend drain/flush lifecycle endpoint
+- [x] Screen 2 recording cockpit controls Start, End Consultation and Cancel with recording state badge; Start enabled after consent registered
+- [x] Cancel stops capture and purges audio/transcript/metrics/SOAP RAM buffers <1.0 s; RAM_PURGED_SUCCESS logged
+- [x] Frames arriving outside RECORDING or in CONSENT_REVOKED refused; End control wired to backend drain/flush lifecycle endpoint
 
 **Blocked by**: TASK-005, TASK-010, TASK-014, TASK-015
 **Blocks**: TASK-025, TASK-044, TASK-058

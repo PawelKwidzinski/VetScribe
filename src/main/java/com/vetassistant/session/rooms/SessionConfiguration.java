@@ -36,10 +36,11 @@ public class SessionConfiguration {
     @Bean
     RecordingLifecycleService recordingLifecycleService(
             SessionRepository repository,
+            RoomAudioRingBufferRegistry rooms,
             SessionBufferRegistry bufferRegistry,
             WebSocketSessionRegistry webSocketRegistry,
             AuditLogWriter auditLogWriter) {
         return new RecordingLifecycleService(
-                repository, bufferRegistry, webSocketRegistry, auditLogWriter);
+                repository, rooms, bufferRegistry, webSocketRegistry, auditLogWriter);
     }
 }
