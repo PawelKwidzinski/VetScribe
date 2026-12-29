@@ -74,6 +74,24 @@ public final class RoomAudioRingBuffer implements RamPurgeable {
         return drained;
     }
 
+    public synchronized void requeue(List<byte[]> frames) {
+        if (frames.isEmpty()) {
+            return;
+        }
+        List<byte[]> pending = new ArrayList<>();
+        queue.drainTo(pending);
+        for (int i = frames.size() - 1; i >= 0; i--) {
+            if (!queue.offer(frames.get(i))) {
+                throw new IllegalStateException("PCM requeue exceeds bounded capacity");
+            }
+        }
+        for (byte[] frame : pending) {
+            if (!queue.offer(frame)) {
+                throw new IllegalStateException("PCM requeue exceeds bounded capacity");
+            }
+        }
+    }
+
     public synchronized int queuePendingCount() {
         return queue.size();
     }

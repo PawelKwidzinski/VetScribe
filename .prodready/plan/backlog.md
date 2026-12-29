@@ -283,15 +283,15 @@ Implement POST `/api/sessions/clinician-note` creating a new AWAITING_APPROVAL s
 ## Sprint 3: Transcription & SOAP Synthesis
 
 ### TASK-018: Silero VAD v5 ONNX Runtime Integration + Spectral Fallback (US-007 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Integrate Silero VAD v5 via ONNX Runtime 1.20.0 (`silero_vad.onnx`, 32 ms frames) with spectral fallback; segment speech utterances using pre-roll 250 ms, min-speech 300 ms, silence-flush 900 ms, max-segment 10 s from per-room ring buffer queue.
 
 **Acceptance Criteria**:
-- [ ] Silero VAD v5 via ONNX Runtime 1.20.0 `silero_vad.onnx` with 32 ms frames + spectral fallback
-- [ ] Utterance segmentation thresholds pre-roll 250 ms, min-speech 300 ms, silence-flush 900 ms, max-segment 10 s
-- [ ] VAD consumes per-room ring buffer queue and emits speech segments for incremental ASR
+- [x] Silero VAD v5 via ONNX Runtime 1.20.0 `silero_vad.onnx` with 32 ms frames + spectral fallback
+- [x] Utterance segmentation thresholds pre-roll 250 ms, min-speech 300 ms, silence-flush 900 ms, max-segment 10 s
+- [x] VAD consumes per-room ring buffer queue and emits speech segments for incremental ASR
 
 **Blocked by**: TASK-003, TASK-015
 **Blocks**: TASK-019, TASK-020, TASK-025, TASK-046
@@ -299,15 +299,15 @@ Integrate Silero VAD v5 via ONNX Runtime 1.20.0 (`silero_vad.onnx`, 32 ms frames
 ---
 
 ### TASK-019: whisper.cpp Sidecar Orchestration + Prompts/Lexicons (US-007 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Orchestrate whisper.cpp ASR sidecar with configurable model variants, threads, compute placement CPU/CUDA/Vulkan, timeouts and `--no-fallback` via `.env`/YAML; apply whisper prompts from terminology asset and ASR correction lexicons for veterinary terminology accuracy; store incremental transcript segments volatile RAM ordered.
 
 **Acceptance Criteria**:
-- [ ] whisper.cpp sidecar orchestration supports configurable model variants (`ggml-large-v3-turbo`/`ggml-voxmedic-turbo-q8_0`), threads, CPU/CUDA/Vulkan placement, timeouts, `--no-fallback`
-- [ ] whisper-prompts.yml fed by `assets/Baza Terminologii Weterynaryjnej dla ASR.txt` and `asr-corrections.yml` lexicons improve veterinary terminology transcription
-- [ ] Incremental ASR converts VAD speech segments to ordered transcript segments stored volatile RAM
+- [x] whisper.cpp sidecar orchestration supports configurable model variants (`ggml-large-v3-turbo`/`ggml-voxmedic-turbo-q8_0`), threads, CPU/CUDA/Vulkan placement, timeouts, `--no-fallback`
+- [x] whisper-prompts.yml fed by `assets/Baza Terminologii Weterynaryjnej dla ASR.txt` and `asr-corrections.yml` lexicons improve veterinary terminology transcription
+- [x] Incremental ASR converts VAD speech segments to ordered transcript segments stored volatile RAM
 
 **Blocked by**: TASK-003, TASK-008, TASK-018
 **Blocks**: TASK-020, TASK-021, TASK-025, TASK-035, TASK-046, TASK-047, TASK-054, TASK-055, TASK-056
@@ -315,15 +315,15 @@ Orchestrate whisper.cpp ASR sidecar with configurable model variants, threads, c
 ---
 
 ### TASK-020: AsrConcurrencyLimiter, Bounded Queue & Partial Preemption (US-007 part 3)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement AsrConcurrencyLimiter default max concurrent requests 1 and bounded segment queue capacity 16; partial transcript inference skipped/preempted when finalized inference is queued.
 
 **Acceptance Criteria**:
-- [ ] AsrConcurrencyLimiter default max concurrent requests 1
-- [ ] Bounded segment queue capacity 16 respected
-- [ ] Partial transcript inference skipped/preempted when finalized inference queued; queue processing respects bounded capacity
+- [x] AsrConcurrencyLimiter default max concurrent requests 1
+- [x] Bounded segment queue capacity 16 respected
+- [x] Partial transcript inference skipped/preempted when finalized inference queued; queue processing respects bounded capacity
 
 **Blocked by**: TASK-018, TASK-019
 **Blocks**: TASK-021, TASK-025, TASK-047
@@ -331,14 +331,15 @@ Implement AsrConcurrencyLimiter default max concurrent requests 1 and bounded se
 ---
 
 ### TASK-021: Whisper Confidence Gates, Words-Only Dedup & Fixture Tuning (US-008)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
+**Blocked reason**: Gates and deduplication are implemented and tested. Real fixture calibration requires reference transcripts and a runnable whisper sidecar; neither is present in the repository.
 
 **Description**:
 Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4) silently discarding non-speech hypotheses and words-only dedup preserving punctuation/decimals; tune gates/calibration against dialogue fixtures for recall >=99%, phantom 0.0%.
 
 **Acceptance Criteria**:
-- [ ] Confidence gates no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4 silently discard non-speech hypotheses with no transcript, events, counters, logs or UI state
-- [ ] Deduplication removes duplicate transcript hypotheses while preserving punctuation and decimal separators (38,6; 14,2)
+- [x] Confidence gates no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4 silently discard non-speech hypotheses with no transcript, events, counters, logs or UI state
+- [x] Deduplication removes duplicate transcript hypotheses while preserving punctuation and decimal separators (38,6; 14,2)
 - [ ] Tuning against `assets/Gen-Wet_women+men_4_min.wav` and `assets/vetscribe-human-voice.wav` yields Dialogue Word Recall >=99% and Phantom Text Rate 0.0%; non-speech handling never pauses/interrupts/delays live transcript or Time-to-SOAP
 
 **Blocked by**: TASK-019, TASK-020
@@ -347,15 +348,15 @@ Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compressio
 ---
 
 ### TASK-022: llama.cpp/Bielik Sidecar Orchestration & Configurable Inference Parameters (US-010 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Orchestrate llama.cpp/Bielik OpenAI-compatible sidecar with configurable GGUF models/inference parameters externalized via `.env`/YAML, respecting profile ceilings; synthesis runs strictly after recording ends and stores S/O/A/P draft volatile RAM only.
 
 **Acceptance Criteria**:
-- [ ] llama.cpp/Bielik OpenAI-compatible sidecar orchestration with configurable GGUF model path/alias, quantization, ctx-size, parallel, n-gpu-layers, load-mode, KV cache types, temperature, max tokens, JSON grammar
-- [ ] Synthesis runs strictly after recording ends producing S/O/A/P sections stored only in volatile RAM
-- [ ] Inference parameters respect profile ceilings; raw unverified LLM output never injected into PMS until clinician approval
+- [x] llama.cpp/Bielik OpenAI-compatible sidecar orchestration with configurable GGUF model path/alias, quantization, ctx-size, parallel, n-gpu-layers, load-mode, KV cache types, temperature, max tokens, JSON grammar
+- [x] Synthesis runs strictly after recording ends producing S/O/A/P sections stored only in volatile RAM
+- [x] Inference parameters respect profile ceilings; raw unverified LLM output never injected into PMS until clinician approval
 
 **Blocked by**: TASK-003, TASK-006, TASK-021
 **Blocks**: TASK-023, TASK-024, TASK-025, TASK-029, TASK-046, TASK-054, TASK-055, TASK-056
@@ -363,15 +364,15 @@ Orchestrate llama.cpp/Bielik OpenAI-compatible sidecar with configurable GGUF mo
 ---
 
 ### TASK-023: Role Attribution, Colloquial-to-Clinical Normalization & Zero Hallucination in S/O (US-011)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Resolve role attribution from chaotic triadic single transcript stream (owner narratives->Section S, clinician diagnostic findings->Sections A/P); normalize colloquial owner narratives into concise professional 3rd-person clinical prose grounded only in transcript; enforce Zero-Hallucination Rate in S/O = 0.0%.
 
 **Acceptance Criteria**:
-- [ ] Role attribution resolves owner narratives to Section S, clinician diagnostic findings to Sections A/P
-- [ ] Colloquial owner narratives normalized into concise professional 3rd-person clinical prose grounded only transcript content
-- [ ] No facts invented outside transcript; Zero-Hallucination Rate in S/O = 0.0% fixture tests
+- [x] Role attribution resolves owner narratives to Section S, clinician diagnostic findings to Sections A/P
+- [x] Colloquial owner narratives normalized into concise professional 3rd-person clinical prose grounded only transcript content
+- [x] No facts invented outside transcript; Zero-Hallucination Rate in S/O = 0.0% fixture tests
 
 **Blocked by**: TASK-021, TASK-022
 **Blocks**: TASK-025, TASK-026
@@ -379,15 +380,15 @@ Resolve role attribution from chaotic triadic single transcript stream (owner na
 ---
 
 ### TASK-024: FIFO Synthesis Coordination & Solo-Vulkan Swap-Gate Cleanup (US-010 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement profile-aware FIFO synthesis coordination: rtx-cuda `--parallel 1` FIFO queue, rtx-hybrid configurable `--parallel 2..3` slots, solo-vulkan sequential Whisper<->Bielik swap gate with guaranteed VRAM cleanup on completion/failure/cancel/revocation; raw draft stored volatile RAM.
 
 **Acceptance Criteria**:
-- [ ] FIFO synthesis coordination on rtx-cuda `--parallel 1` queue; rtx-hybrid configurable `--parallel 2..3` slots; solo-vulkan sequential Whisper<->Bielik swap gate
-- [ ] Solo-vulkan swap-gate VRAM cleanup guaranteed on completion, failure, cancellation or consent revocation
-- [ ] Synthesis respects profile ceilings; draft stored volatile RAM only; raw unverified output not injected PMS before approval
+- [x] FIFO synthesis coordination on rtx-cuda `--parallel 1` queue; rtx-hybrid configurable `--parallel 2..3` slots; solo-vulkan sequential Whisper<->Bielik swap gate
+- [x] Solo-vulkan swap-gate VRAM cleanup guaranteed on completion, failure, cancellation or consent revocation
+- [x] Synthesis respects profile ceilings; draft stored volatile RAM only; raw unverified output not injected PMS before approval
 
 **Blocked by**: TASK-022
 **Blocks**: TASK-025, TASK-026, TASK-044, TASK-048, TASK-049, TASK-053, TASK-055, TASK-056
@@ -395,15 +396,16 @@ Implement profile-aware FIFO synthesis coordination: rtx-cuda `--parallel 1` FIF
 ---
 
 ### TASK-025: Race-Free End-of-Visit Drain/Trailing-Tail Flush & Recording End Endpoint Integration (US-009)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
+**Blocked reason**: Drain/ASR/SOAP orchestration and API tests are implemented. Hardware drain-latency and ASR RTF validation requires the actual sidecars and GPU profiles.
 
 **Description**:
 Implement backend drain/flush of pending queued VAD segments and trailing speech tail race-free before stopping capture at consultation end; integrate POST `/api/sessions/{sessionId}/recording/end` drain then post-recording SOAP synthesis storing draft volatile RAM; wire Screen 2 End control.
 
 **Acceptance Criteria**:
-- [ ] Backend drains pending queued VAD segments and trailing speech tail race-free before stopping capture
+- [x] Backend drains pending queued VAD segments and trailing speech tail race-free before stopping capture
 - [ ] Drain completes ≤1.5 s on rtx-cuda and ASR RTF ≤0.35 on rtx-hybrid/solo-vulkan; finalized transcript available for synthesis with no trailing speech loss
-- [ ] POST `/api/sessions/{sessionId}/recording/end` integrates drain, synthesis orchestration and FIFO coordination and stores S/O/A/P draft in volatile RAM; Screen 2 End control wired
+- [x] POST `/api/sessions/{sessionId}/recording/end` integrates drain, synthesis orchestration and FIFO coordination and stores S/O/A/P draft in volatile RAM; Screen 2 End control wired
 
 **Blocked by**: TASK-016, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024
 **Blocks**: TASK-026, TASK-027, TASK-028, TASK-030, TASK-033, TASK-039, TASK-047, TASK-049
@@ -411,15 +413,15 @@ Implement backend drain/flush of pending queued VAD segments and trailing speech
 ---
 
 ### TASK-026: SOAP Regeneration Endpoint with Clinician-Only Guard (US-010/US-006/US-017)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/soap/regenerate` re-runnable before clinician approval producing updated S/O/A/P draft volatile RAM; enforce clinician-only session no transcript rejection 409 CLINICIAN_NOTE_NO_TRANSCRIPT and approved lock 403 SOAP_APPROVED_LOCKED for edit/dictation/regeneration attempts after approval.
 
 **Acceptance Criteria**:
-- [ ] POST `/api/sessions/{sessionId}/soap/regenerate` re-runs llama.cpp/Bielik synthesis before approval and stores updated draft volatile RAM; FIFO coordination and solo-vulkan swap cleanup respected
-- [ ] Clinician-only session with no transcript returns 409 CLINICIAN_NOTE_NO_TRANSCRIPT
-- [ ] Approved SOAP blocks edit/dictation/regeneration attempts with 403 SOAP_APPROVED_LOCKED
+- [x] POST `/api/sessions/{sessionId}/soap/regenerate` re-runs llama.cpp/Bielik synthesis before approval and stores updated draft volatile RAM; FIFO coordination and solo-vulkan swap cleanup respected
+- [x] Clinician-only session with no transcript returns 409 CLINICIAN_NOTE_NO_TRANSCRIPT
+- [x] Approved SOAP blocks edit/dictation/regeneration attempts with 403 SOAP_APPROVED_LOCKED
 
 **Blocked by**: TASK-005, TASK-017, TASK-023, TASK-024, TASK-025
 **Blocks**: TASK-033

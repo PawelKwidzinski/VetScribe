@@ -1,6 +1,6 @@
 @AppModule(
         name = "asrorchestration",
-        allowedDependencies = {"privacy", "session.rooms"},
+        allowedDependencies = {"privacy", "session.rooms", "config.tls"},
         exposedPackages = {"com.vetassistant.asrorchestration.."})
 package com.vetassistant.asrorchestration;
 
