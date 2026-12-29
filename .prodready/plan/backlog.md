@@ -265,15 +265,15 @@ Implement Screen 2 recording cockpit controls Start/End/Cancel and recording sta
 ---
 
 ### TASK-017: Clinician-Only Post-Visit Dictation Exception (US-006)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/clinician-note` creating a new AWAITING_APPROVAL session with clinicianOnly=true, oralConsent=null, consentState CONSENT_REVOKED, audited CLINICIAN_NOTE_STARTED, `/ws/audio` locked; consent-before-capture remains intact for owner-audio ingestion; clinician-only regeneration no transcript guard and transient RAM dictation lifecycle; UI clinician-only button on revocation banner.
 
 **Acceptance Criteria**:
-- [ ] POST `/api/sessions/clinician-note` creates new AWAITING_APPROVAL session clinicianOnly=true oralConsent=null consentState CONSENT_REVOKED
-- [ ] CLINICIAN_NOTE_STARTED audited; `/ws/audio` locked; consent-before-capture enforcement remains intact for owner-audio WebSocket ingestion
-- [ ] Clinician-only mode supports regeneration rejection 409 CLINICIAN_NOTE_NO_TRANSCRIPT when no transcript; dictation clip processed in transient RAM zero disk persistence; approval/export/purge <1.0 s
+- [x] POST `/api/sessions/clinician-note` creates new AWAITING_APPROVAL session clinicianOnly=true oralConsent=null consentState CONSENT_REVOKED
+- [x] CLINICIAN_NOTE_STARTED audited; `/ws/audio` locked; consent-before-capture enforcement remains intact for owner-audio WebSocket ingestion
+- [x] Clinician-only mode supports regeneration rejection 409 CLINICIAN_NOTE_NO_TRANSCRIPT when no transcript; dictation clip processed in transient RAM zero disk persistence; approval/export/purge <1.0 s
 
 **Blocked by**: TASK-005, TASK-010, TASK-012, TASK-015
 **Blocks**: TASK-026, TASK-035, TASK-045

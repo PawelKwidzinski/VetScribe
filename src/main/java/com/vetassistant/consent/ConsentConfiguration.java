@@ -11,6 +11,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class ConsentConfiguration {
     @Bean
+    ClinicianNoteService clinicianNoteService(
+            SessionRepository repository, AuditLogWriter auditLogWriter) {
+        return new ClinicianNoteService(repository, auditLogWriter);
+    }
+
+    @Bean
     ConsentService consentService(
             SessionRepository repository,
             AuditLogWriter auditLogWriter,

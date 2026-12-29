@@ -29,6 +29,11 @@ public class SessionConfiguration {
     }
 
     @Bean
+    TranscriptRepository transcriptRepository() {
+        return new TranscriptRepository();
+    }
+
+    @Bean
     RoomAudioRingBufferRegistry roomAudioRingBufferRegistry() {
         return new RoomAudioRingBufferRegistry();
     }
