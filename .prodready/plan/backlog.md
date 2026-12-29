@@ -3,16 +3,16 @@
 ## Sprint 1: Foundation
 
 ### TASK-001: Project Scaffolding
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Initialize Maven Spring Boot 4.0.9 Java 25 LTS project with Lombok 1.18.46, JTE 3.2.4, HTMX 2.0.4, vendored Alpine.js 3.14.x, Tailwind CSS 4 standalone CLI build setup and base modular monolith package structure.
 
 **Acceptance Criteria**:
-- [ ] Maven 3.9+ Spring Boot 4.0.9 project initialized with Java 25 LTS
-- [ ] Lombok 1.18.46 configured; JTE 3.2.4 templates + HTMX 2.0.4 + vendored Alpine.js 3.14.x + Tailwind 4 standalone CLI build setup
-- [ ] Base package structure stubbing modular monolith modules
-- [ ] Spotless/Checkstyle configured; project compiles via mvn
+- [x] Maven 3.9+ Spring Boot 4.0.9 project initialized with Java 25 LTS
+- [x] Lombok 1.18.46 configured; JTE 3.2.4 templates + HTMX 2.0.4 + vendored Alpine.js 3.14.x + Tailwind 4 standalone CLI build setup
+- [x] Base package structure stubbing modular monolith modules
+- [x] Spotless/Checkstyle configured; project compiles via mvn
 
 **Blocked by**: None
 **Blocks**: TASK-002, TASK-003, TASK-004, TASK-009
@@ -20,15 +20,15 @@ Initialize Maven Spring Boot 4.0.9 Java 25 LTS project with Lombok 1.18.46, JTE 
 ---
 
 ### TASK-002: Modular Monolith Module Boundaries & ArchUnit Rules
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Define modular monolith package boundaries and enforce dependency rules/no circular dependencies via ArchUnit.
 
 **Acceptance Criteria**:
-- [ ] packages for modules web, consent, audioingest, asrorchestration, notegeneration, metrics, dictionary, session/rooms, privacy, config/tls
-- [ ] ArchUnit dependency rules forbid circular dependencies and enforce module boundaries
-- [ ] ArchUnit tests pass
+- [x] packages for modules web, consent, audioingest, asrorchestration, notegeneration, metrics, dictionary, session/rooms, privacy, config/tls
+- [x] ArchUnit dependency rules forbid circular dependencies and enforce module boundaries
+- [x] ArchUnit tests pass
 
 **Blocked by**: TASK-001
 **Blocks**: TASK-005, TASK-006, TASK-009
@@ -36,15 +36,15 @@ Define modular monolith package boundaries and enforce dependency rules/no circu
 ---
 
 ### TASK-003: Configuration Loader & Hardware Profile Presets
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Externalize whisper.cpp/Bielik model paths, inference parameters, thresholds and hardware profile presets via `.env`/application.yml.
 
 **Acceptance Criteria**:
-- [ ] `.env`/application.yml loader for whisper.cpp model variants threads compute CPU/CUDA/Vulkan timeouts `--no-fallback`
-- [ ] llama.cpp/Bielik GGUF model path/alias quantization ctx-size parallel n-gpu-layers load-mode KV cache types temperature max tokens JSON grammar externalized
-- [ ] profile presets rtx-hybrid/solo-vulkan/rtx-cuda env selection with validation tests
+- [x] `.env`/application.yml loader for whisper.cpp model variants threads compute CPU/CUDA/Vulkan timeouts `--no-fallback`
+- [x] llama.cpp/Bielik GGUF model path/alias quantization ctx-size parallel n-gpu-layers load-mode KV cache types temperature max tokens JSON grammar externalized
+- [x] profile presets rtx-hybrid/solo-vulkan/rtx-cuda env selection with validation tests
 
 **Blocked by**: TASK-001
 **Blocks**: TASK-004, TASK-005, TASK-007, TASK-008, TASK-018, TASK-019, TASK-022, TASK-046, TASK-047, TASK-048, TASK-053
@@ -52,16 +52,16 @@ Externalize whisper.cpp/Bielik model paths, inference parameters, thresholds and
 ---
 
 ### TASK-004: TLS HTTPS/WSS 8443, PKCS12 Keystore Bind-Mount & SAN Generator (US-028)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Configure embedded Spring Boot HTTPS/WSS port 8443 with bind-mounted PKCS12 keystore fallback, parameterized SAN generator and HTTP :8080 redirect enabling Chrome/Edge LAN `getUserMedia` microphone capture and encrypted WSS streaming.
 
 **Acceptance Criteria**:
-- [ ] HTTPS/WSS on port 8443 configured with PKCS12 keystore bind-mount `./certs/keystore.p12` + embedded classpath fallback
-- [ ] Parameterized `$SAN` generator updates SAN without rebuilding app image
-- [ ] HTTP :8080 redirects to HTTPS :8443
-- [ ] TLS enables Chrome/Edge LAN browser `getUserMedia` microphone permission and encrypted WSS audio streaming; startup TLS smoke tests pass
+- [x] HTTPS/WSS on port 8443 configured with PKCS12 keystore bind-mount `./certs/keystore.p12` + embedded classpath fallback
+- [x] Parameterized `$SAN` generator updates SAN without rebuilding app image
+- [x] HTTP :8080 redirects to HTTPS :8443
+- [x] TLS enables Chrome/Edge LAN browser `getUserMedia` microphone permission and encrypted WSS audio streaming; startup TLS smoke tests pass
 
 **Blocked by**: TASK-001, TASK-003
 **Blocks**: TASK-014, TASK-015, TASK-035, TASK-046, TASK-054, TASK-055, TASK-056, TASK-057, TASK-058
@@ -69,16 +69,16 @@ Configure embedded Spring Boot HTTPS/WSS port 8443 with bind-mounted PKCS12 keys
 ---
 
 ### TASK-005: Privacy & Audit Core Module
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement centralized privacy module with deterministic RAM purge helper and append-only anonymized `audit.log` writer via Logback/SLF4J async appenders using technical fields only.
 
 **Acceptance Criteria**:
-- [ ] RAM purge helper clears session buffers deterministically and tracks purgeLatencyMs
-- [ ] append-only anonymized audit.log writer records eventId timestamp sessionId eventType durationSeconds purgeLatencyMs status consentClauseVersion
-- [ ] sanitized fields exclude owner names, pet names, microchip IDs, transcript text and clinical data
-- [ ] RAM_PURGED_SUCCESS audit evidence helper + unit tests
+- [x] RAM purge helper clears session buffers deterministically and tracks purgeLatencyMs
+- [x] append-only anonymized audit.log writer records eventId timestamp sessionId eventType durationSeconds purgeLatencyMs status consentClauseVersion
+- [x] sanitized fields exclude owner names, pet names, microchip IDs, transcript text and clinical data
+- [x] RAM_PURGED_SUCCESS audit evidence helper + unit tests
 
 **Blocked by**: TASK-002, TASK-003
 **Blocks**: TASK-010, TASK-012, TASK-016, TASK-017, TASK-026, TASK-030, TASK-032, TASK-033, TASK-039, TASK-041, TASK-044, TASK-045
@@ -86,15 +86,15 @@ Implement centralized privacy module with deterministic RAM purge helper and app
 ---
 
 ### TASK-006: Volatile Java 25 Records/DTOs & Runtime Structures
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Define volatile Java 25 Records/DTOs for Session, TranscriptSegment, ClinicalMetric, SoapDraft, DiagnosisCatalogEntry, DiagnosisCodeEntry, AuditEvent, RoomContext, AudioRingBuffer and TabLease mirroring entities.md/schema.sql; Database=NONE, ORM=NONE.
 
 **Acceptance Criteria**:
-- [ ] Session record fields sessionId UUID, roomId 1-3, species Dog/Cat/Other, consentState enum, consentClauseVersion nullable `v1.3`, consentTimestamp nullable, clinicianOnly, oralConsent nullable, recordingState enum, leaseToken nullable UUID, startedAt/endedAt nullable, isApproved
-- [ ] TranscriptSegment, ClinicalMetric, SoapDraft, DiagnosisCatalogEntry, DiagnosisCodeEntry, AuditEvent, RoomContext, AudioRingBuffer, TabLease records mirror entity fields/schema checks
-- [ ] No patient/owner identity fields; schema.sql remains reference DDL only; runtime state volatile RAM only
+- [x] Session record fields sessionId UUID, roomId 1-3, species Dog/Cat/Other, consentState enum, consentClauseVersion nullable `v1.3`, consentTimestamp nullable, clinicianOnly, oralConsent nullable, recordingState enum, leaseToken nullable UUID, startedAt/endedAt nullable, isApproved
+- [x] TranscriptSegment, ClinicalMetric, SoapDraft, DiagnosisCatalogEntry, DiagnosisCodeEntry, AuditEvent, RoomContext, AudioRingBuffer, TabLease records mirror entity fields/schema checks
+- [x] No patient/owner identity fields; schema.sql remains reference DDL only; runtime state volatile RAM only
 
 **Blocked by**: TASK-002
 **Blocks**: TASK-007, TASK-010, TASK-011, TASK-015, TASK-022, TASK-027, TASK-028, TASK-029, TASK-030, TASK-032, TASK-033, TASK-037, TASK-038, TASK-039, TASK-045, TASK-048, TASK-050
@@ -102,15 +102,15 @@ Define volatile Java 25 Records/DTOs for Session, TranscriptSegment, ClinicalMet
 ---
 
 ### TASK-007: SRW/VeNom Catalog Loader (ConcurrentHashMap)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Load `assets/srw-vet-pl.csv` into ConcurrentHashMap keyed by `srwCode` (Kod_SRW) at boot with ~550+ entries and lookup <0.5 ms; SRW/VeNom catalog sole diagnosis source, ICD-10 unused.
 
 **Acceptance Criteria**:
-- [ ] Boot loads srw-vet-pl.csv into ConcurrentHashMap keyed srwCode with ~550+ entries
-- [ ] Maps srwCode, category, officialPolishName, latinName, veNomCode, species, diagnosticStatus, estimatedPrevalence
-- [ ] Lookup <0.5 ms tested; ICD-10 unused; static non-PII catalog
+- [x] Boot loads srw-vet-pl.csv into ConcurrentHashMap keyed srwCode with ~550+ entries
+- [x] Maps srwCode, category, officialPolishName, latinName, veNomCode, species, diagnosticStatus, estimatedPrevalence
+- [x] Lookup <0.5 ms tested; ICD-10 unused; static non-PII catalog
 
 **Blocked by**: TASK-003, TASK-006
 **Blocks**: TASK-037, TASK-038
@@ -118,15 +118,15 @@ Load `assets/srw-vet-pl.csv` into ConcurrentHashMap keyed by `srwCode` (Kod_SRW)
 ---
 
 ### TASK-008: Lexicon & ASR Prompt Loaders
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Load clinical lexicon YAMLs (`species-ranges.yml`, `parameter-synonyms.yml`, `srw-synonyms.yml`, `symptom-lexicon.yml`, `asr-corrections.yml`, `whisper-prompts.yml`) fed by `assets/Baza Terminologii Weterynaryjnej dla ASR.txt` for species-conditioned norms and veterinary terminology transcription accuracy.
 
 **Acceptance Criteria**:
-- [ ] species-ranges.yml, parameter-synonyms.yml, srw-synonyms.yml, symptom-lexicon.yml, asr-corrections.yml, whisper-prompts.yml loaders present
-- [ ] whisper-prompts.yml fed by assets/Baza Terminologii Weterynaryjnej dla ASR.txt
-- [ ] read-only lookup maps for ASR normalization and metric extraction species norms; Other wide conservative bands supported
+- [x] species-ranges.yml, parameter-synonyms.yml, srw-synonyms.yml, symptom-lexicon.yml, asr-corrections.yml, whisper-prompts.yml loaders present
+- [x] whisper-prompts.yml fed by assets/Baza Terminologii Weterynaryjnej dla ASR.txt
+- [x] read-only lookup maps for ASR normalization and metric extraction species norms; Other wide conservative bands supported
 
 **Blocked by**: TASK-003
 **Blocks**: TASK-011, TASK-019, TASK-027, TASK-028

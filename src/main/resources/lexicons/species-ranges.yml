@@ -1,0 +1,28 @@
+# Fail-Safe review bands; not diagnostic thresholds.
+species:
+  Dog:
+    rectalTempC: {min: 37.5, max: 39.5}
+    heartRateBpm: {min: 60, max: 180}
+    respirationRatePerMin: {min: 10, max: 40}
+    systolicBpMmHg: {min: 90, max: 180}
+    painScore: {min: 0, max: 10}
+    bcs: {min: 1, max: 9}
+    mcs: {min: 1, max: 9}
+  Cat:
+    rectalTempC: {min: 38.0, max: 39.5}
+    heartRateBpm: {min: 140, max: 220}
+    respirationRatePerMin: {min: 20, max: 40}
+    systolicBpMmHg: {min: 90, max: 180}
+    painScore: {min: 0, max: 10}
+    bcs: {min: 1, max: 9}
+    mcs: {min: 1, max: 9}
+  Other:
+    wideConservative: true
+    reviewBand: wide
+    rectalTempC: {min: 36.0, max: 41.0}
+    heartRateBpm: {min: 40, max: 240}
+    respirationRatePerMin: {min: 5, max: 60}
+    systolicBpMmHg: {min: 70, max: 220}
+    painScore: {min: 0, max: 10}
+    bcs: {min: 1, max: 9}
+    mcs: {min: 1, max: 9}

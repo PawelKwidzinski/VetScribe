@@ -1,13 +1,43 @@
 spring:
   application:
     name: VetAssistant
+  config:
+    import: "optional:file:.env[.properties]"
 
 server:
   port: ${SERVER_PORT:8443}
   ssl:
     enabled: true
-    key-store: ${TLS_KEYSTORE_PATH:file:/app/certs/keystore.p12}
+    key-store: ${TLS_KEYSTORE_PATH:classpath:certs/keystore.p12}
     key-store-type: PKCS12
     key-store-password: ${TLS_KEYSTORE_PASSWORD:devpassword}
     key-password: ${TLS_KEY_PASSWORD:devpassword}
     key-alias: ${TLS_KEY_ALIAS:vetassistant}
+
+tls:
+  https-port: ${SERVER_PORT:8443}
+  http-redirect-enabled: true
+
+vetassistant:
+  hardware:
+    profile: "${VETASSISTANT_PROFILE:rtx-hybrid}"
+  whisper:
+    model-path: "${WHISPER_MODEL_PATH:/app/models/ggml-large-v3-turbo.bin}"
+    model-alias: "${WHISPER_MODEL_ALIAS:large-v3-turbo}"
+    model-variant: "${WHISPER_MODEL_VARIANT:ggml-large-v3-turbo}"
+    threads: "${WHISPER_THREADS:4}"
+    compute-placement: "${WHISPER_COMPUTE_PLACEMENT:Vulkan}"
+    timeout: "${WHISPER_TIMEOUT_SECONDS:60}s"
+    no-fallback: "${WHISPER_NO_FALLBACK:true}"
+  bielik:
+    model-path: "${BIELIK_MODEL_PATH:/app/models/Bielik-11B-v3.2-Instruct.Q4_K_M.gguf}"
+    model-alias: "${BIELIK_MODEL_ALIAS:bielik-11b}"
+    quantization: "${BIELIK_QUANTIZATION:Q4_K_M}"
+    ctx-size: "${BIELIK_CTX_SIZE:4096}"
+    parallel: "${BIELIK_PARALLEL:2}"
+    n-gpu-layers: "${BIELIK_N_GPU_LAYERS:12}"
+    load-mode: "${BIELIK_LOAD_MODE:no-mlock}"
+    kv-cache-type: "${BIELIK_KV_CACHE_TYPE:FP32}"
+    temperature: "${BIELIK_TEMPERATURE:0.2}"
+    max-tokens: "${BIELIK_MAX_TOKENS:1024}"
+    json-grammar: "${BIELIK_JSON_GRAMMAR:true}"
