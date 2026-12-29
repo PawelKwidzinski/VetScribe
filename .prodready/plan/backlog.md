@@ -136,15 +136,15 @@ Load clinical lexicon YAMLs (`species-ranges.yml`, `parameter-synonyms.yml`, `sr
 ## Sprint 2: Consent & Capture
 
 ### TASK-009: Consent Clause v1.3 Screen 1 UI + GET /api/consent/clause (US-001 part 1)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Screen 1 consent clause card displays Polish clause v1.3 with GDPR/RODO citations; checkbox gate disables Start recording; GET `/api/consent/clause` returns clause contract.
 
 **Acceptance Criteria**:
-- [ ] Screen 1 displays consent clause v1.3 with GDPR/RODO Art. 13, Art. 9(2)(h), Art. 7§3 citations
-- [ ] GET `/api/consent/clause` returns version `v1.3`, text and citations
-- [ ] Consent checkbox unchecked disables Start recording button
+- [x] Screen 1 displays consent clause v1.3 with GDPR/RODO Art. 13, Art. 9(2)(h), Art. 7§3 citations
+- [x] GET `/api/consent/clause` returns version `v1.3`, text and citations
+- [x] Consent checkbox unchecked disables Start recording button
 
 **Blocked by**: TASK-001, TASK-002
 **Blocks**: TASK-010, TASK-011, TASK-013, TASK-058
@@ -152,16 +152,16 @@ Screen 1 consent clause card displays Polish clause v1.3 with GDPR/RODO citation
 ---
 
 ### TASK-010: Consent Registration Endpoint & Server Consent Enforcement (US-001 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement session creation POST `/api/sessions`, GET `/api/sessions/{sessionId}`, consent registration POST `/api/sessions/{sessionId}/consent` with clause v1.3 validation, volatile consent storage, consent audit entry without PII, and backend transition/WS consent refusal.
 
 **Acceptance Criteria**:
-- [ ] POST `/api/sessions` creates volatile session in AWAITING_CONSENT with roomId/species
-- [ ] POST consent validates clause v1.3 and stores CONSENT_GRANTED consentTimestamp/clauseVersion volatile only; consent audit references clause version without PII
-- [ ] GET `/api/sessions/{sessionId}` returns volatile session status
-- [ ] Backend rejects transitions out of AWAITING_CONSENT; audio frames without consent refused with WebSocket close code 4403
+- [x] POST `/api/sessions` creates volatile session in AWAITING_CONSENT with roomId/species
+- [x] POST consent validates clause v1.3 and stores CONSENT_GRANTED consentTimestamp/clauseVersion volatile only; consent audit references clause version without PII
+- [x] GET `/api/sessions/{sessionId}` returns volatile session status
+- [x] Backend rejects transitions out of AWAITING_CONSENT; audio frames without consent refused with WebSocket close code 4403
 
 **Blocked by**: TASK-005, TASK-006, TASK-009
 **Blocks**: TASK-011, TASK-012, TASK-014, TASK-015, TASK-016, TASK-017, TASK-048, TASK-050
@@ -169,15 +169,15 @@ Implement session creation POST `/api/sessions`, GET `/api/sessions/{sessionId}`
 ---
 
 ### TASK-011: Species Tile Group UI + PUT Species Conditioning Endpoint (US-002)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build Screen 1 Polish species tiles Pies/Kot/Inne and PUT `/api/sessions/{sessionId}/species` endpoint conditioning norms/prompt context to Dog/Cat/Other; rabbits/exotics under Other use wide conservative bands.
 
 **Acceptance Criteria**:
-- [ ] Screen 1 renders Polish species tiles Pies/Kot/Inne with active state and aria-pressed
-- [ ] PUT `/api/sessions/{sessionId}/species` applies Dog/Cat/Other selection to volatile session state
-- [ ] species norms from species-ranges.yml and species prompt context conditioned to selected species boundaries; Other wide conservative bands
+- [x] Screen 1 renders Polish species tiles Pies/Kot/Inne with active state and aria-pressed
+- [x] PUT `/api/sessions/{sessionId}/species` applies Dog/Cat/Other selection to volatile session state
+- [x] species norms from species-ranges.yml and species prompt context conditioned to selected species boundaries; Other wide conservative bands
 
 **Blocked by**: TASK-006, TASK-008, TASK-009, TASK-010
 **Blocks**: TASK-027, TASK-028, TASK-058
@@ -185,15 +185,15 @@ Build Screen 1 Polish species tiles Pies/Kot/Inne and PUT `/api/sessions/{sessio
 ---
 
 ### TASK-012: Consent Withdrawal & Immediate Purge + Banner/Audit (US-003)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/consent/revoke`: halt capture, close WebSocket, set consentState CONSENT_REVOKED, purge audio/transcript RAM buffers <1.0 s, Screen 1 confirmation banner citing RODO Art. 17, refuse frames in CONSENT_REVOKED, audit RAM_PURGED_SUCCESS purgeLatencyMs <1.0 with no PII/clinical content.
 
 **Acceptance Criteria**:
-- [ ] Withdrawal endpoint halts capture, closes WebSocket, session consentState CONSENT_REVOKED
-- [ ] All audio/transcript buffers purged <1.0 s; Screen 1 returns confirmation banner citing RODO Art. 17
-- [ ] Audio frames refused in CONSENT_REVOKED; audit.log records RAM_PURGED_SUCCESS with purgeLatencyMs <1.0 and no PII/clinical content
+- [x] Withdrawal endpoint halts capture, closes WebSocket, session consentState CONSENT_REVOKED
+- [x] All audio/transcript buffers purged <1.0 s; Screen 1 returns confirmation banner citing RODO Art. 17
+- [x] Audio frames refused in CONSENT_REVOKED; audit.log records RAM_PURGED_SUCCESS with purgeLatencyMs <1.0 and no PII/clinical content
 
 **Blocked by**: TASK-005, TASK-010, TASK-014, TASK-015
 **Blocks**: TASK-017, TASK-044, TASK-045
@@ -201,15 +201,15 @@ Implement POST `/api/sessions/{sessionId}/consent/revoke`: halt capture, close W
 ---
 
 ### TASK-013: Mic Gain Trim & Room-Noise Calibration (US-004)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement Screen 1 mic preflight gain trim 1.0x–8.0x step 0.5 default 4.0x persisted client-side localStorage applied to capture; automatic room-noise calibration ~10 s transient RAM using sample-seconds 10, min-floor-rms 6, max-floor-rms 40, activity-margin 2.0, hysteresis-ms 400, manual override.
 
 **Acceptance Criteria**:
-- [ ] Gain trim configurable 1.0x–8.0x step 0.5 default 4.0x persisted client-side localStorage and applied to audio capture
-- [ ] Room-noise calibration runs ~10 s with constants 10/6/40/2.0/400 ms using transient RAM only, released when dialog closes; manual override supported
-- [ ] Calibration data never buffered, transcribed, persisted or transmitted; consent-before-capture not violated
+- [x] Gain trim configurable 1.0x–8.0x step 0.5 default 4.0x persisted client-side localStorage and applied to audio capture
+- [x] Room-noise calibration runs ~10 s with constants 10/6/40/2.0/400 ms using transient RAM only, released when dialog closes; manual override supported
+- [x] Calibration data never buffered, transcribed, persisted or transmitted; consent-before-capture not violated
 
 **Blocked by**: TASK-009
 **Blocks**: TASK-014, TASK-058
@@ -217,15 +217,15 @@ Implement Screen 1 mic preflight gain trim 1.0x–8.0x step 0.5 default 4.0x per
 ---
 
 ### TASK-014: Browser AudioWorkletNode Float32 48 kHz Capture + Secure WSS Stream (US-005 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement browser AudioWorkletNode Float32 48 kHz PCM capture with gain trim applied, streaming binary PCM over secure WebSocket to backend, exposing Start/End/Cancel lifecycle hooks.
 
 **Acceptance Criteria**:
-- [ ] AudioWorkletNode captures Float32 48 kHz PCM in browser with gain trim applied
-- [ ] Binary PCM streams over secure WebSocket port 8443
-- [ ] Capture lifecycle supports Start/End/Cancel hook wiring to backend endpoints
+- [x] AudioWorkletNode captures Float32 48 kHz PCM in browser with gain trim applied
+- [x] Binary PCM streams over secure WebSocket port 8443
+- [x] Capture lifecycle supports Start/End/Cancel hook wiring to backend endpoints
 
 **Blocked by**: TASK-004, TASK-010, TASK-013
 **Blocks**: TASK-012, TASK-015, TASK-016
@@ -233,15 +233,15 @@ Implement browser AudioWorkletNode Float32 48 kHz PCM capture with gain trim app
 ---
 
 ### TASK-015: Backend WebSocket PCM Ingestion, Resampling & Per-Room Ring Buffer (US-005 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement `/ws/audio` binary PCM handler: downsample Float32 48 kHz PCM to 16 kHz mono PCM16 into isolated per-room volatile ring buffers (30-min cap) and bounded producer-consumer queue; enforce consent-before-capture and recording-state refusal.
 
 **Acceptance Criteria**:
-- [ ] `/ws/audio` accepts binary Float32 48 kHz PCM frames and downsamples server-side to 16 kHz mono PCM16
-- [ ] Isolated per-room volatile ring buffer 30-min cap (~57 MB max per room) and producer-consumer queue
-- [ ] Frames refused without consent with WebSocket close code 4403; ingestion refused outside RECORDING or in CONSENT_REVOKED
+- [x] `/ws/audio` accepts binary Float32 48 kHz PCM frames and downsamples server-side to 16 kHz mono PCM16
+- [x] Isolated per-room volatile ring buffer 30-min cap (~57 MB max per room) and producer-consumer queue
+- [x] Frames refused without consent with WebSocket close code 4403; ingestion refused outside RECORDING or in CONSENT_REVOKED
 
 **Blocked by**: TASK-004, TASK-006, TASK-010, TASK-014
 **Blocks**: TASK-012, TASK-016, TASK-017, TASK-018, TASK-048
@@ -249,15 +249,15 @@ Implement `/ws/audio` binary PCM handler: downsample Float32 48 kHz PCM to 16 kH
 ---
 
 ### TASK-016: Recording Lifecycle UI Controls Start/End/Cancel + Cancel Purge (US-005 lifecycle part)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement Screen 2 recording cockpit controls Start/End/Cancel and recording state badge; Cancel stops capture and purges RAM buffers <1.0 s; End wires backend lifecycle endpoint for race-free drain/flush before stopping capture.
 
 **Acceptance Criteria**:
-- [ ] Screen 2 recording cockpit controls Start, End Consultation and Cancel with recording state badge; Start enabled after consent registered
-- [ ] Cancel stops capture and purges audio/transcript/metrics/SOAP RAM buffers <1.0 s; RAM_PURGED_SUCCESS logged
-- [ ] Frames arriving outside RECORDING or in CONSENT_REVOKED refused; End control wired to backend drain/flush lifecycle endpoint
+- [x] Screen 2 recording cockpit controls Start, End Consultation and Cancel with recording state badge; Start enabled after consent registered
+- [x] Cancel stops capture and purges audio/transcript/metrics/SOAP RAM buffers <1.0 s; RAM_PURGED_SUCCESS logged
+- [x] Frames arriving outside RECORDING or in CONSENT_REVOKED refused; End control wired to backend drain/flush lifecycle endpoint
 
 **Blocked by**: TASK-005, TASK-010, TASK-014, TASK-015
 **Blocks**: TASK-025, TASK-044, TASK-058
@@ -265,15 +265,15 @@ Implement Screen 2 recording cockpit controls Start/End/Cancel and recording sta
 ---
 
 ### TASK-017: Clinician-Only Post-Visit Dictation Exception (US-006)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/clinician-note` creating a new AWAITING_APPROVAL session with clinicianOnly=true, oralConsent=null, consentState CONSENT_REVOKED, audited CLINICIAN_NOTE_STARTED, `/ws/audio` locked; consent-before-capture remains intact for owner-audio ingestion; clinician-only regeneration no transcript guard and transient RAM dictation lifecycle; UI clinician-only button on revocation banner.
 
 **Acceptance Criteria**:
-- [ ] POST `/api/sessions/clinician-note` creates new AWAITING_APPROVAL session clinicianOnly=true oralConsent=null consentState CONSENT_REVOKED
-- [ ] CLINICIAN_NOTE_STARTED audited; `/ws/audio` locked; consent-before-capture enforcement remains intact for owner-audio WebSocket ingestion
-- [ ] Clinician-only mode supports regeneration rejection 409 CLINICIAN_NOTE_NO_TRANSCRIPT when no transcript; dictation clip processed in transient RAM zero disk persistence; approval/export/purge <1.0 s
+- [x] POST `/api/sessions/clinician-note` creates new AWAITING_APPROVAL session clinicianOnly=true oralConsent=null consentState CONSENT_REVOKED
+- [x] CLINICIAN_NOTE_STARTED audited; `/ws/audio` locked; consent-before-capture enforcement remains intact for owner-audio WebSocket ingestion
+- [x] Clinician-only mode supports regeneration rejection 409 CLINICIAN_NOTE_NO_TRANSCRIPT when no transcript; dictation clip processed in transient RAM zero disk persistence; approval/export/purge <1.0 s
 
 **Blocked by**: TASK-005, TASK-010, TASK-012, TASK-015
 **Blocks**: TASK-026, TASK-035, TASK-045

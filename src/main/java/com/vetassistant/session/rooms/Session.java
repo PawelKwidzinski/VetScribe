@@ -31,4 +31,106 @@ public record Session(
             throw new IllegalArgumentException("Unsupported consent clause version");
         }
     }
+
+    public Session withConsentGranted(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                ConsentState.CONSENT_GRANTED,
+                "v1.3",
+                timestamp,
+                clinicianOnly,
+                true,
+                RecordingState.ENDED,
+                leaseToken,
+                startedAt,
+                endedAt,
+                isApproved);
+    }
+
+    public Session withSpecies(Species selectedSpecies) {
+        return new Session(
+                sessionId,
+                roomId,
+                selectedSpecies,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                recordingState,
+                leaseToken,
+                startedAt,
+                endedAt,
+                isApproved);
+    }
+
+    public Session withRecordingEnded(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                RecordingState.ENDED,
+                leaseToken,
+                startedAt,
+                timestamp,
+                isApproved);
+    }
+
+    public Session withRecordingCancelled(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                RecordingState.CANCELLED,
+                leaseToken,
+                startedAt,
+                timestamp,
+                isApproved);
+    }
+
+    public Session withConsentRevoked(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                ConsentState.CONSENT_REVOKED,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                null,
+                RecordingState.PURGED,
+                leaseToken,
+                startedAt,
+                timestamp,
+                isApproved);
+    }
+
+    public Session withRecordingStarted(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                RecordingState.RECORDING,
+                leaseToken,
+                timestamp,
+                null,
+                isApproved);
+    }
 }
