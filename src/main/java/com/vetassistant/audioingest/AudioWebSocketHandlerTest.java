@@ -38,7 +38,10 @@ class AudioWebSocketHandlerTest {
                                         RecordingState.ENDED)));
         WebSocketSession webSocket = webSocket(sessionId);
         AudioWebSocketHandler handler =
-                new AudioWebSocketHandler(repository, mock(WebSocketSessionRegistry.class));
+                new AudioWebSocketHandler(
+                        repository,
+                        mock(WebSocketSessionRegistry.class),
+                        mock(AudioIngestService.class));
 
         handler.handleBinaryMessage(webSocket, new BinaryMessage(new byte[] {1}));
 
@@ -59,12 +62,18 @@ class AudioWebSocketHandlerTest {
                                         ConsentState.CONSENT_GRANTED,
                                         RecordingState.RECORDING)));
         WebSocketSession webSocket = webSocket(sessionId);
+        AudioIngestService ingestService = mock(AudioIngestService.class);
         AudioWebSocketHandler handler =
-                new AudioWebSocketHandler(repository, mock(WebSocketSessionRegistry.class));
+                new AudioWebSocketHandler(
+                        repository, mock(WebSocketSessionRegistry.class), ingestService);
 
         handler.handleBinaryMessage(webSocket, new BinaryMessage(new byte[] {1}));
 
         verify(webSocket, never()).close(any(CloseStatus.class));
+        verify(ingestService)
+                .ingest(
+                        org.mockito.ArgumentMatchers.eq(sessionId),
+                        org.mockito.ArgumentMatchers.any());
     }
 
     private static WebSocketSession webSocket(UUID sessionId) {

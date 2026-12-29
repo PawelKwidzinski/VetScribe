@@ -233,15 +233,15 @@ Implement browser AudioWorkletNode Float32 48 kHz PCM capture with gain trim app
 ---
 
 ### TASK-015: Backend WebSocket PCM Ingestion, Resampling & Per-Room Ring Buffer (US-005 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement `/ws/audio` binary PCM handler: downsample Float32 48 kHz PCM to 16 kHz mono PCM16 into isolated per-room volatile ring buffers (30-min cap) and bounded producer-consumer queue; enforce consent-before-capture and recording-state refusal.
 
 **Acceptance Criteria**:
-- [ ] `/ws/audio` accepts binary Float32 48 kHz PCM frames and downsamples server-side to 16 kHz mono PCM16
-- [ ] Isolated per-room volatile ring buffer 30-min cap (~57 MB max per room) and producer-consumer queue
-- [ ] Frames refused without consent with WebSocket close code 4403; ingestion refused outside RECORDING or in CONSENT_REVOKED
+- [x] `/ws/audio` accepts binary Float32 48 kHz PCM frames and downsamples server-side to 16 kHz mono PCM16
+- [x] Isolated per-room volatile ring buffer 30-min cap (~57 MB max per room) and producer-consumer queue
+- [x] Frames refused without consent with WebSocket close code 4403; ingestion refused outside RECORDING or in CONSENT_REVOKED
 
 **Blocked by**: TASK-004, TASK-006, TASK-010, TASK-014
 **Blocks**: TASK-012, TASK-016, TASK-017, TASK-018, TASK-048

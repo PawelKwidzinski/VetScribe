@@ -18,11 +18,15 @@ import org.springframework.web.socket.handler.BinaryWebSocketHandler;
 public class AudioWebSocketHandler extends BinaryWebSocketHandler {
     private final SessionRepository sessionRepository;
     private final WebSocketSessionRegistry webSocketRegistry;
+    private final AudioIngestService audioIngestService;
 
     public AudioWebSocketHandler(
-            SessionRepository sessionRepository, WebSocketSessionRegistry webSocketRegistry) {
+            SessionRepository sessionRepository,
+            WebSocketSessionRegistry webSocketRegistry,
+            AudioIngestService audioIngestService) {
         this.sessionRepository = sessionRepository;
         this.webSocketRegistry = webSocketRegistry;
+        this.audioIngestService = audioIngestService;
     }
 
     @Override
@@ -63,6 +67,7 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
             if (current.isPresent()
                     && current.get().consentState() == ConsentState.CONSENT_GRANTED
                     && current.get().recordingState() == RecordingState.RECORDING) {
+                audioIngestService.ingest(uuid, message.getPayload());
                 return;
             }
         }

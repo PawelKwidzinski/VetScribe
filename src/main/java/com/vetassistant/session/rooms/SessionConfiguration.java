@@ -29,6 +29,11 @@ public class SessionConfiguration {
     }
 
     @Bean
+    RoomAudioRingBufferRegistry roomAudioRingBufferRegistry() {
+        return new RoomAudioRingBufferRegistry();
+    }
+
+    @Bean
     RecordingLifecycleService recordingLifecycleService(
             SessionRepository repository,
             SessionBufferRegistry bufferRegistry,
