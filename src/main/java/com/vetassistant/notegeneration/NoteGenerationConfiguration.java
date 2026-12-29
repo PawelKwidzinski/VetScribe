@@ -7,6 +7,7 @@ import com.vetassistant.config.tls.VetAssistantProperties;
 import com.vetassistant.metrics.FailSafeMetricService;
 import com.vetassistant.metrics.MetricRepository;
 import com.vetassistant.privacy.AuditLogWriter;
+import com.vetassistant.session.rooms.SessionBufferRegistry;
 import com.vetassistant.session.rooms.SessionRepository;
 import com.vetassistant.session.rooms.WebSocketSessionRegistry;
 import org.springframework.context.annotation.Bean;
@@ -17,8 +18,14 @@ import org.springframework.web.client.RestClient;
 @Configuration(proxyBeanMethods = false)
 public class NoteGenerationConfiguration {
     @Bean
-    SoapDraftRepository soapDraftRepository() {
-        return new SoapDraftRepository();
+    SoapDraftRepository soapDraftRepository(SessionBufferRegistry bufferRegistry) {
+        return new SoapDraftRepository(bufferRegistry);
+    }
+
+    @Bean
+    SoapDraftService soapDraftService(
+            SessionRepository sessionRepository, SoapDraftRepository draftRepository) {
+        return new SoapDraftService(sessionRepository, draftRepository);
     }
 
     @Bean

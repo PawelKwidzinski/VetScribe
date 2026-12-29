@@ -528,16 +528,15 @@ Implement POST `/api/sessions/{sessionId}/metrics/custom` accepting vet-added cu
 ## Sprint 5: Clinician Review, Dictation, Approval, Export & Diagnosis
 
 ### TASK-033: SOAP GET/PUT Backend Endpoints & Clinician Edit Persistence (US-016 backend)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Blocked
-**Blocked reason**: TASK-025 is blocked on hardware drain/sidecar validation; complete the recording-end lifecycle before SOAP edit persistence.
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/sessions/{sessionId}/soap` returning synthesized draft from volatile RAM and PUT `/api/sessions/{sessionId}/soap` applying clinician edits to S/O/A/P sections with revisionCount/lastModifiedAt persistence and approved lock.
 
 **Acceptance Criteria**:
-- [ ] GET soap endpoint returns synthesized S/O/A/P draft from volatile RAM
-- [ ] PUT soap edit endpoint applies clinician edits sectionS/O/A/P, persists server-side volatile RAM with revisionCount/lastModifiedAt; edits appear 1:1 in approved export; raw unverified LLM output never injected external clinical software until approval
-- [ ] Approved SOAP edit attempt returns 403 SOAP_APPROVED_LOCKED; edits purge <1.0 s on approval/revocation/cancel
+- [x] GET soap endpoint returns synthesized S/O/A/P draft from volatile RAM
+- [x] PUT soap edit endpoint applies clinician edits sectionS/O/A/P, persists server-side volatile RAM with revisionCount/lastModifiedAt; edits appear 1:1 in approved export; raw unverified LLM output never injected external clinical software until approval
+- [x] Approved SOAP edit attempt returns 403 SOAP_APPROVED_LOCKED; edits purge <1.0 s on approval/revocation/cancel
 
 **Blocked by**: TASK-005, TASK-006, TASK-025, TASK-026
 **Blocks**: TASK-034, TASK-035, TASK-039
