@@ -13,7 +13,10 @@ public final class MetricNoteRenderer {
                         metric.canonicalName()
                                 + ": "
                                 + metric.valueText()
-                                + (metric.unit().isBlank() ? "" : " " + metric.unit()))
+                                + (metric.unit().isBlank()
+                                                || metric.valueText().endsWith(metric.unit())
+                                        ? ""
+                                        : " " + metric.unit()))
                 .collect(Collectors.joining("\n"));
     }
 }

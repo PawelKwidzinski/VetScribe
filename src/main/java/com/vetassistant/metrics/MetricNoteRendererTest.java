@@ -49,5 +49,6 @@ class MetricNoteRendererTest {
         String rendered = MetricNoteRenderer.render(List.of(edited, custom));
 
         assertThat(rendered).contains("rectalTemp: 39,1 °C", "SpO₂: 98%");
+        assertThat(rendered).doesNotContain("98% %");
     }
 }

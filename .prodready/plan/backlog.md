@@ -512,15 +512,15 @@ Build MetricChipGroup UI components for Row 1 Basic and Row 2 Extended chips alw
 ---
 
 ### TASK-032: Vet-Added Custom Parameter API & UI Chip (US-015)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/metrics/custom` accepting vet-added custom parameters (e.g. SpO2) as custom chips with custom=true/source=CUSTOM; UI custom chip displays and persists volatile RAM; content available 1:1 for approved note/clipboard export; zero PII/clinical audit.log/disk.
 
 **Acceptance Criteria**:
-- [ ] POST `/api/sessions/{sessionId}/metrics/custom` accepts custom parameter chip (e.g. SpO2) with custom=true and source=CUSTOM
-- [ ] Custom parameter chip UI displays value and persists volatile RAM; content available 1:1 in approved note and clipboard export
-- [ ] Custom parameter data processed volatile RAM only and purged <1.0 s on approval/revocation/cancel; no PII/clinical content written to audit.log or disk
+- [x] POST `/api/sessions/{sessionId}/metrics/custom` accepts custom parameter chip (e.g. SpO2) with custom=true and source=CUSTOM
+- [x] Custom parameter chip UI displays value and persists volatile RAM; content available 1:1 in approved note and clipboard export
+- [x] Custom parameter data processed volatile RAM only and purged <1.0 s on approval/revocation/cancel; no PII/clinical content written to audit.log or disk
 
 **Blocked by**: TASK-005, TASK-006, TASK-030, TASK-031
 **Blocks**: TASK-034, TASK-039, TASK-041
