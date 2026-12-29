@@ -36,15 +36,15 @@ Define modular monolith package boundaries and enforce dependency rules/no circu
 ---
 
 ### TASK-003: Configuration Loader & Hardware Profile Presets
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Externalize whisper.cpp/Bielik model paths, inference parameters, thresholds and hardware profile presets via `.env`/application.yml.
 
 **Acceptance Criteria**:
-- [ ] `.env`/application.yml loader for whisper.cpp model variants threads compute CPU/CUDA/Vulkan timeouts `--no-fallback`
-- [ ] llama.cpp/Bielik GGUF model path/alias quantization ctx-size parallel n-gpu-layers load-mode KV cache types temperature max tokens JSON grammar externalized
-- [ ] profile presets rtx-hybrid/solo-vulkan/rtx-cuda env selection with validation tests
+- [x] `.env`/application.yml loader for whisper.cpp model variants threads compute CPU/CUDA/Vulkan timeouts `--no-fallback`
+- [x] llama.cpp/Bielik GGUF model path/alias quantization ctx-size parallel n-gpu-layers load-mode KV cache types temperature max tokens JSON grammar externalized
+- [x] profile presets rtx-hybrid/solo-vulkan/rtx-cuda env selection with validation tests
 
 **Blocked by**: TASK-001
 **Blocks**: TASK-004, TASK-005, TASK-007, TASK-008, TASK-018, TASK-019, TASK-022, TASK-046, TASK-047, TASK-048, TASK-053

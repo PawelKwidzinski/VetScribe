@@ -1,0 +1,50 @@
+package com.vetassistant.config.tls;
+
+import java.time.Duration;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/** Externalized runtime configuration; all state remains volatile. */
+@Getter
+@Setter
+@ConfigurationProperties(prefix = "vetassistant")
+public class VetAssistantProperties {
+    private Hardware hardware = new Hardware();
+    private Whisper whisper = new Whisper();
+    private Bielik bielik = new Bielik();
+
+    @Getter
+    @Setter
+    public static class Hardware {
+        private String profile = "rtx-hybrid";
+    }
+
+    @Getter
+    @Setter
+    public static class Whisper {
+        private String modelPath = "/app/models/ggml-large-v3-turbo.bin";
+        private String modelAlias = "large-v3-turbo";
+        private String modelVariant = "ggml-large-v3-turbo";
+        private int threads = 4;
+        private ComputePlacement computePlacement = ComputePlacement.VULKAN;
+        private Duration timeout = Duration.ofSeconds(60);
+        private boolean noFallback = true;
+    }
+
+    @Getter
+    @Setter
+    public static class Bielik {
+        private String modelPath = "/app/models/Bielik-11B-v3.2-Instruct.Q4_K_M.gguf";
+        private String modelAlias = "bielik-11b";
+        private String quantization = "Q4_K_M";
+        private int ctxSize = 4096;
+        private int parallel = 2;
+        private int nGpuLayers = 12;
+        private String loadMode = "no-mlock";
+        private String kvCacheType = "FP32";
+        private double temperature = 0.2;
+        private int maxTokens = 1024;
+        private boolean jsonGrammar = true;
+    }
+}
