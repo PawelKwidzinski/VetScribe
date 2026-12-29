@@ -4,6 +4,7 @@ import com.vetassistant.metrics.ClinicalMetric;
 import com.vetassistant.metrics.FailSafeMetricService;
 import com.vetassistant.notegeneration.SoapDraft;
 import com.vetassistant.notegeneration.SoapDraftRepository;
+import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionNotFoundException;
 import com.vetassistant.session.rooms.SessionRepository;
 import gg.jte.TemplateEngine;
@@ -46,11 +47,14 @@ public class ReviewController {
         if (roomId < 1 || roomId > 3) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "roomId must be 1, 2 or 3");
         }
+        Session session = null;
         if (sessionRepository != null) {
-            sessionRepository
-                    .findById(sessionId)
-                    .orElseThrow(
-                            () -> new SessionNotFoundException("Session not found: " + sessionId));
+            session =
+                    sessionRepository
+                            .findById(sessionId)
+                            .orElseThrow(() ->
+                                    new SessionNotFoundException(
+                                            "Session not found: " + sessionId));
         }
         List<ClinicalMetric> metrics = metricService.getMetrics(sessionId);
         SoapDraft draft =
@@ -59,6 +63,7 @@ public class ReviewController {
         model.put("sessionId", sessionId);
         model.put("metrics", metrics);
         model.put("soapDraft", draft);
+        model.put("approved", draft.approved() || (session != null && session.isApproved()));
         StringOutput output = new StringOutput();
         templateEngine.render("rooms/review.jte", model, output);
         return ResponseEntity.ok()

@@ -544,16 +544,15 @@ Implement GET `/api/sessions/{sessionId}/soap` returning synthesized draft from 
 ---
 
 ### TASK-034: Screen 3 S/O/A/P Review Panels & Clinician Editing UI (US-016 UI)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: TASK-033 is blocked; the review/editing UI requires the SOAP GET/PUT backend first.
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Build Screen 3 review UI with S/O/A/P panels and clinician editing controls via HTMX forms backed by soap edit endpoints; integrate metric chip groups/custom chip display; display approved lock state.
 
 **Acceptance Criteria**:
-- [ ] Screen 3 displays S/O/A/P review panels and clinician editing controls
-- [ ] Clinician edits persist server-side volatile RAM via soap edit backend and appear 1:1 in approved export; raw unverified LLM output never injected external clinical software until approval
-- [ ] Screen 3 shows metric chip groups/custom chip and approved lock UI state; edits purge <1.0 s on approval/revocation/cancel
+- [x] Screen 3 displays S/O/A/P review panels and clinician editing controls
+- [x] Clinician edits persist server-side volatile RAM via soap edit backend and appear 1:1 in approved export; raw unverified LLM output never injected external clinical software until approval
+- [x] Screen 3 shows metric chip groups/custom chip and approved lock UI state; edits purge <1.0 s on approval/revocation/cancel
 
 **Blocked by**: TASK-033, TASK-031, TASK-032
 **Blocks**: TASK-036, TASK-040, TASK-042, TASK-043, TASK-058
