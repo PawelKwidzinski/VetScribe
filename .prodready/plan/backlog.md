@@ -431,15 +431,15 @@ Implement POST `/api/sessions/{sessionId}/soap/regenerate` re-runnable before cl
 ## Sprint 4: Fail-Safe Metric Extraction & Verification
 
 ### TASK-027: Deterministic Species-Conditioned Row 1 Metric Extraction & Decimal Conservation (US-012 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement deterministic species-conditioned extraction of Row 1 Basic metrics from finalized transcript using species norms/parameter synonyms; preserve Polish comma decimals without numeric/decimal shift errors.
 
 **Acceptance Criteria**:
-- [ ] Row 1 metrics extracted: body weight kg with grams converted, rectal temp °C, HR/pulse bpm, respiration rate /min, systolic BP mmHg for Cat, pain score 0-10 Dog/Cat, behavior BAR/QAR/LAQ
-- [ ] Species norms from `species-ranges.yml` and `parameter-synonyms.yml` conditioning Dog/Cat; rabbits/exotics under Other use wide conservative review bands; deterministic parsing not LLM guessing
-- [ ] Decimal separators preserved without numeric or decimal shift errors (38,6; 14,2)
+- [x] Row 1 metrics extracted: body weight kg with grams converted, rectal temp °C, HR/pulse bpm, respiration rate /min, systolic BP mmHg for Cat, pain score 0-10 Dog/Cat, behavior BAR/QAR/LAQ
+- [x] Species norms from `species-ranges.yml` and `parameter-synonyms.yml` conditioning Dog/Cat; rabbits/exotics under Other use wide conservative review bands; deterministic parsing not LLM guessing
+- [x] Decimal separators preserved without numeric or decimal shift errors (38,6; 14,2)
 
 **Blocked by**: TASK-006, TASK-008, TASK-011, TASK-021, TASK-025
 **Blocks**: TASK-028, TASK-029, TASK-030
@@ -447,15 +447,15 @@ Implement deterministic species-conditioned extraction of Row 1 Basic metrics fr
 ---
 
 ### TASK-028: Deterministic Species-Conditioned Row 2 Extended Metric Extraction (US-012 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement deterministic species-conditioned extraction of Row 2 Extended metrics always visible in chip verification; condition Dog/Cat norms, use wide conservative bands for rabbits/exotics under Other, exclude SpO2 from crucial chip set.
 
 **Acceptance Criteria**:
-- [ ] Row 2 extended metrics extracted and always visible: CRT s, mucous membranes, dehydration %, BCS 1-9, MCS 1-9, systolic BP mmHg Dog/Other, lymph nodes, heart auscultation Levine I-VI murmur grade ("Serce"), lung auscultation, abdomen, head & oral cavity, skin & coat
-- [ ] Species norms Dog/Cat conditioning; rabbits/exotics under Other use wide conservative review bands; deterministic parsing preserves decimal separators without numeric/decimal shift errors
-- [ ] SpO2 deliberately excluded as crucial chip; available only as custom parameter chip
+- [x] Row 2 extended metrics extracted and always visible: CRT s, mucous membranes, dehydration %, BCS 1-9, MCS 1-9, systolic BP mmHg Dog/Other, lymph nodes, heart auscultation Levine I-VI murmur grade ("Serce"), lung auscultation, abdomen, head & oral cavity, skin & coat
+- [x] Species norms Dog/Cat conditioning; rabbits/exotics under Other use wide conservative review bands; deterministic parsing preserves decimal separators without numeric/decimal shift errors
+- [x] SpO2 deliberately excluded as crucial chip; available only as custom parameter chip
 
 **Blocked by**: TASK-006, TASK-008, TASK-011, TASK-021, TASK-025, TASK-027
 **Blocks**: TASK-029, TASK-030
@@ -463,16 +463,16 @@ Implement deterministic species-conditioned extraction of Row 2 Extended metrics
 ---
 
 ### TASK-029: Fail-Safe Invariants & Edit Protection (US-013)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement Fail-Safe invariant evaluation: missing/impossible/ambiguous values render `--`, out-of-species norms amber `⚠`, manual edits marked `✎` never overwritten by later ASR; prohibit LLM guessing missing vitals and preserve decimal punctuation for extraction.
 
 **Acceptance Criteria**:
-- [ ] Unspoken, ambiguous or out-of-absolute-bound metric values render as `--`
-- [ ] Values within absolute bounds but outside species physiological norms render amber review `⚠`
-- [ ] Clinician manually edited metric is marked `✎` and never overwritten by later ASR speech
-- [ ] LLM prohibited from guessing/hallucinating missing vitals with zero numerical hallucinations; ASR dedup preserves punctuation and decimal separators (38,6; 14,2) for extraction
+- [x] Unspoken, ambiguous or out-of-absolute-bound metric values render as `--`
+- [x] Values within absolute bounds but outside species physiological norms render amber review `⚠`
+- [x] Clinician manually edited metric is marked `✎` and never overwritten by later ASR speech
+- [x] LLM prohibited from guessing/hallucinating missing vitals with zero numerical hallucinations; ASR dedup preserves punctuation and decimal separators (38,6; 14,2) for extraction
 
 **Blocked by**: TASK-006, TASK-021, TASK-022, TASK-027, TASK-028
 **Blocks**: TASK-030
@@ -480,15 +480,15 @@ Implement Fail-Safe invariant evaluation: missing/impossible/ambiguous values re
 ---
 
 ### TASK-030: Metrics GET/PUT Backend Endpoint & Manual Correction Persistence (US-014 backend)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/sessions/{sessionId}/metrics` returning Row 1/Row 2 ClinicalMetric chips and PUT `/api/sessions/{sessionId}/metrics/{metricId}` basic manual correction persisted server-side volatile RAM with edit mark protection and approved lock.
 
 **Acceptance Criteria**:
-- [ ] GET metrics endpoint returns Row 1/Row 2 extracted ClinicalMetric chips with species norm hints, amber warnings and missing/impossible `--` in volatile RAM
-- [ ] PUT metric edit endpoint applies manual correction `valueText`, persists server-side volatile RAM with manuallyEdited=true, editMark `✎`, source MANUAL; recomputes status and amberWarning; protected from ASR overwrite
-- [ ] Edited metric appears 1:1 in approved note and clipboard export; chip edits exist volatile RAM and purge <1.0 s on approval/revocation/cancel; approved session returns 403 SOAP_APPROVED_LOCKED
+- [x] GET metrics endpoint returns Row 1/Row 2 extracted ClinicalMetric chips with species norm hints, amber warnings and missing/impossible `--` in volatile RAM
+- [x] PUT metric edit endpoint applies manual correction `valueText`, persists server-side volatile RAM with manuallyEdited=true, editMark `✎`, source MANUAL; recomputes status and amberWarning; protected from ASR overwrite
+- [x] Edited metric appears 1:1 in approved note and clipboard export; chip edits exist volatile RAM and purge <1.0 s on approval/revocation/cancel; approved session returns 403 SOAP_APPROVED_LOCKED
 
 **Blocked by**: TASK-005, TASK-006, TASK-025, TASK-027, TASK-028, TASK-029
 **Blocks**: TASK-031, TASK-032, TASK-039, TASK-041
@@ -496,15 +496,15 @@ Implement GET `/api/sessions/{sessionId}/metrics` returning Row 1/Row 2 Clinical
 ---
 
 ### TASK-031: Metric Chip Group UI Row 1/Row 2 Verification & Basic Manual Correction (US-014 UI)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Build MetricChipGroup UI components for Row 1 Basic and Row 2 Extended chips always visible with species norm hints, steppers/basic edit controls, amber `⚠` warnings, `--` empty state, edit mark `✎` protection and manual correction posting to metric edit backend.
 
 **Acceptance Criteria**:
-- [ ] Metric chip groups Row 1 Basic and Row 2 Extended always visible with species norm hints, steppers/basic controls and amber `⚠` warnings
-- [ ] Basic manual correction UI persists via metric edit backend server-side volatile RAM and appears 1:1 in approved note/clipboard export; edit marked `✎` protected
-- [ ] Chip edits exist volatile RAM only; purge <1.0 s on approval/revocation/cancel
+- [x] Metric chip groups Row 1 Basic and Row 2 Extended always visible with species norm hints, steppers/basic controls and amber `⚠` warnings
+- [x] Basic manual correction UI persists via metric edit backend server-side volatile RAM and appears 1:1 in approved note/clipboard export; edit marked `✎` protected
+- [x] Chip edits exist volatile RAM only; purge <1.0 s on approval/revocation/cancel
 
 **Blocked by**: TASK-030
 **Blocks**: TASK-032, TASK-034
@@ -512,15 +512,15 @@ Build MetricChipGroup UI components for Row 1 Basic and Row 2 Extended chips alw
 ---
 
 ### TASK-032: Vet-Added Custom Parameter API & UI Chip (US-015)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/metrics/custom` accepting vet-added custom parameters (e.g. SpO2) as custom chips with custom=true/source=CUSTOM; UI custom chip displays and persists volatile RAM; content available 1:1 for approved note/clipboard export; zero PII/clinical audit.log/disk.
 
 **Acceptance Criteria**:
-- [ ] POST `/api/sessions/{sessionId}/metrics/custom` accepts custom parameter chip (e.g. SpO2) with custom=true and source=CUSTOM
-- [ ] Custom parameter chip UI displays value and persists volatile RAM; content available 1:1 in approved note and clipboard export
-- [ ] Custom parameter data processed volatile RAM only and purged <1.0 s on approval/revocation/cancel; no PII/clinical content written to audit.log or disk
+- [x] POST `/api/sessions/{sessionId}/metrics/custom` accepts custom parameter chip (e.g. SpO2) with custom=true and source=CUSTOM
+- [x] Custom parameter chip UI displays value and persists volatile RAM; content available 1:1 in approved note and clipboard export
+- [x] Custom parameter data processed volatile RAM only and purged <1.0 s on approval/revocation/cancel; no PII/clinical content written to audit.log or disk
 
 **Blocked by**: TASK-005, TASK-006, TASK-030, TASK-031
 **Blocks**: TASK-034, TASK-039, TASK-041

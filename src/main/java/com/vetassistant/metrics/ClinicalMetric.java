@@ -19,7 +19,8 @@ public record ClinicalMetric(
         String editMark,
         MetricSource source,
         boolean isCrucial,
-        boolean custom) {
+        boolean custom,
+        String speciesNormHint) {
     public ClinicalMetric {
         Objects.requireNonNull(metricId, "metricId");
         Objects.requireNonNull(sessionId, "sessionId");
@@ -28,6 +29,7 @@ public record ClinicalMetric(
         Objects.requireNonNull(unit, "unit");
         Objects.requireNonNull(status, "status");
         Objects.requireNonNull(source, "source");
+        Objects.requireNonNull(speciesNormHint, "speciesNormHint");
         if (row != null && row != 1 && row != 2) {
             throw new IllegalArgumentException("row must be 1, 2 or null");
         }

@@ -4,6 +4,8 @@ import com.vetassistant.asrorchestration.AsrTranscriptStore;
 import com.vetassistant.asrorchestration.IncrementalAsrService;
 import com.vetassistant.config.tls.HardwareProfile;
 import com.vetassistant.config.tls.VetAssistantProperties;
+import com.vetassistant.metrics.FailSafeMetricService;
+import com.vetassistant.metrics.MetricRepository;
 import com.vetassistant.privacy.AuditLogWriter;
 import com.vetassistant.session.rooms.SessionRepository;
 import com.vetassistant.session.rooms.WebSocketSessionRegistry;
@@ -38,13 +40,15 @@ public class NoteGenerationConfiguration {
             AsrTranscriptStore transcriptStore,
             SoapDraftRepository draftRepository,
             LlamaSidecar llamaSidecar,
-            SynthesisCoordinator synthesisCoordinator) {
+            SynthesisCoordinator synthesisCoordinator,
+            MetricRepository metricRepository) {
         return new SoapSynthesisService(
                 sessionRepository,
                 transcriptStore,
                 draftRepository,
                 llamaSidecar,
-                synthesisCoordinator);
+                synthesisCoordinator,
+                metricRepository);
     }
 
     @Bean
@@ -55,7 +59,8 @@ public class NoteGenerationConfiguration {
             AsrTranscriptStore transcriptStore,
             SoapDraftRepository draftRepository,
             WebSocketSessionRegistry webSocketRegistry,
-            AuditLogWriter auditLogWriter) {
+            AuditLogWriter auditLogWriter,
+            FailSafeMetricService metricService) {
         return new RecordingEndOrchestrator(
                 sessionRepository,
                 asrService,
@@ -63,7 +68,8 @@ public class NoteGenerationConfiguration {
                 transcriptStore,
                 draftRepository,
                 webSocketRegistry,
-                auditLogWriter);
+                auditLogWriter,
+                metricService);
     }
 
     @Bean
