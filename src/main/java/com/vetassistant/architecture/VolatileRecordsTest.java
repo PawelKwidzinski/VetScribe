@@ -94,7 +94,8 @@ class VolatileRecordsTest {
                         "editMark",
                         "source",
                         "isCrucial",
-                        "custom");
+                        "custom",
+                        "speciesNormHint");
         assertThat(recordComponents(SoapDraft.class))
                 .containsExactly(
                         "draftId",

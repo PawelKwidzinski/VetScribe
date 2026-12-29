@@ -431,15 +431,15 @@ Implement POST `/api/sessions/{sessionId}/soap/regenerate` re-runnable before cl
 ## Sprint 4: Fail-Safe Metric Extraction & Verification
 
 ### TASK-027: Deterministic Species-Conditioned Row 1 Metric Extraction & Decimal Conservation (US-012 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement deterministic species-conditioned extraction of Row 1 Basic metrics from finalized transcript using species norms/parameter synonyms; preserve Polish comma decimals without numeric/decimal shift errors.
 
 **Acceptance Criteria**:
-- [ ] Row 1 metrics extracted: body weight kg with grams converted, rectal temp °C, HR/pulse bpm, respiration rate /min, systolic BP mmHg for Cat, pain score 0-10 Dog/Cat, behavior BAR/QAR/LAQ
-- [ ] Species norms from `species-ranges.yml` and `parameter-synonyms.yml` conditioning Dog/Cat; rabbits/exotics under Other use wide conservative review bands; deterministic parsing not LLM guessing
-- [ ] Decimal separators preserved without numeric or decimal shift errors (38,6; 14,2)
+- [x] Row 1 metrics extracted: body weight kg with grams converted, rectal temp °C, HR/pulse bpm, respiration rate /min, systolic BP mmHg for Cat, pain score 0-10 Dog/Cat, behavior BAR/QAR/LAQ
+- [x] Species norms from `species-ranges.yml` and `parameter-synonyms.yml` conditioning Dog/Cat; rabbits/exotics under Other use wide conservative review bands; deterministic parsing not LLM guessing
+- [x] Decimal separators preserved without numeric or decimal shift errors (38,6; 14,2)
 
 **Blocked by**: TASK-006, TASK-008, TASK-011, TASK-021, TASK-025
 **Blocks**: TASK-028, TASK-029, TASK-030
