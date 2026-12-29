@@ -463,16 +463,16 @@ Implement deterministic species-conditioned extraction of Row 2 Extended metrics
 ---
 
 ### TASK-029: Fail-Safe Invariants & Edit Protection (US-013)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement Fail-Safe invariant evaluation: missing/impossible/ambiguous values render `--`, out-of-species norms amber `⚠`, manual edits marked `✎` never overwritten by later ASR; prohibit LLM guessing missing vitals and preserve decimal punctuation for extraction.
 
 **Acceptance Criteria**:
-- [ ] Unspoken, ambiguous or out-of-absolute-bound metric values render as `--`
-- [ ] Values within absolute bounds but outside species physiological norms render amber review `⚠`
-- [ ] Clinician manually edited metric is marked `✎` and never overwritten by later ASR speech
-- [ ] LLM prohibited from guessing/hallucinating missing vitals with zero numerical hallucinations; ASR dedup preserves punctuation and decimal separators (38,6; 14,2) for extraction
+- [x] Unspoken, ambiguous or out-of-absolute-bound metric values render as `--`
+- [x] Values within absolute bounds but outside species physiological norms render amber review `⚠`
+- [x] Clinician manually edited metric is marked `✎` and never overwritten by later ASR speech
+- [x] LLM prohibited from guessing/hallucinating missing vitals with zero numerical hallucinations; ASR dedup preserves punctuation and decimal separators (38,6; 14,2) for extraction
 
 **Blocked by**: TASK-006, TASK-021, TASK-022, TASK-027, TASK-028
 **Blocks**: TASK-030

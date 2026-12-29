@@ -65,7 +65,7 @@ public final class MetricExtractionService {
         while (matcher.find()) {
             BigDecimal value = parseNumber(matcher.group(1));
             if (matcher.group(2).equalsIgnoreCase("g")) {
-                value = value.movePointLeft(3);
+                value = value.movePointLeft(3).stripTrailingZeros();
             }
             values.add(value);
         }
@@ -215,6 +215,68 @@ public final class MetricExtractionService {
             }
         }
         return matches;
+    }
+
+    public ClinicalMetric manualMetric(ClinicalMetric metric, String valueText) {
+        Objects.requireNonNull(metric, "metric");
+        if (valueText == null || valueText.isBlank()) {
+            throw new IllegalArgumentException("Metric value must not be blank");
+        }
+        String editedText = valueText.trim();
+        MetricDefinition definition = definition(metric.canonicalName());
+        BigDecimal numeric = null;
+        MetricStatus status = MetricStatus.VALID;
+        boolean amber = false;
+        String rendered = editedText;
+        if (definition.absoluteMin() != null) {
+            Set<BigDecimal> values = new LinkedHashSet<>();
+            Matcher matcher = Pattern.compile("(\\d+(?:[,.]\\d+)?)").matcher(editedText);
+            while (matcher.find()) {
+                values.add(parseNumber(matcher.group(1)));
+            }
+            if (values.size() != 1) {
+                status = MetricStatus.MISSING;
+                rendered = "--";
+            } else {
+                numeric = values.iterator().next();
+                if (numeric.compareTo(definition.absoluteMin()) < 0
+                        || numeric.compareTo(definition.absoluteMax()) > 0) {
+                    status = MetricStatus.IMPOSSIBLE;
+                    numeric = null;
+                    rendered = "--";
+                } else if (outsideNormHint(numeric, metric.speciesNormHint())) {
+                    status = MetricStatus.OUT_OF_SPECIES_NORM;
+                    amber = true;
+                }
+            }
+        }
+        return new ClinicalMetric(
+                metric.metricId(),
+                metric.sessionId(),
+                metric.canonicalName(),
+                metric.row(),
+                rendered,
+                numeric,
+                metric.unit(),
+                status,
+                amber,
+                true,
+                "✎",
+                MetricSource.MANUAL,
+                metric.isCrucial(),
+                metric.custom(),
+                metric.speciesNormHint());
+    }
+
+    private boolean outsideNormHint(BigDecimal value, String hint) {
+        Matcher range =
+                Pattern.compile("(\\d+(?:[,.]\\d+)?)\\s*–\\s*(\\d+(?:[,.]\\d+)?)").matcher(hint);
+        if (!range.find()) {
+            return false;
+        }
+        BigDecimal min = parseNumber(range.group(1));
+        BigDecimal max = parseNumber(range.group(2));
+        return value.compareTo(min) < 0 || value.compareTo(max) > 0;
     }
 
     private ClinicalMetric toMetric(
@@ -373,7 +435,7 @@ public final class MetricExtractionService {
     }
 
     private String format(BigDecimal value) {
-        return value.stripTrailingZeros().toPlainString().replace('.', ',');
+        return value.toPlainString().replace('.', ',');
     }
 
     private String roman(String value) {
