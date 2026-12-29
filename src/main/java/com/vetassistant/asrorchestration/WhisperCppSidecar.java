@@ -1,8 +1,13 @@
 package com.vetassistant.asrorchestration;
 
 import com.vetassistant.config.tls.VetAssistantProperties;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Objects;
+import java.util.zip.GZIPOutputStream;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -13,7 +18,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
 
-/** RAM-only whisper-server HTTP inference client. */
+/** RAM-only whisper.cpp HTTP inference client. */
 public final class WhisperCppSidecar implements WhisperSidecar {
     private final RestClient client;
     private final LexiconRepository lexicons;
@@ -47,7 +52,7 @@ public final class WhisperCppSidecar implements WhisperSidecar {
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("file", audio);
         body.add("prompt", String.join(", ", lexicons.whisperPrompts()));
-        body.add("response_format", "json");
+        body.add("response_format", "verbose_json");
         body.add("language", "pl");
         try {
             JsonNode response =
@@ -73,15 +78,50 @@ public final class WhisperCppSidecar implements WhisperSidecar {
         if (text.isBlank()) {
             text = response.path("transcription").asText("");
         }
-        JsonNode metrics =
-                response.path("segments").isArray() && !response.path("segments").isEmpty()
-                        ? response.path("segments").get(0)
-                        : response;
+        JsonNode segments = response.path("segments");
+        if (segments.isArray() && !segments.isEmpty()) {
+            float noSpeechProbability = 0.0f;
+            float logProbability = Float.POSITIVE_INFINITY;
+            float compressionRatio = 0.0f;
+            for (JsonNode segment : segments) {
+                noSpeechProbability =
+                        Math.max(noSpeechProbability, metric(segment, "no_speech_prob"));
+                logProbability = Math.min(logProbability, metric(segment, "avg_logprob"));
+                compressionRatio =
+                        Math.max(
+                                compressionRatio,
+                                compressionRatio(segment.path("text").asText("")));
+            }
+            return new WhisperHypothesis(
+                    text, noSpeechProbability, logProbability, compressionRatio);
+        }
         return new WhisperHypothesis(
                 text,
-                (float) metrics.path("no_speech_prob").asDouble(0.0),
-                (float) metrics.path("avg_logprob").asDouble(0.0),
-                (float) metrics.path("compression_ratio").asDouble(0.0));
+                metric(response, "no_speech_prob"),
+                metric(response, "avg_logprob"),
+                compressionRatio(text));
+    }
+
+    private static float metric(JsonNode node, String field) {
+        JsonNode value = node.get(field);
+        return value == null ? Float.NaN : (float) value.asDouble();
+    }
+
+    private static float compressionRatio(String text) {
+        String stripped = text.trim();
+        if (stripped.isEmpty()) {
+            return 0.0f;
+        }
+        byte[] input = stripped.getBytes(StandardCharsets.UTF_8);
+        try {
+            ByteArrayOutputStream compressed = new ByteArrayOutputStream();
+            try (GZIPOutputStream gzip = new GZIPOutputStream(compressed)) {
+                gzip.write(input);
+            }
+            return (float) (input.length / (double) compressed.size());
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
     }
 
     private static SimpleClientHttpRequestFactory requestFactory(Duration timeout) {

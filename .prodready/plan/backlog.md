@@ -332,7 +332,7 @@ Implement AsrConcurrencyLimiter default max concurrent requests 1 and bounded se
 
 ### TASK-021: Whisper Confidence Gates, Words-Only Dedup & Fixture Tuning (US-008)
 **Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: Gates and deduplication are implemented and tested. Real fixture calibration requires reference transcripts and a runnable whisper sidecar; neither is present in the repository.
+**Blocked reason**: Models, audio fixtures, and CUDA sidecars are available. Real calibration still requires the dialogue reference transcript at assets/Gen-Wet_women+men_4_min.wav.txt and confirmation of the phantom fixture role.
 
 **Description**:
 Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4) silently discarding non-speech hypotheses and words-only dedup preserving punctuation/decimals; tune gates/calibration against dialogue fixtures for recall >=99%, phantom 0.0%.
@@ -397,7 +397,7 @@ Implement profile-aware FIFO synthesis coordination: rtx-cuda `--parallel 1` FIF
 
 ### TASK-025: Race-Free End-of-Visit Drain/Trailing-Tail Flush & Recording End Endpoint Integration (US-009)
 **Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: Drain/ASR/SOAP orchestration and API tests are implemented. Hardware drain-latency and ASR RTF validation requires the actual sidecars and GPU profiles.
+**Blocked reason**: RTX drain/RTF integration validation passes (408 ms drain, 0.0152 RTF). Final unblock depends on TASK-021 calibration and hybrid/solo-vulkan validation.
 
 **Description**:
 Implement backend drain/flush of pending queued VAD segments and trailing speech tail race-free before stopping capture at consultation end; integrate POST `/api/sessions/{sessionId}/recording/end` drain then post-recording SOAP synthesis storing draft volatile RAM; wire Screen 2 End control.
