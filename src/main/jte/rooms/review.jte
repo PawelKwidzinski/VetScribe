@@ -10,7 +10,7 @@
     <title>VetAssistant — przegląd notatki</title>
     <link rel="stylesheet" href="/static/css/app.css">
   </head>
-  <body class="bg-slate-50 text-slate-900">
+  <body class="bg-slate-50 text-slate-900" data-session-id="${sessionId.toString()}">
     <main class="mx-auto max-w-5xl p-6">
       <h1 class="mb-6 text-2xl font-bold">Przegląd notatki — ${sessionId.toString()}</h1>
 
@@ -48,6 +48,23 @@
           </label>
           <button type="submit" class="mt-2 rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}">Zapisz P</button>
         </form>
+      </section>
+
+      <section id="dictation-controls" data-approved="${approved}" class="mb-8 rounded-lg border border-slate-200 bg-white p-4" aria-label="Dictation controls">
+        <h2 class="mb-3 text-xl font-semibold">Dictation</h2>
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="dictation-section">Section</label>
+          <select id="dictation-section" class="rounded border border-slate-300 p-2" disabled="${approved}">
+            <option value="S">S</option>
+            <option value="O">O</option>
+            <option value="A">A</option>
+            <option value="P">P</option>
+          </select>
+          <button id="nagraj-dictation" type="button" class="rounded bg-teal-600 px-4 py-2 text-white" disabled="${approved}" x-on:click="VetDictation.toggle()">Nagraj / Push to talk</button>
+          <span class="text-sm text-slate-600">Right Ctrl: hold to dictate, release to transcribe</span>
+        </div>
+        <div id="dictation-transcript" class="mt-3 rounded bg-slate-100 p-3" aria-live="polite"></div>
+        <div id="dictation-error" role="alert" class="mt-2 text-red-700" hidden></div>
       </section>
 
       <section aria-label="Row 1 Basic metrics">
@@ -126,6 +143,7 @@
       </section>
     </main>
     <script src="/static/js/metrics.js" defer></script>
+    <script src="/static/js/dictation.js" defer></script>
     <script src="/static/vendor/htmx.min.js"></script>
     <script src="/static/vendor/alpine.min.js" defer></script>
   </body>

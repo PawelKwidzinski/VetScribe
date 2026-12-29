@@ -576,16 +576,15 @@ Implement secure WebSocket upgrade `/ws/dictation` accepting targeted S/O/A/P di
 ---
 
 ### TASK-036: Screen 3 Dictation UI Controls Nagraj + Right-Ctrl Push-to-Talk (US-017 UI)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Blocked
-**Blocked reason**: TASK-034 and TASK-035 are blocked; dictation controls require the review UI and `/ws/dictation` backend.
+**Priority**: P1 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build Screen 3 dictation controls: Nagraj button + Right-Ctrl push-to-talk capture targeted S/O/A/P dictation clip into transient RAM, stream via `/ws/dictation`, display transcript updates and error handling.
 
 **Acceptance Criteria**:
-- [ ] Screen 3 Nagraj button + Right-Ctrl push-to-talk capture targeted S/O/A/P dictation clip into transient RAM
-- [ ] Clip transcribed via backend Whisper WebSocket `/ws/dictation`; transcript volatile RAM only with zero disk persistence; works clinician-only mode
-- [ ] Approved lock dictation attempt shows 403 SOAP_APPROVED_LOCKED; ASR sidecar errors/timeouts show clear 503/504 error handling with no data loss
+- [x] Screen 3 Nagraj button + Right-Ctrl push-to-talk capture targeted S/O/A/P dictation clip into transient RAM
+- [x] Clip transcribed via backend Whisper WebSocket `/ws/dictation`; transcript volatile RAM only with zero disk persistence; works clinician-only mode
+- [x] Approved lock dictation attempt shows 403 SOAP_APPROVED_LOCKED; ASR sidecar errors/timeouts show clear 503/504 error handling with no data loss
 
 **Blocked by**: TASK-034, TASK-035
 **Blocks**: TASK-058
