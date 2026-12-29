@@ -4,6 +4,7 @@ import com.vetassistant.asrorchestration.AsrTranscriptStore;
 import com.vetassistant.asrorchestration.IncrementalAsrService;
 import com.vetassistant.config.tls.HardwareProfile;
 import com.vetassistant.config.tls.VetAssistantProperties;
+import com.vetassistant.dictionary.DiagnosisCodeRepository;
 import com.vetassistant.metrics.FailSafeMetricService;
 import com.vetassistant.metrics.MetricRepository;
 import com.vetassistant.privacy.AuditLogWriter;
@@ -26,6 +27,30 @@ public class NoteGenerationConfiguration {
     SoapDraftService soapDraftService(
             SessionRepository sessionRepository, SoapDraftRepository draftRepository) {
         return new SoapDraftService(sessionRepository, draftRepository);
+    }
+
+    @Bean
+    ApprovedExportSnapshotRepository approvedExportSnapshotRepository() {
+        return new ApprovedExportSnapshotRepository();
+    }
+
+    @Bean
+    SoapApprovalService soapApprovalService(
+            SessionRepository sessionRepository,
+            SoapDraftRepository draftRepository,
+            MetricRepository metricRepository,
+            DiagnosisCodeRepository diagnosisCodeRepository,
+            ApprovedExportSnapshotRepository snapshotRepository,
+            SessionBufferRegistry bufferRegistry,
+            AuditLogWriter auditLogWriter) {
+        return new SoapApprovalService(
+                sessionRepository,
+                draftRepository,
+                metricRepository,
+                diagnosisCodeRepository,
+                snapshotRepository,
+                bufferRegistry,
+                auditLogWriter);
     }
 
     @Bean

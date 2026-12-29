@@ -133,4 +133,21 @@ public record Session(
                 null,
                 isApproved);
     }
+
+    public Session withApproved(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                RecordingState.APPROVED,
+                leaseToken,
+                startedAt,
+                timestamp,
+                true);
+    }
 }

@@ -624,16 +624,15 @@ Implement POST `/api/sessions/{sessionId}/diagnosis-codes` validating SRW code a
 ---
 
 ### TASK-039: Mandatory Clinician Approval Endpoint & Approval Purge (US-018 backend)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: TASK-025 and TASK-033 are blocked; approval and purge require the completed recording and SOAP edit lifecycles.
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/approve` requiring explicit confirmed approval; logs NOTE_APPROVED audit event, persists approved edits server-side volatile RAM, creates approved export snapshot transient volatile RAM from approved edits and validated diagnosis codes, and purges session RAM buffers audio/transcript/metrics/SOAP draft <1.0 s with RAM_PURGED_SUCCESS audit evidence.
 
 **Acceptance Criteria**:
-- [ ] POST approval endpoint requires explicit confirmed approval; logs NOTE_APPROVED audit event; raw unverified LLM output never injected PMS before approval
-- [ ] Approved edits persist server-side volatile RAM and create approved export snapshot transient volatile RAM reflecting approved edits and validated SRW/VeNom diagnosis codes
-- [ ] Session RAM buffers audio/transcript/metrics/SOAP draft purged <1.0 s; RAM_PURGED_SUCCESS logged with purge latency/status; no persistent export files
+- [x] POST approval endpoint requires explicit confirmed approval; logs NOTE_APPROVED audit event; raw unverified LLM output never injected PMS before approval
+- [x] Approved edits persist server-side volatile RAM and create approved export snapshot transient volatile RAM reflecting approved edits and validated SRW/VeNom diagnosis codes
+- [x] Session RAM buffers audio/transcript/metrics/SOAP draft purged <1.0 s; RAM_PURGED_SUCCESS logged with purge latency/status; no persistent export files
 
 **Blocked by**: TASK-005, TASK-006, TASK-025, TASK-030, TASK-032, TASK-033, TASK-038
 **Blocks**: TASK-040, TASK-041, TASK-044, TASK-045

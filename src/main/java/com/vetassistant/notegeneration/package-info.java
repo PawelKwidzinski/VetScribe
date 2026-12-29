@@ -6,6 +6,7 @@
             "asrorchestration",
             "config.tls",
             "metrics",
+            "dictionary",
             "audioingest"
         },
         exposedPackages = {"com.vetassistant.notegeneration.."})
