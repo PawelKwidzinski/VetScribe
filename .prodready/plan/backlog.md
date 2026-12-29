@@ -348,15 +348,15 @@ Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compressio
 ---
 
 ### TASK-022: llama.cpp/Bielik Sidecar Orchestration & Configurable Inference Parameters (US-010 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Orchestrate llama.cpp/Bielik OpenAI-compatible sidecar with configurable GGUF models/inference parameters externalized via `.env`/YAML, respecting profile ceilings; synthesis runs strictly after recording ends and stores S/O/A/P draft volatile RAM only.
 
 **Acceptance Criteria**:
-- [ ] llama.cpp/Bielik OpenAI-compatible sidecar orchestration with configurable GGUF model path/alias, quantization, ctx-size, parallel, n-gpu-layers, load-mode, KV cache types, temperature, max tokens, JSON grammar
-- [ ] Synthesis runs strictly after recording ends producing S/O/A/P sections stored only in volatile RAM
-- [ ] Inference parameters respect profile ceilings; raw unverified LLM output never injected into PMS until clinician approval
+- [x] llama.cpp/Bielik OpenAI-compatible sidecar orchestration with configurable GGUF model path/alias, quantization, ctx-size, parallel, n-gpu-layers, load-mode, KV cache types, temperature, max tokens, JSON grammar
+- [x] Synthesis runs strictly after recording ends producing S/O/A/P sections stored only in volatile RAM
+- [x] Inference parameters respect profile ceilings; raw unverified LLM output never injected into PMS until clinician approval
 
 **Blocked by**: TASK-003, TASK-006, TASK-021
 **Blocks**: TASK-023, TASK-024, TASK-025, TASK-029, TASK-046, TASK-054, TASK-055, TASK-056

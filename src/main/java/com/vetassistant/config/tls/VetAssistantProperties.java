@@ -57,5 +57,7 @@ public class VetAssistantProperties {
         private double temperature = 0.2;
         private int maxTokens = 1024;
         private boolean jsonGrammar = true;
+        private String serverUrl = "http://127.0.0.1:8082";
+        private Duration timeout = Duration.ofSeconds(120);
     }
 }

@@ -54,3 +54,5 @@ vetassistant:
     temperature: "${BIELIK_TEMPERATURE:0.2}"
     max-tokens: "${BIELIK_MAX_TOKENS:1024}"
     json-grammar: "${BIELIK_JSON_GRAMMAR:true}"
+    server-url: "${BIELIK_SERVER_URL:http://127.0.0.1:8082}"
+    timeout: "${BIELIK_TIMEOUT_SECONDS:120}s"

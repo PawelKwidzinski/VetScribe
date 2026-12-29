@@ -16,4 +16,12 @@ public class SoapDraftRepository {
     public Optional<SoapDraft> findBySessionId(UUID sessionId) {
         return Optional.ofNullable(drafts.get(sessionId));
     }
+
+    public void clearSession(UUID sessionId) {
+        drafts.remove(sessionId);
+    }
+
+    public void clear() {
+        drafts.clear();
+    }
 }
