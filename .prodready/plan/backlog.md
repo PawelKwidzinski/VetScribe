@@ -102,15 +102,15 @@ Define volatile Java 25 Records/DTOs for Session, TranscriptSegment, ClinicalMet
 ---
 
 ### TASK-007: SRW/VeNom Catalog Loader (ConcurrentHashMap)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Load `assets/srw-vet-pl.csv` into ConcurrentHashMap keyed by `srwCode` (Kod_SRW) at boot with ~550+ entries and lookup <0.5 ms; SRW/VeNom catalog sole diagnosis source, ICD-10 unused.
 
 **Acceptance Criteria**:
-- [ ] Boot loads srw-vet-pl.csv into ConcurrentHashMap keyed srwCode with ~550+ entries
-- [ ] Maps srwCode, category, officialPolishName, latinName, veNomCode, species, diagnosticStatus, estimatedPrevalence
-- [ ] Lookup <0.5 ms tested; ICD-10 unused; static non-PII catalog
+- [x] Boot loads srw-vet-pl.csv into ConcurrentHashMap keyed srwCode with ~550+ entries
+- [x] Maps srwCode, category, officialPolishName, latinName, veNomCode, species, diagnosticStatus, estimatedPrevalence
+- [x] Lookup <0.5 ms tested; ICD-10 unused; static non-PII catalog
 
 **Blocked by**: TASK-003, TASK-006
 **Blocks**: TASK-037, TASK-038
