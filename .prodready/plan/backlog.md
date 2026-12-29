@@ -217,15 +217,15 @@ Implement Screen 1 mic preflight gain trim 1.0x–8.0x step 0.5 default 4.0x per
 ---
 
 ### TASK-014: Browser AudioWorkletNode Float32 48 kHz Capture + Secure WSS Stream (US-005 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement browser AudioWorkletNode Float32 48 kHz PCM capture with gain trim applied, streaming binary PCM over secure WebSocket to backend, exposing Start/End/Cancel lifecycle hooks.
 
 **Acceptance Criteria**:
-- [ ] AudioWorkletNode captures Float32 48 kHz PCM in browser with gain trim applied
-- [ ] Binary PCM streams over secure WebSocket port 8443
-- [ ] Capture lifecycle supports Start/End/Cancel hook wiring to backend endpoints
+- [x] AudioWorkletNode captures Float32 48 kHz PCM in browser with gain trim applied
+- [x] Binary PCM streams over secure WebSocket port 8443
+- [x] Capture lifecycle supports Start/End/Cancel hook wiring to backend endpoints
 
 **Blocked by**: TASK-004, TASK-010, TASK-013
 **Blocks**: TASK-012, TASK-015, TASK-016

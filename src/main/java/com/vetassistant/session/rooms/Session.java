@@ -66,6 +66,40 @@ public record Session(
                 isApproved);
     }
 
+    public Session withRecordingEnded(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                RecordingState.ENDED,
+                leaseToken,
+                startedAt,
+                timestamp,
+                isApproved);
+    }
+
+    public Session withRecordingCancelled(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                RecordingState.CANCELLED,
+                leaseToken,
+                startedAt,
+                timestamp,
+                isApproved);
+    }
+
     public Session withRecordingStarted(Instant timestamp) {
         return new Session(
                 sessionId,

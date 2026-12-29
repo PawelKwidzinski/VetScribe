@@ -12,6 +12,7 @@ import com.vetassistant.session.rooms.RecordingState;
 import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionRepository;
 import com.vetassistant.session.rooms.Species;
+import com.vetassistant.session.rooms.WebSocketSessionRegistry;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -36,7 +37,8 @@ class AudioWebSocketHandlerTest {
                                         ConsentState.AWAITING_CONSENT,
                                         RecordingState.ENDED)));
         WebSocketSession webSocket = webSocket(sessionId);
-        AudioWebSocketHandler handler = new AudioWebSocketHandler(repository);
+        AudioWebSocketHandler handler =
+                new AudioWebSocketHandler(repository, mock(WebSocketSessionRegistry.class));
 
         handler.handleBinaryMessage(webSocket, new BinaryMessage(new byte[] {1}));
 
@@ -57,7 +59,8 @@ class AudioWebSocketHandlerTest {
                                         ConsentState.CONSENT_GRANTED,
                                         RecordingState.RECORDING)));
         WebSocketSession webSocket = webSocket(sessionId);
-        AudioWebSocketHandler handler = new AudioWebSocketHandler(repository);
+        AudioWebSocketHandler handler =
+                new AudioWebSocketHandler(repository, mock(WebSocketSessionRegistry.class));
 
         handler.handleBinaryMessage(webSocket, new BinaryMessage(new byte[] {1}));
 

@@ -1,5 +1,7 @@
 package com.vetassistant.session.rooms;
 
+import com.vetassistant.privacy.AuditLogWriter;
+import com.vetassistant.privacy.RamPurgeHelper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -14,5 +16,25 @@ public class SessionConfiguration {
     @Bean
     SessionService sessionService(SessionRepository repository) {
         return new SessionService(repository);
+    }
+
+    @Bean
+    SessionBufferRegistry sessionBufferRegistry(RamPurgeHelper purgeHelper) {
+        return new SessionBufferRegistry(purgeHelper);
+    }
+
+    @Bean
+    WebSocketSessionRegistry webSocketSessionRegistry() {
+        return new WebSocketSessionRegistry();
+    }
+
+    @Bean
+    RecordingLifecycleService recordingLifecycleService(
+            SessionRepository repository,
+            SessionBufferRegistry bufferRegistry,
+            WebSocketSessionRegistry webSocketRegistry,
+            AuditLogWriter auditLogWriter) {
+        return new RecordingLifecycleService(
+                repository, bufferRegistry, webSocketRegistry, auditLogWriter);
     }
 }

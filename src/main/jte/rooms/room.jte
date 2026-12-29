@@ -44,6 +44,11 @@
           <input type="checkbox" x-model="consentConfirmed" class="h-5 w-5">
           <span>Potwierdzam świadomą zgodę ustną</span>
         </label>
+        <div class="mb-6 flex gap-2">
+          <button type="button" x-on:click="VetAudioCapture.start()">Start</button>
+          <button type="button" x-on:click="VetAudioCapture.end()">End Consultation</button>
+          <button type="button" x-on:click="VetAudioCapture.cancel()">Cancel</button>
+        </div>
         <button
           id="start-recording"
           type="button"
@@ -55,6 +60,7 @@
       </section>
     </main>
     <script src="/static/js/audio-preflight.js" defer></script>
+    <script src="/static/js/audio-capture.js" defer></script>
     <script src="/static/vendor/htmx.min.js"></script>
     <script src="/static/vendor/alpine.min.js" defer></script>
   </body>

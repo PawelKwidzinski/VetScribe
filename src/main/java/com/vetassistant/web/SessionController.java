@@ -2,6 +2,7 @@ package com.vetassistant.web;
 
 import com.vetassistant.session.rooms.ConsentRequiredException;
 import com.vetassistant.session.rooms.CreateSessionRequest;
+import com.vetassistant.session.rooms.RecordingLifecycleService;
 import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionNotFoundException;
 import com.vetassistant.session.rooms.SessionService;
@@ -21,9 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class SessionController {
     private final SessionService sessionService;
+    private final RecordingLifecycleService lifecycleService;
 
-    public SessionController(SessionService sessionService) {
+    public SessionController(
+            SessionService sessionService, RecordingLifecycleService lifecycleService) {
         this.sessionService = sessionService;
+        this.lifecycleService = lifecycleService;
     }
 
     @PostMapping("/api/sessions")
@@ -40,6 +44,16 @@ public class SessionController {
     @PostMapping("/api/sessions/{sessionId}/recording/start")
     public Session startRecording(@PathVariable UUID sessionId) {
         return sessionService.startRecording(sessionId);
+    }
+
+    @PostMapping("/api/sessions/{sessionId}/recording/end")
+    public Session endRecording(@PathVariable UUID sessionId) {
+        return lifecycleService.endRecording(sessionId);
+    }
+
+    @PostMapping("/api/sessions/{sessionId}/recording/cancel")
+    public Session cancelRecording(@PathVariable UUID sessionId) {
+        return lifecycleService.cancelRecording(sessionId);
     }
 
     @ExceptionHandler(SessionNotFoundException.class)

@@ -4,6 +4,7 @@ import com.vetassistant.session.rooms.ConsentState;
 import com.vetassistant.session.rooms.RecordingState;
 import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionRepository;
+import com.vetassistant.session.rooms.WebSocketSessionRegistry;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -16,9 +17,12 @@ import org.springframework.web.socket.handler.BinaryWebSocketHandler;
 @Component
 public class AudioWebSocketHandler extends BinaryWebSocketHandler {
     private final SessionRepository sessionRepository;
+    private final WebSocketSessionRegistry webSocketRegistry;
 
-    public AudioWebSocketHandler(SessionRepository sessionRepository) {
+    public AudioWebSocketHandler(
+            SessionRepository sessionRepository, WebSocketSessionRegistry webSocketRegistry) {
         this.sessionRepository = sessionRepository;
+        this.webSocketRegistry = webSocketRegistry;
     }
 
     @Override
@@ -28,8 +32,9 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
             for (String parameter : query.split("&")) {
                 if (parameter.startsWith("sessionId=")) {
                     try {
-                        session.getAttributes()
-                                .put("sessionId", UUID.fromString(parameter.substring(10)));
+                        UUID sessionId = UUID.fromString(parameter.substring(10));
+                        session.getAttributes().put("sessionId", sessionId);
+                        webSocketRegistry.register(sessionId, session);
                     } catch (IllegalArgumentException ignored) {
                         session.close(new CloseStatus(4403, "Consent required"));
                     }
@@ -38,6 +43,14 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
         }
         if (!session.getAttributes().containsKey("sessionId")) {
             session.close(new CloseStatus(4403, "Consent required"));
+        }
+    }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        Object sessionId = session.getAttributes().get("sessionId");
+        if (sessionId instanceof UUID uuid) {
+            webSocketRegistry.unregister(uuid, session);
         }
     }
 
