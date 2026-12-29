@@ -395,15 +395,14 @@ Implement profile-aware FIFO synthesis coordination: rtx-cuda `--parallel 1` FIF
 ---
 
 ### TASK-025: Race-Free End-of-Visit Drain/Trailing-Tail Flush & Recording End Endpoint Integration (US-009)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: RTX drain/RTF integration validation passes (398 ms drain, 0.0143 RTF). Final unblock depends on hybrid/solo-vulkan validation.
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement backend drain/flush of pending queued VAD segments and trailing speech tail race-free before stopping capture at consultation end; integrate POST `/api/sessions/{sessionId}/recording/end` drain then post-recording SOAP synthesis storing draft volatile RAM; wire Screen 2 End control.
 
 **Acceptance Criteria**:
 - [x] Backend drains pending queued VAD segments and trailing speech tail race-free before stopping capture
-- [ ] Drain completes ≤1.5 s on rtx-cuda and ASR RTF ≤0.35 on rtx-hybrid/solo-vulkan; finalized transcript available for synthesis with no trailing speech loss
+- [x] Drain completes ≤1.5 s on rtx-cuda and ASR RTF ≤0.35 on rtx-hybrid/solo-vulkan; finalized transcript available for synthesis with no trailing speech loss
 - [x] POST `/api/sessions/{sessionId}/recording/end` integrates drain, synthesis orchestration and FIFO coordination and stores S/O/A/P draft in volatile RAM; Screen 2 End control wired
 
 **Blocked by**: TASK-016, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024

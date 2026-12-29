@@ -22,8 +22,14 @@ import com.vetassistant.session.rooms.SessionRepository;
 import com.vetassistant.session.rooms.Species;
 import com.vetassistant.session.rooms.TranscriptRepository;
 import com.vetassistant.session.rooms.WebSocketSessionRegistry;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
@@ -37,10 +43,17 @@ import org.springframework.web.client.RestClient;
 
 class RtxRecordingEndIntegrationTest {
     @Test
-    void shouldDrainAndSynthesizeWithinRtxCudaBudgets() throws Exception {
+    void shouldDrainAndSynthesizeWithinHardwareBudgets() throws Exception {
+        HardwareProfile profile =
+                HardwareProfile.fromId(System.getenv().getOrDefault("ASR_PROFILE", "rtx-cuda"));
         Assumptions.assumeTrue(
-                Boolean.parseBoolean(System.getenv().getOrDefault("ASR_RTX_VALIDATION", "false")),
-                "Set ASR_RTX_VALIDATION=true with running Whisper and Bielik sidecars");
+                Boolean.parseBoolean(
+                        System.getenv()
+                                .getOrDefault(
+                                        "ASR_HARDWARE_VALIDATION",
+                                        System.getenv()
+                                                .getOrDefault("ASR_RTX_VALIDATION", "false"))),
+                "Set ASR_HARDWARE_VALIDATION=true and ASR_PROFILE with running sidecars");
         Path wav = Path.of("assets/vetscribe-human-voice.wav");
         Assumptions.assumeTrue(Files.isRegularFile(wav), "RTX speech fixture is missing");
         byte[] pcm = readPcm(wav);
@@ -78,12 +91,33 @@ class RtxRecordingEndIntegrationTest {
                 .getBielik()
                 .setServerUrl(
                         System.getenv().getOrDefault("BIELIK_SERVER_URL", "http://127.0.0.1:8082"));
+        properties.getWhisper().setComputePlacement(profile.getWhisperComputePlacement());
+        properties.getBielik().setLoadMode(profile.getLoadMode());
+        properties.getBielik().setParallel(profile == HardwareProfile.RTX_HYBRID ? 2 : 1);
+        if (profile == HardwareProfile.SOLO_VULKAN) {
+            properties.getBielik().setModelAlias("minitron-7b");
+        }
         properties.getBielik().setJsonGrammar(false);
         WhisperCppSidecar whisper =
                 new WhisperCppSidecar(RestClient.builder(), properties.getWhisper(), lexicons);
-        LlamaCppSidecar llama = new LlamaCppSidecar(RestClient.builder(), properties.getBielik());
+        LlamaCppSidecar llamaClient =
+                new LlamaCppSidecar(RestClient.builder(), properties.getBielik());
+        LlamaSidecar llama = llamaClient;
+        if (profile == HardwareProfile.SOLO_VULKAN) {
+            llama =
+                    new SoloVulkanSidecarSwitcher(
+                            llamaClient,
+                            System.getenv()
+                                    .getOrDefault(
+                                            "SOLO_WHISPER_CONTAINER", "vetscribe-solo-whisper"),
+                            System.getenv()
+                                    .getOrDefault("SOLO_BIELIK_CONTAINER", "vetscribe-solo-bielik"),
+                            properties.getBielik().getServerUrl());
+        }
         whisper.transcribe(new SpeechSegment(new byte[3_200], 0, 100));
-        llama.synthesize("Reply with exactly OK");
+        if (profile != HardwareProfile.SOLO_VULKAN) {
+            llama.synthesize("Reply with exactly OK");
+        }
 
         AtomicLong asrNanos = new AtomicLong();
         WhisperSidecar timedWhisper =
@@ -115,8 +149,7 @@ class RtxRecordingEndIntegrationTest {
                             transcripts,
                             drafts,
                             llama,
-                            new SynthesisCoordinator(
-                                    HardwareProfile.RTX_CUDA, new SoloVulkanSwapGate()));
+                            new SynthesisCoordinator(profile, new SoloVulkanSwapGate()));
             RecordingEndOrchestrator orchestrator =
                     new RecordingEndOrchestrator(
                             sessions,
@@ -131,16 +164,105 @@ class RtxRecordingEndIntegrationTest {
 
             double audioSeconds = pcm.length / 2.0 / 16_000;
             double rtf = asrNanos.get() / 1_000_000_000.0 / audioSeconds;
-            assertThat(result.drainLatencyMs()).isLessThanOrEqualTo(1_500);
-            assertThat(rtf).isLessThanOrEqualTo(0.10);
+            if (profile == HardwareProfile.RTX_CUDA) {
+                assertThat(result.drainLatencyMs()).isLessThanOrEqualTo(1_500);
+                assertThat(rtf).isLessThanOrEqualTo(0.10);
+            } else {
+                assertThat(rtf).isLessThanOrEqualTo(0.35);
+            }
             assertThat(transcripts.hasTranscript(sessionId)).isTrue();
             assertThat(transcripts.findBySessionId(sessionId)).isNotEmpty();
             assertThat(result.recordingState()).isEqualTo(RecordingState.ENDED);
             assertThat(result.soapDraft()).isNotNull();
             assertThat(rooms.get(1).queuePendingCount()).isZero();
             System.out.printf(
-                    "RTX validation: drain=%d ms, ASR RTF=%.4f, synthesis=%d ms%n",
-                    result.drainLatencyMs(), rtf, result.timeToSoapMs());
+                    "%s validation: drain=%d ms, ASR RTF=%.4f, synthesis=%d ms%n",
+                    profile.getId(), result.drainLatencyMs(), rtf, result.timeToSoapMs());
+        }
+    }
+
+    private static final class SoloVulkanSidecarSwitcher implements LlamaSidecar {
+        private final LlamaCppSidecar delegate;
+        private final String whisperContainer;
+        private final String bielikContainer;
+        private final String healthUrl;
+        private boolean switched;
+
+        private SoloVulkanSidecarSwitcher(
+                LlamaCppSidecar delegate,
+                String whisperContainer,
+                String bielikContainer,
+                String serverUrl) {
+            this.delegate = delegate;
+            this.whisperContainer = whisperContainer;
+            this.bielikContainer = bielikContainer;
+            this.healthUrl = serverUrl + (serverUrl.endsWith("/") ? "health" : "/health");
+        }
+
+        @Override
+        public String synthesize(String prompt) {
+            if (!switched) {
+                run("docker", "stop", whisperContainer);
+                run("docker", "start", bielikContainer);
+                awaitHealth();
+                switched = true;
+            }
+            try {
+                return delegate.synthesize(prompt);
+            } finally {
+                run("docker", "stop", bielikContainer);
+            }
+        }
+
+        private void awaitHealth() {
+            HttpClient client =
+                    HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build();
+            for (int attempt = 0; attempt < 60; attempt++) {
+                try {
+                    HttpResponse<String> response =
+                            client.send(
+                                    HttpRequest.newBuilder(URI.create(healthUrl))
+                                            .timeout(Duration.ofSeconds(1))
+                                            .build(),
+                                    HttpResponse.BodyHandlers.ofString());
+                    if (response.statusCode() == 200) {
+                        return;
+                    }
+                } catch (IOException exception) {
+                    // The model is still loading.
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(
+                            "Interrupted while waiting for Bielik", exception);
+                }
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(
+                            "Interrupted while waiting for Bielik", exception);
+                }
+            }
+            throw new IllegalStateException("Bielik did not become healthy: " + healthUrl);
+        }
+
+        private static void run(String... command) {
+            try {
+                Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
+                String output = new String(process.getInputStream().readAllBytes());
+                int exitCode = process.waitFor();
+                if (exitCode != 0) {
+                    throw new IllegalStateException(
+                            "Command failed: " + String.join(" ", command) + "\n" + output);
+                }
+            } catch (IOException exception) {
+                throw new IllegalStateException(
+                        "Could not execute: " + String.join(" ", command), exception);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(
+                        "Interrupted while executing Docker command", exception);
+            }
         }
     }
 
