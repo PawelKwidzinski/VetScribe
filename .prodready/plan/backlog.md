@@ -185,15 +185,15 @@ Build Screen 1 Polish species tiles Pies/Kot/Inne and PUT `/api/sessions/{sessio
 ---
 
 ### TASK-012: Consent Withdrawal & Immediate Purge + Banner/Audit (US-003)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/consent/revoke`: halt capture, close WebSocket, set consentState CONSENT_REVOKED, purge audio/transcript RAM buffers <1.0 s, Screen 1 confirmation banner citing RODO Art. 17, refuse frames in CONSENT_REVOKED, audit RAM_PURGED_SUCCESS purgeLatencyMs <1.0 with no PII/clinical content.
 
 **Acceptance Criteria**:
-- [ ] Withdrawal endpoint halts capture, closes WebSocket, session consentState CONSENT_REVOKED
-- [ ] All audio/transcript buffers purged <1.0 s; Screen 1 returns confirmation banner citing RODO Art. 17
-- [ ] Audio frames refused in CONSENT_REVOKED; audit.log records RAM_PURGED_SUCCESS with purgeLatencyMs <1.0 and no PII/clinical content
+- [x] Withdrawal endpoint halts capture, closes WebSocket, session consentState CONSENT_REVOKED
+- [x] All audio/transcript buffers purged <1.0 s; Screen 1 returns confirmation banner citing RODO Art. 17
+- [x] Audio frames refused in CONSENT_REVOKED; audit.log records RAM_PURGED_SUCCESS with purgeLatencyMs <1.0 and no PII/clinical content
 
 **Blocked by**: TASK-005, TASK-010, TASK-014, TASK-015
 **Blocks**: TASK-017, TASK-044, TASK-045

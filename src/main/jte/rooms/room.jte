@@ -8,8 +8,11 @@
     <title>VetAssistant — Gabinet ${roomId}</title>
     <link rel="stylesheet" href="/static/css/app.css">
   </head>
-  <body x-data="{ consentConfirmed: false, species: 'Dog', gain: VetAudioPreflight.getGain() }" class="bg-slate-50 text-slate-900">
+  <body x-data="{ consentConfirmed: false, species: 'Dog', revoked: false, gain: VetAudioPreflight.getGain() }" class="bg-slate-50 text-slate-900">
     <main class="mx-auto max-w-3xl p-6">
+      <div x-show="revoked" role="status" class="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+        Zgoda została wycofana. Dane zostały usunięte zgodnie z RODO Art. 17.
+      </div>
       <h1 class="mb-6 text-2xl font-bold">Gabinet ${roomId} — zgoda na nagranie</h1>
       <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="mb-4 text-xl font-semibold">Klauzula zgody v1.3</h2>

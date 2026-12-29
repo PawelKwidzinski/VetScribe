@@ -100,6 +100,23 @@ public record Session(
                 isApproved);
     }
 
+    public Session withConsentRevoked(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                ConsentState.CONSENT_REVOKED,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                null,
+                RecordingState.PURGED,
+                leaseToken,
+                startedAt,
+                timestamp,
+                isApproved);
+    }
+
     public Session withRecordingStarted(Instant timestamp) {
         return new Session(
                 sessionId,

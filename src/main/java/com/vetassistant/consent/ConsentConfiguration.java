@@ -1,7 +1,9 @@
 package com.vetassistant.consent;
 
 import com.vetassistant.privacy.AuditLogWriter;
+import com.vetassistant.session.rooms.SessionBufferRegistry;
 import com.vetassistant.session.rooms.SessionRepository;
+import com.vetassistant.session.rooms.WebSocketSessionRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,7 +11,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class ConsentConfiguration {
     @Bean
-    ConsentService consentService(SessionRepository repository, AuditLogWriter auditLogWriter) {
-        return new ConsentService(repository, auditLogWriter);
+    ConsentService consentService(
+            SessionRepository repository,
+            AuditLogWriter auditLogWriter,
+            SessionBufferRegistry bufferRegistry,
+            WebSocketSessionRegistry webSocketRegistry) {
+        return new ConsentService(repository, auditLogWriter, bufferRegistry, webSocketRegistry);
     }
 }

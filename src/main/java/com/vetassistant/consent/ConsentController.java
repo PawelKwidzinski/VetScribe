@@ -27,6 +27,11 @@ public class ConsentController {
         return consentService.register(sessionId, request);
     }
 
+    @PostMapping("/api/sessions/{sessionId}/consent/revoke")
+    public ConsentRevokeResult revoke(@PathVariable UUID sessionId) {
+        return consentService.revoke(sessionId);
+    }
+
     @ExceptionHandler(ConsentClauseInvalidException.class)
     public ResponseEntity<Map<String, String>> invalidClause(
             ConsentClauseInvalidException exception) {
