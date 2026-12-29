@@ -688,16 +688,15 @@ Build Screen 3 ExportControls: one-click dual-format clipboard export populating
 ---
 
 ### TASK-043: DiagnosisPanel UI Minimal Deterministic Catalog Lookup & Grounded Codes (US-020 UI)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Blocked
-**Blocked reason**: TASK-034 is blocked; the diagnosis panel requires Screen 3 review UI. TASK-037 and TASK-038 are Done.
+**Priority**: P1 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build Screen 3 DiagnosisPanel UI displaying validated grounded SRW/VeNom diagnosis code cards; support minimal deterministic catalog lookup core slice; defer suggestion/adjudication/manual-search UI to v1.1; show DIAGNOSIS_CODE_UNKNOWN errors.
 
 **Acceptance Criteria**:
-- [ ] DiagnosisPanel UI displays validated grounded diagnosis code cards with SRW/VeNom codes, official Polish name, Latin name and species
-- [ ] Minimal deterministic catalog lookup core slice supported; suggestion/adjudication/manual-search UI deferred v1.1 and not implemented
-- [ ] Grounded codes appear 1:1 in approved export; unknown diagnosis code rejected with DIAGNOSIS_CODE_UNKNOWN error shown
+- [x] DiagnosisPanel UI displays validated grounded diagnosis code cards with SRW/VeNom codes, official Polish name, Latin name and species
+- [x] Minimal deterministic catalog lookup core slice supported; suggestion/adjudication/manual-search UI deferred v1.1 and not implemented
+- [x] Grounded codes appear 1:1 in approved export; unknown diagnosis code rejected with DIAGNOSIS_CODE_UNKNOWN error shown
 
 **Blocked by**: TASK-034, TASK-037, TASK-038
 **Blocks**: TASK-058

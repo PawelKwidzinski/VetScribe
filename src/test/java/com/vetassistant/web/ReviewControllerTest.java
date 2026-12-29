@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.vetassistant.dictionary.DiagnosisCodeRepository;
 import com.vetassistant.metrics.ClinicalMetric;
 import com.vetassistant.metrics.FailSafeMetricService;
 import com.vetassistant.notegeneration.ApprovedExportSnapshotRepository;
@@ -74,6 +75,7 @@ class ReviewControllerTest {
                                         metrics,
                                         drafts,
                                         new ApprovedExportSnapshotRepository(),
+                                        new DiagnosisCodeRepository(),
                                         templateEngine))
                         .build();
 

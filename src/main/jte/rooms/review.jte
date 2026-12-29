@@ -1,5 +1,6 @@
 @param java.util.UUID sessionId
 @param java.util.List<com.vetassistant.metrics.ClinicalMetric> metrics
+@param java.util.List<com.vetassistant.dictionary.DiagnosisCodeEntry> diagnosisCodes
 @param com.vetassistant.notegeneration.SoapDraft soapDraft
 @param boolean approved
 <!doctype html>
@@ -83,6 +84,28 @@
         <div id="dictation-error" role="alert" class="mt-2 text-red-700" hidden></div>
       </section>
 
+      <section id="diagnosis-panel" data-approved="${Boolean.toString(approved)}" class="mt-8 rounded-lg border border-slate-200 bg-white p-4" aria-label="Diagnosis panel">
+        <h2 class="mb-3 text-xl font-semibold">Rozpoznania SRW/VeNom</h2>
+        <div class="grid gap-3 md:grid-cols-2">
+          @for(com.vetassistant.dictionary.DiagnosisCodeEntry code : diagnosisCodes)
+            <div class="diagnosis-card rounded-lg border border-slate-200 p-4" data-srw-code="${code.srwCode()}">
+              <div class="font-semibold">${code.srwCode()} / ${code.veNomCode()}</div>
+              <div class="mt-1">${code.officialPolishName()}</div>
+              <div class="text-sm text-slate-600">${code.latinName()}</div>
+              <div class="text-sm text-slate-600">${code.species()}</div>
+            </div>
+          @endfor
+          @if(diagnosisCodes.isEmpty())<p class="text-sm text-slate-600">Brak zatwierdzonych kodów.</p>@endif
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <input id="diagnosis-code" class="rounded border border-slate-300 p-2" x-ref="diagnosisCode" placeholder="Kod SRW" disabled="${approved}">
+          <button id="lookup-diagnosis" type="button" class="rounded border border-slate-300 px-3 py-2" disabled="${approved}" x-on:click="VetDiagnosis.lookup($refs.diagnosisCode.value)">Sprawdź kod</button>
+          <button id="add-diagnosis" type="button" class="rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}" x-on:click="VetDiagnosis.add('${sessionId.toString()}', $refs.diagnosisCode.value)">Dodaj kod</button>
+        </div>
+        <div id="diagnosis-preview" class="mt-3 rounded bg-slate-100 p-3" aria-live="polite"></div>
+        <div id="diagnosis-error" role="alert" class="mt-2 text-red-700" hidden></div>
+      </section>
+
       <section aria-label="Row 1 Basic metrics">
         <h2 class="mb-3 text-xl font-semibold">Row 1 Basic</h2>
         <div class="grid gap-3 md:grid-cols-2">
@@ -162,6 +185,7 @@
     <script src="/static/js/dictation.js" defer></script>
     <script src="/static/js/approval.js" defer></script>
     <script src="/static/js/export.js" defer></script>
+    <script src="/static/js/diagnosis.js" defer></script>
     <script src="/static/vendor/htmx.min.js"></script>
     <script src="/static/vendor/alpine.min.js" defer></script>
   </body>

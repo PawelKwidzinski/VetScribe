@@ -1,5 +1,7 @@
 package com.vetassistant.web;
 
+import com.vetassistant.dictionary.DiagnosisCodeEntry;
+import com.vetassistant.dictionary.DiagnosisCodeRepository;
 import com.vetassistant.metrics.ClinicalMetric;
 import com.vetassistant.metrics.FailSafeMetricService;
 import com.vetassistant.notegeneration.ApprovedExportSnapshot;
@@ -32,6 +34,7 @@ public class ReviewController {
     private final FailSafeMetricService metricService;
     private final SoapDraftRepository draftRepository;
     private final ApprovedExportSnapshotRepository snapshotRepository;
+    private final DiagnosisCodeRepository diagnosisCodeRepository;
     private final TemplateEngine templateEngine;
 
     public ReviewController(
@@ -39,11 +42,13 @@ public class ReviewController {
             FailSafeMetricService metricService,
             SoapDraftRepository draftRepository,
             ApprovedExportSnapshotRepository snapshotRepository,
+            DiagnosisCodeRepository diagnosisCodeRepository,
             TemplateEngine templateEngine) {
         this.sessionRepository = sessionRepository;
         this.metricService = metricService;
         this.draftRepository = draftRepository;
         this.snapshotRepository = snapshotRepository;
+        this.diagnosisCodeRepository = diagnosisCodeRepository;
         this.templateEngine = templateEngine;
     }
 
@@ -72,10 +77,15 @@ public class ReviewController {
                         : draftRepository
                                 .findBySessionId(sessionId)
                                 .orElseGet(() -> emptyDraft(sessionId));
+        List<DiagnosisCodeEntry> diagnosisCodes =
+                snapshot != null
+                        ? snapshot.diagnosisCodes()
+                        : diagnosisCodeRepository.findBySessionId(sessionId);
         Map<String, Object> model = new HashMap<>();
         model.put("sessionId", sessionId);
         model.put("metrics", metrics);
         model.put("soapDraft", draft);
+        model.put("diagnosisCodes", diagnosisCodes);
         model.put("approved", approved || draft.approved());
         StringOutput output = new StringOutput();
         templateEngine.render("rooms/review.jte", model, output);
