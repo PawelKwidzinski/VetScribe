@@ -8,7 +8,7 @@
     <title>VetAssistant — Gabinet ${roomId}</title>
     <link rel="stylesheet" href="/static/css/app.css">
   </head>
-  <body x-data="{ consentConfirmed: false }" class="bg-slate-50 text-slate-900">
+  <body x-data="{ consentConfirmed: false, species: 'Dog' }" class="bg-slate-50 text-slate-900">
     <main class="mx-auto max-w-3xl p-6">
       <h1 class="mb-6 text-2xl font-bold">Gabinet ${roomId} — zgoda na nagranie</h1>
       <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -19,6 +19,14 @@
             <li>${citation}</li>
           @endfor
         </ul>
+        <div class="mb-6">
+          <h3 class="mb-3 text-sm font-semibold">Gatunek</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" x-on:click="species = 'Dog'" x-bind:aria-pressed="species === 'Dog'" x-bind:class="species === 'Dog' ? 'bg-teal-600 text-white' : 'bg-white text-slate-700'" class="rounded-lg border border-slate-200 px-4 py-3">Pies</button>
+            <button type="button" x-on:click="species = 'Cat'" x-bind:aria-pressed="species === 'Cat'" x-bind:class="species === 'Cat' ? 'bg-teal-600 text-white' : 'bg-white text-slate-700'" class="rounded-lg border border-slate-200 px-4 py-3">Kot</button>
+            <button type="button" x-on:click="species = 'Other'" x-bind:aria-pressed="species === 'Other'" x-bind:class="species === 'Other' ? 'bg-teal-600 text-white' : 'bg-white text-slate-700'" class="rounded-lg border border-slate-200 px-4 py-3">Inne</button>
+          </div>
+        </div>
         <label class="mb-6 flex items-center gap-3">
           <input type="checkbox" x-model="consentConfirmed" class="h-5 w-5">
           <span>Potwierdzam świadomą zgodę ustną</span>

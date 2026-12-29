@@ -169,15 +169,15 @@ Implement session creation POST `/api/sessions`, GET `/api/sessions/{sessionId}`
 ---
 
 ### TASK-011: Species Tile Group UI + PUT Species Conditioning Endpoint (US-002)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build Screen 1 Polish species tiles Pies/Kot/Inne and PUT `/api/sessions/{sessionId}/species` endpoint conditioning norms/prompt context to Dog/Cat/Other; rabbits/exotics under Other use wide conservative bands.
 
 **Acceptance Criteria**:
-- [ ] Screen 1 renders Polish species tiles Pies/Kot/Inne with active state and aria-pressed
-- [ ] PUT `/api/sessions/{sessionId}/species` applies Dog/Cat/Other selection to volatile session state
-- [ ] species norms from species-ranges.yml and species prompt context conditioned to selected species boundaries; Other wide conservative bands
+- [x] Screen 1 renders Polish species tiles Pies/Kot/Inne with active state and aria-pressed
+- [x] PUT `/api/sessions/{sessionId}/species` applies Dog/Cat/Other selection to volatile session state
+- [x] species norms from species-ranges.yml and species prompt context conditioned to selected species boundaries; Other wide conservative bands
 
 **Blocked by**: TASK-006, TASK-008, TASK-009, TASK-010
 **Blocks**: TASK-027, TASK-028, TASK-058

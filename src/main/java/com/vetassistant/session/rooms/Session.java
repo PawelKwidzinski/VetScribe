@@ -49,6 +49,23 @@ public record Session(
                 isApproved);
     }
 
+    public Session withSpecies(Species selectedSpecies) {
+        return new Session(
+                sessionId,
+                roomId,
+                selectedSpecies,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                recordingState,
+                leaseToken,
+                startedAt,
+                endedAt,
+                isApproved);
+    }
+
     public Session withRecordingStarted(Instant timestamp) {
         return new Session(
                 sessionId,

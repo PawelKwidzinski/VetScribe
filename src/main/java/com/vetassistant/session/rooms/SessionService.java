@@ -39,6 +39,13 @@ public class SessionService {
                 .orElseThrow(() -> new SessionNotFoundException("Session not found: " + sessionId));
     }
 
+    public Session updateSpecies(UUID sessionId, Species species) {
+        if (species == null) {
+            throw new SpeciesInvalidException("SPECIES_INVALID");
+        }
+        return repository.save(get(sessionId).withSpecies(species));
+    }
+
     public Session startRecording(UUID sessionId) {
         Session session = get(sessionId);
         if (session.consentState() != ConsentState.CONSENT_GRANTED) {
