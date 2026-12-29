@@ -31,6 +31,9 @@ public class VetAssistantProperties {
         private ComputePlacement computePlacement = ComputePlacement.VULKAN;
         private Duration timeout = Duration.ofSeconds(60);
         private boolean noFallback = true;
+        private String serverUrl = "http://127.0.0.1:8081";
+        private String language = "pl";
+        private String device = "0";
     }
 
     @Getter

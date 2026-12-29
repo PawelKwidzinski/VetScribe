@@ -36,6 +36,9 @@ vetassistant:
     compute-placement: "${WHISPER_COMPUTE_PLACEMENT:Vulkan}"
     timeout: "${WHISPER_TIMEOUT_SECONDS:60}s"
     no-fallback: "${WHISPER_NO_FALLBACK:true}"
+    server-url: "${WHISPER_SERVER_URL:http://127.0.0.1:8081}"
+    language: "${WHISPER_LANGUAGE:pl}"
+    device: "${WHISPER_DEVICE:0}"
   vad:
     model-path: "${SILERO_VAD_MODEL_PATH:/app/models/silero_vad.onnx}"
     spectral-fallback: "${SILERO_VAD_SPECTRAL_FALLBACK:true}"

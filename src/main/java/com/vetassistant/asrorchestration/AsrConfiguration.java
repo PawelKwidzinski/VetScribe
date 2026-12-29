@@ -2,8 +2,10 @@ package com.vetassistant.asrorchestration;
 
 import com.vetassistant.config.tls.VetAssistantProperties;
 import com.vetassistant.session.rooms.RoomAudioRingBufferRegistry;
+import com.vetassistant.session.rooms.TranscriptRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestClient;
 
 /** Registers the volatile VAD pipeline and its explicit fallback selection. */
 @Configuration(proxyBeanMethods = false)
@@ -25,5 +27,26 @@ public class AsrConfiguration {
     PerRoomVadPipeline perRoomVadPipeline(
             RoomAudioRingBufferRegistry rooms, SileroVadSegmenter segmenter) {
         return new PerRoomVadPipeline(rooms, segmenter);
+    }
+
+    @Bean
+    WhisperSidecar whisperSidecar(VetAssistantProperties properties, LexiconRepository lexicons) {
+        return new WhisperCppSidecar(RestClient.builder(), properties.getWhisper(), lexicons);
+    }
+
+    @Bean
+    AsrTranscriptStore asrTranscriptStore() {
+        return new AsrTranscriptStore();
+    }
+
+    @Bean
+    IncrementalAsrService incrementalAsrService(
+            PerRoomVadPipeline vadPipeline,
+            WhisperSidecar whisperSidecar,
+            AsrTranscriptStore transcriptStore,
+            TranscriptRepository compatibilityRepository,
+            LexiconRepository lexicons) {
+        return new IncrementalAsrService(
+                vadPipeline, whisperSidecar, transcriptStore, compatibilityRepository, lexicons);
     }
 }

@@ -299,15 +299,15 @@ Integrate Silero VAD v5 via ONNX Runtime 1.20.0 (`silero_vad.onnx`, 32 ms frames
 ---
 
 ### TASK-019: whisper.cpp Sidecar Orchestration + Prompts/Lexicons (US-007 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Orchestrate whisper.cpp ASR sidecar with configurable model variants, threads, compute placement CPU/CUDA/Vulkan, timeouts and `--no-fallback` via `.env`/YAML; apply whisper prompts from terminology asset and ASR correction lexicons for veterinary terminology accuracy; store incremental transcript segments volatile RAM ordered.
 
 **Acceptance Criteria**:
-- [ ] whisper.cpp sidecar orchestration supports configurable model variants (`ggml-large-v3-turbo`/`ggml-voxmedic-turbo-q8_0`), threads, CPU/CUDA/Vulkan placement, timeouts, `--no-fallback`
-- [ ] whisper-prompts.yml fed by `assets/Baza Terminologii Weterynaryjnej dla ASR.txt` and `asr-corrections.yml` lexicons improve veterinary terminology transcription
-- [ ] Incremental ASR converts VAD speech segments to ordered transcript segments stored volatile RAM
+- [x] whisper.cpp sidecar orchestration supports configurable model variants (`ggml-large-v3-turbo`/`ggml-voxmedic-turbo-q8_0`), threads, CPU/CUDA/Vulkan placement, timeouts, `--no-fallback`
+- [x] whisper-prompts.yml fed by `assets/Baza Terminologii Weterynaryjnej dla ASR.txt` and `asr-corrections.yml` lexicons improve veterinary terminology transcription
+- [x] Incremental ASR converts VAD speech segments to ordered transcript segments stored volatile RAM
 
 **Blocked by**: TASK-003, TASK-008, TASK-018
 **Blocks**: TASK-020, TASK-021, TASK-025, TASK-035, TASK-046, TASK-047, TASK-054, TASK-055, TASK-056
