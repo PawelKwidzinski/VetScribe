@@ -496,15 +496,15 @@ Implement GET `/api/sessions/{sessionId}/metrics` returning Row 1/Row 2 Clinical
 ---
 
 ### TASK-031: Metric Chip Group UI Row 1/Row 2 Verification & Basic Manual Correction (US-014 UI)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Build MetricChipGroup UI components for Row 1 Basic and Row 2 Extended chips always visible with species norm hints, steppers/basic edit controls, amber `⚠` warnings, `--` empty state, edit mark `✎` protection and manual correction posting to metric edit backend.
 
 **Acceptance Criteria**:
-- [ ] Metric chip groups Row 1 Basic and Row 2 Extended always visible with species norm hints, steppers/basic controls and amber `⚠` warnings
-- [ ] Basic manual correction UI persists via metric edit backend server-side volatile RAM and appears 1:1 in approved note/clipboard export; edit marked `✎` protected
-- [ ] Chip edits exist volatile RAM only; purge <1.0 s on approval/revocation/cancel
+- [x] Metric chip groups Row 1 Basic and Row 2 Extended always visible with species norm hints, steppers/basic controls and amber `⚠` warnings
+- [x] Basic manual correction UI persists via metric edit backend server-side volatile RAM and appears 1:1 in approved note/clipboard export; edit marked `✎` protected
+- [x] Chip edits exist volatile RAM only; purge <1.0 s on approval/revocation/cancel
 
 **Blocked by**: TASK-030
 **Blocks**: TASK-032, TASK-034
