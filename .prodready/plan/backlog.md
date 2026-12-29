@@ -380,15 +380,15 @@ Resolve role attribution from chaotic triadic single transcript stream (owner na
 ---
 
 ### TASK-024: FIFO Synthesis Coordination & Solo-Vulkan Swap-Gate Cleanup (US-010 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement profile-aware FIFO synthesis coordination: rtx-cuda `--parallel 1` FIFO queue, rtx-hybrid configurable `--parallel 2..3` slots, solo-vulkan sequential Whisper<->Bielik swap gate with guaranteed VRAM cleanup on completion/failure/cancel/revocation; raw draft stored volatile RAM.
 
 **Acceptance Criteria**:
-- [ ] FIFO synthesis coordination on rtx-cuda `--parallel 1` queue; rtx-hybrid configurable `--parallel 2..3` slots; solo-vulkan sequential Whisper<->Bielik swap gate
-- [ ] Solo-vulkan swap-gate VRAM cleanup guaranteed on completion, failure, cancellation or consent revocation
-- [ ] Synthesis respects profile ceilings; draft stored volatile RAM only; raw unverified output not injected PMS before approval
+- [x] FIFO synthesis coordination on rtx-cuda `--parallel 1` queue; rtx-hybrid configurable `--parallel 2..3` slots; solo-vulkan sequential Whisper<->Bielik swap gate
+- [x] Solo-vulkan swap-gate VRAM cleanup guaranteed on completion, failure, cancellation or consent revocation
+- [x] Synthesis respects profile ceilings; draft stored volatile RAM only; raw unverified output not injected PMS before approval
 
 **Blocked by**: TASK-022
 **Blocks**: TASK-025, TASK-026, TASK-044, TASK-048, TASK-049, TASK-053, TASK-055, TASK-056

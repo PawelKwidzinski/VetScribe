@@ -2,6 +2,7 @@ package com.vetassistant.notegeneration;
 
 import com.vetassistant.asrorchestration.AsrTranscriptStore;
 import com.vetassistant.asrorchestration.TranscriptSegment;
+import com.vetassistant.config.tls.HardwareProfile;
 import com.vetassistant.session.rooms.RecordingState;
 import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionNotFoundException;
@@ -21,19 +22,40 @@ public final class SoapSynthesisService {
     private final SoapSectionParser sectionParser = new SoapSectionParser();
     private final SpeakerRoleAttribution roleAttribution = new SpeakerRoleAttribution();
     private final GroundedSoapNormalizer groundedNormalizer = new GroundedSoapNormalizer();
+    private final SynthesisCoordinator synthesisCoordinator;
 
     public SoapSynthesisService(
             SessionRepository sessionRepository,
             AsrTranscriptStore transcriptStore,
             SoapDraftRepository draftRepository,
             LlamaSidecar llamaSidecar) {
+        this(
+                sessionRepository,
+                transcriptStore,
+                draftRepository,
+                llamaSidecar,
+                new SynthesisCoordinator(HardwareProfile.RTX_HYBRID, new SoloVulkanSwapGate()));
+    }
+
+    public SoapSynthesisService(
+            SessionRepository sessionRepository,
+            AsrTranscriptStore transcriptStore,
+            SoapDraftRepository draftRepository,
+            LlamaSidecar llamaSidecar,
+            SynthesisCoordinator synthesisCoordinator) {
         this.sessionRepository = Objects.requireNonNull(sessionRepository, "sessionRepository");
         this.transcriptStore = Objects.requireNonNull(transcriptStore, "transcriptStore");
         this.draftRepository = Objects.requireNonNull(draftRepository, "draftRepository");
         this.llamaSidecar = Objects.requireNonNull(llamaSidecar, "llamaSidecar");
+        this.synthesisCoordinator =
+                Objects.requireNonNull(synthesisCoordinator, "synthesisCoordinator");
     }
 
     public SoapDraft synthesize(UUID sessionId) {
+        return synthesisCoordinator.execute(() -> synthesizeGrounded(sessionId));
+    }
+
+    private SoapDraft synthesizeGrounded(UUID sessionId) {
         Session session = getSession(sessionId);
         if (session.recordingState() == RecordingState.RECORDING) {
             throw new IllegalStateException("SYNTHESIS_BEFORE_RECORDING_END");

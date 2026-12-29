@@ -1,6 +1,7 @@
 package com.vetassistant.notegeneration;
 
 import com.vetassistant.asrorchestration.AsrTranscriptStore;
+import com.vetassistant.config.tls.HardwareProfile;
 import com.vetassistant.config.tls.VetAssistantProperties;
 import com.vetassistant.session.rooms.SessionRepository;
 import com.vetassistant.session.rooms.TranscriptRepository;
@@ -22,13 +23,26 @@ public class NoteGenerationConfiguration {
     }
 
     @Bean
+    SynthesisCoordinator synthesisCoordinator(VetAssistantProperties properties) {
+        return new SynthesisCoordinator(
+                HardwareProfile.fromId(properties.getHardware().getProfile()),
+                new SoloVulkanSwapGate(),
+                properties.getBielik().getParallel());
+    }
+
+    @Bean
     SoapSynthesisService soapSynthesisService(
             SessionRepository sessionRepository,
             AsrTranscriptStore transcriptStore,
             SoapDraftRepository draftRepository,
-            LlamaSidecar llamaSidecar) {
+            LlamaSidecar llamaSidecar,
+            SynthesisCoordinator synthesisCoordinator) {
         return new SoapSynthesisService(
-                sessionRepository, transcriptStore, draftRepository, llamaSidecar);
+                sessionRepository,
+                transcriptStore,
+                draftRepository,
+                llamaSidecar,
+                synthesisCoordinator);
     }
 
     @Bean
