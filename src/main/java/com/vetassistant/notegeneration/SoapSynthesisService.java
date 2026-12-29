@@ -3,6 +3,8 @@ package com.vetassistant.notegeneration;
 import com.vetassistant.asrorchestration.AsrTranscriptStore;
 import com.vetassistant.asrorchestration.TranscriptSegment;
 import com.vetassistant.config.tls.HardwareProfile;
+import com.vetassistant.metrics.MetricNoteRenderer;
+import com.vetassistant.metrics.MetricRepository;
 import com.vetassistant.session.rooms.RecordingState;
 import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionNotFoundException;
@@ -23,6 +25,7 @@ public final class SoapSynthesisService {
     private final SpeakerRoleAttribution roleAttribution = new SpeakerRoleAttribution();
     private final GroundedSoapNormalizer groundedNormalizer = new GroundedSoapNormalizer();
     private final SynthesisCoordinator synthesisCoordinator;
+    private final MetricRepository metricRepository;
 
     public SoapSynthesisService(
             SessionRepository sessionRepository,
@@ -43,12 +46,29 @@ public final class SoapSynthesisService {
             SoapDraftRepository draftRepository,
             LlamaSidecar llamaSidecar,
             SynthesisCoordinator synthesisCoordinator) {
+        this(
+                sessionRepository,
+                transcriptStore,
+                draftRepository,
+                llamaSidecar,
+                synthesisCoordinator,
+                null);
+    }
+
+    public SoapSynthesisService(
+            SessionRepository sessionRepository,
+            AsrTranscriptStore transcriptStore,
+            SoapDraftRepository draftRepository,
+            LlamaSidecar llamaSidecar,
+            SynthesisCoordinator synthesisCoordinator,
+            MetricRepository metricRepository) {
         this.sessionRepository = Objects.requireNonNull(sessionRepository, "sessionRepository");
         this.transcriptStore = Objects.requireNonNull(transcriptStore, "transcriptStore");
         this.draftRepository = Objects.requireNonNull(draftRepository, "draftRepository");
         this.llamaSidecar = Objects.requireNonNull(llamaSidecar, "llamaSidecar");
         this.synthesisCoordinator =
                 Objects.requireNonNull(synthesisCoordinator, "synthesisCoordinator");
+        this.metricRepository = metricRepository;
     }
 
     public SoapDraft synthesize(UUID sessionId) {
@@ -74,6 +94,18 @@ public final class SoapSynthesisService {
                             sections.sectionA(),
                             sections.sectionP());
         }
+        if (metricRepository != null) {
+            String metricText =
+                    MetricNoteRenderer.render(metricRepository.findBySessionId(sessionId));
+            if (!metricText.isBlank() && !sections.sectionO().contains(metricText)) {
+                sections =
+                        new SoapSectionParser.SoapSections(
+                                sections.sectionS(),
+                                appendObjective(sections.sectionO(), metricText),
+                                sections.sectionA(),
+                                sections.sectionP());
+            }
+        }
         SoapDraft previous = draftRepository.findBySessionId(sessionId).orElse(null);
         int revision = previous == null ? 0 : previous.revisionCount() + 1;
         return draftRepository.save(
@@ -88,6 +120,10 @@ public final class SoapSynthesisService {
                         null,
                         revision,
                         Instant.now()));
+    }
+
+    private String appendObjective(String objective, String metricText) {
+        return objective.isBlank() ? metricText : objective + "\n" + metricText;
     }
 
     private Session getSession(UUID sessionId) {

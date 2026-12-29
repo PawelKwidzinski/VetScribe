@@ -480,15 +480,15 @@ Implement Fail-Safe invariant evaluation: missing/impossible/ambiguous values re
 ---
 
 ### TASK-030: Metrics GET/PUT Backend Endpoint & Manual Correction Persistence (US-014 backend)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/sessions/{sessionId}/metrics` returning Row 1/Row 2 ClinicalMetric chips and PUT `/api/sessions/{sessionId}/metrics/{metricId}` basic manual correction persisted server-side volatile RAM with edit mark protection and approved lock.
 
 **Acceptance Criteria**:
-- [ ] GET metrics endpoint returns Row 1/Row 2 extracted ClinicalMetric chips with species norm hints, amber warnings and missing/impossible `--` in volatile RAM
-- [ ] PUT metric edit endpoint applies manual correction `valueText`, persists server-side volatile RAM with manuallyEdited=true, editMark `✎`, source MANUAL; recomputes status and amberWarning; protected from ASR overwrite
-- [ ] Edited metric appears 1:1 in approved note and clipboard export; chip edits exist volatile RAM and purge <1.0 s on approval/revocation/cancel; approved session returns 403 SOAP_APPROVED_LOCKED
+- [x] GET metrics endpoint returns Row 1/Row 2 extracted ClinicalMetric chips with species norm hints, amber warnings and missing/impossible `--` in volatile RAM
+- [x] PUT metric edit endpoint applies manual correction `valueText`, persists server-side volatile RAM with manuallyEdited=true, editMark `✎`, source MANUAL; recomputes status and amberWarning; protected from ASR overwrite
+- [x] Edited metric appears 1:1 in approved note and clipboard export; chip edits exist volatile RAM and purge <1.0 s on approval/revocation/cancel; approved session returns 403 SOAP_APPROVED_LOCKED
 
 **Blocked by**: TASK-005, TASK-006, TASK-025, TASK-027, TASK-028, TASK-029
 **Blocks**: TASK-031, TASK-032, TASK-039, TASK-041
