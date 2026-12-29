@@ -136,15 +136,15 @@ Load clinical lexicon YAMLs (`species-ranges.yml`, `parameter-synonyms.yml`, `sr
 ## Sprint 2: Consent & Capture
 
 ### TASK-009: Consent Clause v1.3 Screen 1 UI + GET /api/consent/clause (US-001 part 1)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Screen 1 consent clause card displays Polish clause v1.3 with GDPR/RODO citations; checkbox gate disables Start recording; GET `/api/consent/clause` returns clause contract.
 
 **Acceptance Criteria**:
-- [ ] Screen 1 displays consent clause v1.3 with GDPR/RODO Art. 13, Art. 9(2)(h), Art. 7§3 citations
-- [ ] GET `/api/consent/clause` returns version `v1.3`, text and citations
-- [ ] Consent checkbox unchecked disables Start recording button
+- [x] Screen 1 displays consent clause v1.3 with GDPR/RODO Art. 13, Art. 9(2)(h), Art. 7§3 citations
+- [x] GET `/api/consent/clause` returns version `v1.3`, text and citations
+- [x] Consent checkbox unchecked disables Start recording button
 
 **Blocked by**: TASK-001, TASK-002
 **Blocks**: TASK-010, TASK-011, TASK-013, TASK-058

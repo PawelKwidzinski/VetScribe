@@ -48,8 +48,18 @@
       <version>${jte.version}</version>
     </dependency>
     <dependency>
+      <groupId>gg.jte</groupId>
+      <artifactId>jte-spring-boot-starter-4</artifactId>
+      <version>${jte.version}</version>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -86,14 +96,14 @@
         <version>${jte.version}</version>
         <configuration>
           <sourceDirectory>${project.basedir}/src/main/jte</sourceDirectory>
-          <targetDirectory>${project.build.directory}/jte-classes</targetDirectory>
+          <targetDirectory>${project.build.directory}/generated-sources/jte</targetDirectory>
           <contentType>Html</contentType>
         </configuration>
         <executions>
           <execution>
-            <phase>process-classes</phase>
+            <phase>generate-sources</phase>
             <goals>
-              <goal>precompile</goal>
+              <goal>generate</goal>
             </goals>
           </execution>
         </executions>
@@ -149,6 +159,7 @@
         <version>${checkstyle.version}</version>
         <configuration>
           <configLocation>${project.basedir}/config/checkstyle/checkstyle.xml</configLocation>
+          <excludeGeneratedSources>true</excludeGeneratedSources>
           <consoleOutput>true</consoleOutput>
           <failsOnError>true</failsOnError>
           <linkXRef>false</linkXRef>
