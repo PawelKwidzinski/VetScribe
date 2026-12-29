@@ -30,7 +30,9 @@ public final class AsrTextNormalizer {
                 if (!trimmed.isEmpty()) {
                     normalized =
                             Pattern.compile(
-                                            Pattern.quote(trimmed),
+                                            "(?<![\\p{L}\\p{N}])"
+                                                    + Pattern.quote(trimmed)
+                                                    + "(?![\\p{L}\\p{N}])",
                                             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
                                     .matcher(normalized)
                                     .replaceAll(

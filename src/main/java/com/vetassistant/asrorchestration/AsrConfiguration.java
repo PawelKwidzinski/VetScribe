@@ -2,6 +2,7 @@ package com.vetassistant.asrorchestration;
 
 import com.vetassistant.config.tls.VetAssistantProperties;
 import com.vetassistant.session.rooms.RoomAudioRingBufferRegistry;
+import com.vetassistant.session.rooms.SessionBufferRegistry;
 import com.vetassistant.session.rooms.TranscriptRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,8 +36,8 @@ public class AsrConfiguration {
     }
 
     @Bean
-    AsrTranscriptStore asrTranscriptStore() {
-        return new AsrTranscriptStore();
+    AsrTranscriptStore asrTranscriptStore(SessionBufferRegistry bufferRegistry) {
+        return new AsrTranscriptStore(bufferRegistry);
     }
 
     @Bean

@@ -1,9 +1,14 @@
 package com.vetassistant.web;
 
+import com.vetassistant.dictionary.DiagnosisCodeEntry;
+import com.vetassistant.dictionary.DiagnosisCodeRepository;
 import com.vetassistant.metrics.ClinicalMetric;
 import com.vetassistant.metrics.FailSafeMetricService;
+import com.vetassistant.notegeneration.ApprovedExportSnapshot;
+import com.vetassistant.notegeneration.ApprovedExportSnapshotRepository;
 import com.vetassistant.notegeneration.SoapDraft;
 import com.vetassistant.notegeneration.SoapDraftRepository;
+import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionNotFoundException;
 import com.vetassistant.session.rooms.SessionRepository;
 import gg.jte.TemplateEngine;
@@ -28,16 +33,22 @@ public class ReviewController {
     private final SessionRepository sessionRepository;
     private final FailSafeMetricService metricService;
     private final SoapDraftRepository draftRepository;
+    private final ApprovedExportSnapshotRepository snapshotRepository;
+    private final DiagnosisCodeRepository diagnosisCodeRepository;
     private final TemplateEngine templateEngine;
 
     public ReviewController(
             SessionRepository sessionRepository,
             FailSafeMetricService metricService,
             SoapDraftRepository draftRepository,
+            ApprovedExportSnapshotRepository snapshotRepository,
+            DiagnosisCodeRepository diagnosisCodeRepository,
             TemplateEngine templateEngine) {
         this.sessionRepository = sessionRepository;
         this.metricService = metricService;
         this.draftRepository = draftRepository;
+        this.snapshotRepository = snapshotRepository;
+        this.diagnosisCodeRepository = diagnosisCodeRepository;
         this.templateEngine = templateEngine;
     }
 
@@ -46,19 +57,36 @@ public class ReviewController {
         if (roomId < 1 || roomId > 3) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "roomId must be 1, 2 or 3");
         }
+        Session session = null;
         if (sessionRepository != null) {
-            sessionRepository
-                    .findById(sessionId)
-                    .orElseThrow(
-                            () -> new SessionNotFoundException("Session not found: " + sessionId));
+            session =
+                    sessionRepository
+                            .findById(sessionId)
+                            .orElseThrow(() ->
+                                    new SessionNotFoundException(
+                                            "Session not found: " + sessionId));
         }
-        List<ClinicalMetric> metrics = metricService.getMetrics(sessionId);
+        boolean approved = session != null && session.isApproved();
+        ApprovedExportSnapshot snapshot =
+                approved ? snapshotRepository.findBySessionId(sessionId).orElse(null) : null;
+        List<ClinicalMetric> metrics =
+                snapshot != null ? snapshot.metrics() : metricService.getMetrics(sessionId);
         SoapDraft draft =
-                draftRepository.findBySessionId(sessionId).orElseGet(() -> emptyDraft(sessionId));
+                snapshot != null
+                        ? snapshot.soapDraft()
+                        : draftRepository
+                                .findBySessionId(sessionId)
+                                .orElseGet(() -> emptyDraft(sessionId));
+        List<DiagnosisCodeEntry> diagnosisCodes =
+                snapshot != null
+                        ? snapshot.diagnosisCodes()
+                        : diagnosisCodeRepository.findBySessionId(sessionId);
         Map<String, Object> model = new HashMap<>();
         model.put("sessionId", sessionId);
         model.put("metrics", metrics);
         model.put("soapDraft", draft);
+        model.put("diagnosisCodes", diagnosisCodes);
+        model.put("approved", approved || draft.approved());
         StringOutput output = new StringOutput();
         templateEngine.render("rooms/review.jte", model, output);
         return ResponseEntity.ok()

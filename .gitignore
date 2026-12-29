@@ -4,6 +4,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 /assets/vetscribe-human-voice.wav
+/assets/*.wav.txt
 /patches/
 
 ### STS ###

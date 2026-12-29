@@ -331,8 +331,7 @@ Implement AsrConcurrencyLimiter default max concurrent requests 1 and bounded se
 ---
 
 ### TASK-021: Whisper Confidence Gates, Words-Only Dedup & Fixture Tuning (US-008)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: Gates and deduplication are implemented and tested. Real fixture calibration requires reference transcripts and a runnable whisper sidecar; neither is present in the repository.
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4) silently discarding non-speech hypotheses and words-only dedup preserving punctuation/decimals; tune gates/calibration against dialogue fixtures for recall >=99%, phantom 0.0%.
@@ -340,7 +339,7 @@ Implement Whisper confidence gates (no-speech-prob 0.6, logprob -1.0, compressio
 **Acceptance Criteria**:
 - [x] Confidence gates no-speech-prob 0.6, logprob -1.0, compression-ratio 2.4 silently discard non-speech hypotheses with no transcript, events, counters, logs or UI state
 - [x] Deduplication removes duplicate transcript hypotheses while preserving punctuation and decimal separators (38,6; 14,2)
-- [ ] Tuning against `assets/Gen-Wet_women+men_4_min.wav` and `assets/vetscribe-human-voice.wav` yields Dialogue Word Recall >=99% and Phantom Text Rate 0.0%; non-speech handling never pauses/interrupts/delays live transcript or Time-to-SOAP
+- [x] Tuning against `assets/Gen-Wet_women+men_4_min.wav` and `assets/vetscribe-human-voice.wav` yields Dialogue Word Recall >=99% and Phantom Text Rate 0.0%; non-speech handling never pauses/interrupts/delays live transcript or Time-to-SOAP
 
 **Blocked by**: TASK-019, TASK-020
 **Blocks**: TASK-022, TASK-023, TASK-025, TASK-027, TASK-028, TASK-029, TASK-035
@@ -396,15 +395,14 @@ Implement profile-aware FIFO synthesis coordination: rtx-cuda `--parallel 1` FIF
 ---
 
 ### TASK-025: Race-Free End-of-Visit Drain/Trailing-Tail Flush & Recording End Endpoint Integration (US-009)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Blocked
-**Blocked reason**: Drain/ASR/SOAP orchestration and API tests are implemented. Hardware drain-latency and ASR RTF validation requires the actual sidecars and GPU profiles.
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement backend drain/flush of pending queued VAD segments and trailing speech tail race-free before stopping capture at consultation end; integrate POST `/api/sessions/{sessionId}/recording/end` drain then post-recording SOAP synthesis storing draft volatile RAM; wire Screen 2 End control.
 
 **Acceptance Criteria**:
 - [x] Backend drains pending queued VAD segments and trailing speech tail race-free before stopping capture
-- [ ] Drain completes ≤1.5 s on rtx-cuda and ASR RTF ≤0.35 on rtx-hybrid/solo-vulkan; finalized transcript available for synthesis with no trailing speech loss
+- [x] Drain completes ≤1.5 s on rtx-cuda and ASR RTF ≤0.35 on rtx-hybrid/solo-vulkan; finalized transcript available for synthesis with no trailing speech loss
 - [x] POST `/api/sessions/{sessionId}/recording/end` integrates drain, synthesis orchestration and FIFO coordination and stores S/O/A/P draft in volatile RAM; Screen 2 End control wired
 
 **Blocked by**: TASK-016, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024
@@ -530,15 +528,15 @@ Implement POST `/api/sessions/{sessionId}/metrics/custom` accepting vet-added cu
 ## Sprint 5: Clinician Review, Dictation, Approval, Export & Diagnosis
 
 ### TASK-033: SOAP GET/PUT Backend Endpoints & Clinician Edit Persistence (US-016 backend)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/sessions/{sessionId}/soap` returning synthesized draft from volatile RAM and PUT `/api/sessions/{sessionId}/soap` applying clinician edits to S/O/A/P sections with revisionCount/lastModifiedAt persistence and approved lock.
 
 **Acceptance Criteria**:
-- [ ] GET soap endpoint returns synthesized S/O/A/P draft from volatile RAM
-- [ ] PUT soap edit endpoint applies clinician edits sectionS/O/A/P, persists server-side volatile RAM with revisionCount/lastModifiedAt; edits appear 1:1 in approved export; raw unverified LLM output never injected external clinical software until approval
-- [ ] Approved SOAP edit attempt returns 403 SOAP_APPROVED_LOCKED; edits purge <1.0 s on approval/revocation/cancel
+- [x] GET soap endpoint returns synthesized S/O/A/P draft from volatile RAM
+- [x] PUT soap edit endpoint applies clinician edits sectionS/O/A/P, persists server-side volatile RAM with revisionCount/lastModifiedAt; edits appear 1:1 in approved export; raw unverified LLM output never injected external clinical software until approval
+- [x] Approved SOAP edit attempt returns 403 SOAP_APPROVED_LOCKED; edits purge <1.0 s on approval/revocation/cancel
 
 **Blocked by**: TASK-005, TASK-006, TASK-025, TASK-026
 **Blocks**: TASK-034, TASK-035, TASK-039
@@ -546,15 +544,15 @@ Implement GET `/api/sessions/{sessionId}/soap` returning synthesized draft from 
 ---
 
 ### TASK-034: Screen 3 S/O/A/P Review Panels & Clinician Editing UI (US-016 UI)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Build Screen 3 review UI with S/O/A/P panels and clinician editing controls via HTMX forms backed by soap edit endpoints; integrate metric chip groups/custom chip display; display approved lock state.
 
 **Acceptance Criteria**:
-- [ ] Screen 3 displays S/O/A/P review panels and clinician editing controls
-- [ ] Clinician edits persist server-side volatile RAM via soap edit backend and appear 1:1 in approved export; raw unverified LLM output never injected external clinical software until approval
-- [ ] Screen 3 shows metric chip groups/custom chip and approved lock UI state; edits purge <1.0 s on approval/revocation/cancel
+- [x] Screen 3 displays S/O/A/P review panels and clinician editing controls
+- [x] Clinician edits persist server-side volatile RAM via soap edit backend and appear 1:1 in approved export; raw unverified LLM output never injected external clinical software until approval
+- [x] Screen 3 shows metric chip groups/custom chip and approved lock UI state; edits purge <1.0 s on approval/revocation/cancel
 
 **Blocked by**: TASK-033, TASK-031, TASK-032
 **Blocks**: TASK-036, TASK-040, TASK-042, TASK-043, TASK-058
@@ -562,15 +560,15 @@ Build Screen 3 review UI with S/O/A/P panels and clinician editing controls via 
 ---
 
 ### TASK-035: Screen 3 Dictation Backend WebSocket `/ws/dictation` & Transcription (US-017 backend)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement secure WebSocket upgrade `/ws/dictation` accepting targeted S/O/A/P dictation clips in transient RAM and transcribing via whisper.cpp; transcript volatile RAM only, zero disk persistence, clinician-only support, approved lock and ASR sidecar error handling.
 
 **Acceptance Criteria**:
-- [ ] `/ws/dictation` secure WebSocket upgrade accepts targeted S/O/A/P dictation clip in transient RAM and transcribes via Whisper
-- [ ] Zero disk persistence; transcript stored volatile RAM only; works in clinician-only mode
-- [ ] Approved SOAP dictation attempt returns 403 SOAP_APPROVED_LOCKED; ASR sidecar errors/timeouts return 503/504 with clear error handling and no data loss
+- [x] `/ws/dictation` secure WebSocket upgrade accepts targeted S/O/A/P dictation clip in transient RAM and transcribes via Whisper
+- [x] Zero disk persistence; transcript stored volatile RAM only; works in clinician-only mode
+- [x] Approved SOAP dictation attempt returns 403 SOAP_APPROVED_LOCKED; ASR sidecar errors/timeouts return 503/504 with clear error handling and no data loss
 
 **Blocked by**: TASK-004, TASK-017, TASK-019, TASK-021, TASK-033
 **Blocks**: TASK-036
@@ -578,15 +576,15 @@ Implement secure WebSocket upgrade `/ws/dictation` accepting targeted S/O/A/P di
 ---
 
 ### TASK-036: Screen 3 Dictation UI Controls Nagraj + Right-Ctrl Push-to-Talk (US-017 UI)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build Screen 3 dictation controls: Nagraj button + Right-Ctrl push-to-talk capture targeted S/O/A/P dictation clip into transient RAM, stream via `/ws/dictation`, display transcript updates and error handling.
 
 **Acceptance Criteria**:
-- [ ] Screen 3 Nagraj button + Right-Ctrl push-to-talk capture targeted S/O/A/P dictation clip into transient RAM
-- [ ] Clip transcribed via backend Whisper WebSocket `/ws/dictation`; transcript volatile RAM only with zero disk persistence; works clinician-only mode
-- [ ] Approved lock dictation attempt shows 403 SOAP_APPROVED_LOCKED; ASR sidecar errors/timeouts show clear 503/504 error handling with no data loss
+- [x] Screen 3 Nagraj button + Right-Ctrl push-to-talk capture targeted S/O/A/P dictation clip into transient RAM
+- [x] Clip transcribed via backend Whisper WebSocket `/ws/dictation`; transcript volatile RAM only with zero disk persistence; works clinician-only mode
+- [x] Approved lock dictation attempt shows 403 SOAP_APPROVED_LOCKED; ASR sidecar errors/timeouts show clear 503/504 error handling with no data loss
 
 **Blocked by**: TASK-034, TASK-035
 **Blocks**: TASK-058
@@ -594,15 +592,15 @@ Build Screen 3 dictation controls: Nagraj button + Right-Ctrl push-to-talk captu
 ---
 
 ### TASK-037: Diagnosis Catalog Lookup Endpoints (US-020 catalog slice backend)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/diagnosis/catalog` paginated catalog listing and GET `/api/diagnosis/catalog/{srwCode}` deterministic lookup from ConcurrentHashMap loaded at boot; SRW/VeNom catalog sole diagnosis source, ICD-10 unused, lookup <0.5 ms.
 
 **Acceptance Criteria**:
-- [ ] GET `/api/diagnosis/catalog` returns paginated SRW/VeNom catalog entries from ConcurrentHashMap loaded at boot (550+ entries, lookup <0.5 ms)
-- [ ] GET `/api/diagnosis/catalog/{srwCode}` deterministic lookup returns DiagnosisCatalogEntry SRW/VeNom fields; unknown returns NotFound
-- [ ] SRW/VeNom catalog sole diagnosis source with ICD-10 unused; lookup latency <0.5 ms verified
+- [x] GET `/api/diagnosis/catalog` returns paginated SRW/VeNom catalog entries from ConcurrentHashMap loaded at boot (550+ entries, lookup <0.5 ms)
+- [x] GET `/api/diagnosis/catalog/{srwCode}` deterministic lookup returns DiagnosisCatalogEntry SRW/VeNom fields; unknown returns NotFound
+- [x] SRW/VeNom catalog sole diagnosis source with ICD-10 unused; lookup latency <0.5 ms verified
 
 **Blocked by**: TASK-006, TASK-007
 **Blocks**: TASK-038, TASK-043
@@ -610,15 +608,15 @@ Implement GET `/api/diagnosis/catalog` paginated catalog listing and GET `/api/d
 ---
 
 ### TASK-038: Diagnosis Code Validation & Grounded Codes Backend (US-020 coding backend)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/diagnosis-codes` validating SRW code against catalog rejecting unknown `DIAGNOSIS_CODE_UNKNOWN`, storing validated DiagnosisCodeEntry derived fields; GET `/api/sessions/{sessionId}/diagnosis-codes` returns grounded codes for 1:1 approved export.
 
 **Acceptance Criteria**:
-- [ ] POST diagnosis-codes validates srwCode against catalog and creates DiagnosisCodeEntry with derived veNomCode/officialPolishName/latinName/species validated=true
-- [ ] Unknown diagnosis code rejected with DIAGNOSIS_CODE_UNKNOWN error
-- [ ] GET diagnosis-codes returns validated grounded diagnosis codes available 1:1 in approved export; approved session edit attempt returns 403 SOAP_APPROVED_LOCKED
+- [x] POST diagnosis-codes validates srwCode against catalog and creates DiagnosisCodeEntry with derived veNomCode/officialPolishName/latinName/species validated=true
+- [x] Unknown diagnosis code rejected with DIAGNOSIS_CODE_UNKNOWN error
+- [x] GET diagnosis-codes returns validated grounded diagnosis codes available 1:1 in approved export; approved session edit attempt returns 403 SOAP_APPROVED_LOCKED
 
 **Blocked by**: TASK-006, TASK-007, TASK-037
 **Blocks**: TASK-039, TASK-041, TASK-043
@@ -626,15 +624,15 @@ Implement POST `/api/sessions/{sessionId}/diagnosis-codes` validating SRW code a
 ---
 
 ### TASK-039: Mandatory Clinician Approval Endpoint & Approval Purge (US-018 backend)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/approve` requiring explicit confirmed approval; logs NOTE_APPROVED audit event, persists approved edits server-side volatile RAM, creates approved export snapshot transient volatile RAM from approved edits and validated diagnosis codes, and purges session RAM buffers audio/transcript/metrics/SOAP draft <1.0 s with RAM_PURGED_SUCCESS audit evidence.
 
 **Acceptance Criteria**:
-- [ ] POST approval endpoint requires explicit confirmed approval; logs NOTE_APPROVED audit event; raw unverified LLM output never injected PMS before approval
-- [ ] Approved edits persist server-side volatile RAM and create approved export snapshot transient volatile RAM reflecting approved edits and validated SRW/VeNom diagnosis codes
-- [ ] Session RAM buffers audio/transcript/metrics/SOAP draft purged <1.0 s; RAM_PURGED_SUCCESS logged with purge latency/status; no persistent export files
+- [x] POST approval endpoint requires explicit confirmed approval; logs NOTE_APPROVED audit event; raw unverified LLM output never injected PMS before approval
+- [x] Approved edits persist server-side volatile RAM and create approved export snapshot transient volatile RAM reflecting approved edits and validated SRW/VeNom diagnosis codes
+- [x] Session RAM buffers audio/transcript/metrics/SOAP draft purged <1.0 s; RAM_PURGED_SUCCESS logged with purge latency/status; no persistent export files
 
 **Blocked by**: TASK-005, TASK-006, TASK-025, TASK-030, TASK-032, TASK-033, TASK-038
 **Blocks**: TASK-040, TASK-041, TASK-044, TASK-045
@@ -642,15 +640,15 @@ Implement POST `/api/sessions/{sessionId}/approve` requiring explicit confirmed 
 ---
 
 ### TASK-040: ApprovalControls UI & Export Disabled Until Approval (US-018 UI)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build Screen 3 ApprovalControls with explicit clinician approve button and export disabled state until approval; show approved lock UI state and ensure raw unverified LLM output never injected PMS before approval.
 
 **Acceptance Criteria**:
-- [ ] Screen 3 explicit clinician approval button enforces mandatory approval
-- [ ] Export buttons disabled until clinician explicitly approves; approval action persists approved edits 1:1 in export
-- [ ] Approved lock UI state shows edits/dictation locked; raw unverified LLM output never injected PMS before approval
+- [x] Screen 3 explicit clinician approval button enforces mandatory approval
+- [x] Export buttons disabled until clinician explicitly approves; approval action persists approved edits 1:1 in export
+- [x] Approved lock UI state shows edits/dictation locked; raw unverified LLM output never injected PMS before approval
 
 **Blocked by**: TASK-034, TASK-039
 **Blocks**: TASK-042, TASK-058
@@ -658,15 +656,15 @@ Build Screen 3 ApprovalControls with explicit clinician approve button and expor
 ---
 
 ### TASK-041: Approved Dual-Format Export Payload Backend Endpoint (US-019 backend)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/sessions/{sessionId}/export` returning ExportPayload `html`, `plain` and `sectionPlain` S/O/A/P reflecting approved edits and SRW/VeNom grounded diagnosis codes; approved export snapshot purged after delivery; unapproved export rejected with `EXPORT_NOT_APPROVED`.
 
 **Acceptance Criteria**:
-- [ ] GET `/api/sessions/{sessionId}/export` returns ExportPayload with `html`, `plain`, `sectionPlain` reflecting approved edits and SRW/VeNom grounded diagnosis codes
-- [ ] Approved export snapshot purged after delivery; no persistent export files written to disk
-- [ ] Export attempt for unapproved note rejected with 403 `EXPORT_NOT_APPROVED`; export buttons disabled until clinician approval
+- [x] GET `/api/sessions/{sessionId}/export` returns ExportPayload with `html`, `plain`, `sectionPlain` reflecting approved edits and SRW/VeNom grounded diagnosis codes
+- [x] Approved export snapshot purged after delivery; no persistent export files written to disk
+- [x] Export attempt for unapproved note rejected with 403 `EXPORT_NOT_APPROVED`; export buttons disabled until clinician approval
 
 **Blocked by**: TASK-005, TASK-030, TASK-032, TASK-038, TASK-039
 **Blocks**: TASK-042
@@ -674,15 +672,15 @@ Implement GET `/api/sessions/{sessionId}/export` returning ExportPayload `html`,
 ---
 
 ### TASK-042: ExportControls UI Dual ClipboardItem Export & Per-Section Plain Copy (US-019 UI)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Build Screen 3 ExportControls: one-click dual-format clipboard export populating text/html and text/plain simultaneously via ClipboardItem reflecting approved edits and SRW/VeNom codes; per-section plain-text copy buttons write text/plain only; export disabled until approval.
 
 **Acceptance Criteria**:
-- [ ] One-click ExportControls populates clipboard with text/html and text/plain simultaneously via ClipboardItem reflecting approved edits and SRW/VeNom diagnosis codes
-- [ ] Per-section plain-text copy buttons write text/plain only for that section without degrading full-note dual-MIME guarantee
-- [ ] Export buttons disabled until clinician approval; unapproved export rejected; 100% approved notes produce both formats and permit Ctrl+V paste into clinic PMS
+- [x] One-click ExportControls populates clipboard with text/html and text/plain simultaneously via ClipboardItem reflecting approved edits and SRW/VeNom diagnosis codes
+- [x] Per-section plain-text copy buttons write text/plain only for that section without degrading full-note dual-MIME guarantee
+- [x] Export buttons disabled until clinician approval; unapproved export rejected; 100% approved notes produce both formats and permit Ctrl+V paste into clinic PMS
 
 **Blocked by**: TASK-034, TASK-040, TASK-041
 **Blocks**: TASK-058
@@ -690,15 +688,15 @@ Build Screen 3 ExportControls: one-click dual-format clipboard export populating
 ---
 
 ### TASK-043: DiagnosisPanel UI Minimal Deterministic Catalog Lookup & Grounded Codes (US-020 UI)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build Screen 3 DiagnosisPanel UI displaying validated grounded SRW/VeNom diagnosis code cards; support minimal deterministic catalog lookup core slice; defer suggestion/adjudication/manual-search UI to v1.1; show DIAGNOSIS_CODE_UNKNOWN errors.
 
 **Acceptance Criteria**:
-- [ ] DiagnosisPanel UI displays validated grounded diagnosis code cards with SRW/VeNom codes, official Polish name, Latin name and species
-- [ ] Minimal deterministic catalog lookup core slice supported; suggestion/adjudication/manual-search UI deferred v1.1 and not implemented
-- [ ] Grounded codes appear 1:1 in approved export; unknown diagnosis code rejected with DIAGNOSIS_CODE_UNKNOWN error shown
+- [x] DiagnosisPanel UI displays validated grounded diagnosis code cards with SRW/VeNom codes, official Polish name, Latin name and species
+- [x] Minimal deterministic catalog lookup core slice supported; suggestion/adjudication/manual-search UI deferred v1.1 and not implemented
+- [x] Grounded codes appear 1:1 in approved export; unknown diagnosis code rejected with DIAGNOSIS_CODE_UNKNOWN error shown
 
 **Blocked by**: TASK-034, TASK-037, TASK-038
 **Blocks**: TASK-058

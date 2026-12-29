@@ -4,8 +4,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.vetassistant.dictionary.DiagnosisCodeRepository;
 import com.vetassistant.metrics.ClinicalMetric;
 import com.vetassistant.metrics.FailSafeMetricService;
+import com.vetassistant.notegeneration.ApprovedExportSnapshotRepository;
 import com.vetassistant.notegeneration.SoapDraft;
 import com.vetassistant.notegeneration.SoapDraftRepository;
 import gg.jte.TemplateEngine;
@@ -68,7 +70,13 @@ class ReviewControllerTest {
                         Mockito.any(StringOutput.class));
         MockMvc mvc =
                 MockMvcBuilders.standaloneSetup(
-                                new ReviewController(null, metrics, drafts, templateEngine))
+                                new ReviewController(
+                                        null,
+                                        metrics,
+                                        drafts,
+                                        new ApprovedExportSnapshotRepository(),
+                                        new DiagnosisCodeRepository(),
+                                        templateEngine))
                         .build();
 
         mvc.perform(get("/rooms/1/review").param("sessionId", sessionId.toString()))

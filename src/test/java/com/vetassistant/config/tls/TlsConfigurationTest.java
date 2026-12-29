@@ -2,7 +2,11 @@ package com.vetassistant.config.tls;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 
@@ -10,12 +14,14 @@ class TlsConfigurationTest {
     private final TlsConfiguration configuration = new TlsConfiguration();
 
     @Test
-    void shouldUseBindMountedKeystoreWhenPresent() {
+    void shouldUseBindMountedKeystoreWhenPresent(@TempDir Path tempDir) throws IOException {
         // AC-1: an existing bind-mounted PKCS12 keystore takes precedence.
-        TomcatServletWebServerFactory factory = customize("file:certs/keystore.p12", true);
+        Path keyStore = Files.createFile(tempDir.resolve("keystore.p12"));
+        String configuredPath = "file:" + keyStore;
+        TomcatServletWebServerFactory factory = customize(configuredPath, true);
 
         assertThat(factory.getSsl().isEnabled()).isTrue();
-        assertThat(factory.getSsl().getKeyStore()).isEqualTo("file:certs/keystore.p12");
+        assertThat(factory.getSsl().getKeyStore()).isEqualTo(configuredPath);
         assertThat(factory.getSsl().getKeyStoreType()).isEqualTo("PKCS12");
     }
 
