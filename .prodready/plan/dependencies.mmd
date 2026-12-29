@@ -1,0 +1,279 @@
+flowchart TD
+  subgraph S1["Sprint 1: Foundation"]
+    T001["TASK-001: Project Scaffolding"]
+    T002["TASK-002: Modular Monolith Module Boundaries & ArchUnit Rules"]
+    T003["TASK-003: Configuration Loader & Hardware Profile Presets"]
+    T004["TASK-004: TLS HTTPS/WSS 8443, PKCS12 Keystore Bind-Mount & SAN Generator"]
+    T005["TASK-005: Privacy & Audit Core Module"]
+    T006["TASK-006: Volatile Java 25 Records/DTOs & Runtime Structures"]
+    T007["TASK-007: SRW/VeNom Catalog Loader"]
+    T008["TASK-008: Lexicon & ASR Prompt Loaders"]
+  end
+  subgraph S2["Sprint 2: Consent & Capture"]
+    T009["TASK-009: Consent Clause v1.3 Screen 1 UI + GET /api/consent/clause"]
+    T010["TASK-010: Consent Registration Endpoint & Server Consent Enforcement"]
+    T011["TASK-011: Species Tile Group UI + PUT Species Conditioning Endpoint"]
+    T012["TASK-012: Consent Withdrawal & Immediate Purge + Banner/Audit"]
+    T013["TASK-013: Mic Gain Trim & Room-Noise Calibration"]
+    T014["TASK-014: Browser AudioWorkletNode Float32 48 kHz Capture + Secure WSS Stream"]
+    T015["TASK-015: Backend WebSocket PCM Ingestion, Resampling & Per-Room Ring Buffer"]
+    T016["TASK-016: Recording Lifecycle UI Controls Start/End/Cancel + Cancel Purge"]
+    T017["TASK-017: Clinician-Only Post-Visit Dictation Exception"]
+  end
+  subgraph S3["Sprint 3: Transcription & SOAP Synthesis"]
+    T018["TASK-018: Silero VAD v5 ONNX Runtime Integration + Spectral Fallback"]
+    T019["TASK-019: whisper.cpp Sidecar Orchestration + Prompts/Lexicons"]
+    T020["TASK-020: AsrConcurrencyLimiter, Bounded Queue & Partial Preemption"]
+    T021["TASK-021: Whisper Confidence Gates, Words-Only Dedup & Fixture Tuning"]
+    T022["TASK-022: llama.cpp/Bielik Sidecar Orchestration & Configurable Inference Parameters"]
+    T023["TASK-023: Role Attribution, Colloquial-to-Clinical Normalization & Zero Hallucination in S/O"]
+    T024["TASK-024: FIFO Synthesis Coordination & Solo-Vulkan Swap-Gate Cleanup"]
+    T025["TASK-025: Race-Free End-of-Visit Drain/Trailing-Tail Flush & Recording End Endpoint Integration"]
+    T026["TASK-026: SOAP Regeneration Endpoint with Clinician-Only Guard"]
+  end
+  subgraph S4["Sprint 4: Fail-Safe Metric Extraction & Verification"]
+    T027["TASK-027: Deterministic Species-Conditioned Row 1 Metric Extraction & Decimal Conservation"]
+    T028["TASK-028: Deterministic Species-Conditioned Row 2 Extended Metric Extraction"]
+    T029["TASK-029: Fail-Safe Invariants & Edit Protection"]
+    T030["TASK-030: Metrics GET/PUT Backend Endpoint & Manual Correction Persistence"]
+    T031["TASK-031: Metric Chip Group UI Row 1/Row 2 Verification & Basic Manual Correction"]
+    T032["TASK-032: Vet-Added Custom Parameter API & UI Chip"]
+  end
+  subgraph S5["Sprint 5: Clinician Review, Dictation, Approval, Export & Diagnosis"]
+    T033["TASK-033: SOAP GET/PUT Backend Endpoints & Clinician Edit Persistence"]
+    T034["TASK-034: Screen 3 S/O/A/P Review Panels & Clinician Editing UI"]
+    T035["TASK-035: Screen 3 Dictation Backend WebSocket `/ws/dictation` & Transcription"]
+    T036["TASK-036: Screen 3 Dictation UI Controls Nagraj + Right-Ctrl Push-to-Talk"]
+    T037["TASK-037: Diagnosis Catalog Lookup Endpoints"]
+    T038["TASK-038: Diagnosis Code Validation & Grounded Codes Backend"]
+    T039["TASK-039: Mandatory Clinician Approval Endpoint & Approval Purge"]
+    T040["TASK-040: ApprovalControls UI & Export Disabled Until Approval"]
+    T041["TASK-041: Approved Dual-Format Export Payload Backend Endpoint"]
+    T042["TASK-042: ExportControls UI Dual ClipboardItem Export & Per-Section Plain Copy"]
+    T043["TASK-043: DiagnosisPanel UI Minimal Deterministic Catalog Lookup & Grounded Codes"]
+  end
+  subgraph S6["Sprint 6: Privacy, Audit, Runtime Safety & Deployment Profiles"]
+    T044["TASK-044: RAM-Only Privacy Lifecycle Integration Tests"]
+    T045["TASK-045: Append-Only Anonymized Audit.log Endpoint GET /api/audit/logs"]
+    T046["TASK-046: Operational Health Endpoint GET /api/health"]
+    T047["TASK-047: ASR Diagnostics Endpoint GET /api/diagnostics/asr"]
+    T048["TASK-048: Multi-Room Isolated Contexts `/rooms/1..3` & Memory Ceilings"]
+    T049["TASK-049: FIFO Synthesis Coordination Across Profiles & 3-Room Simultaneous Finish Tests"]
+    T050["TASK-050: Tab Lease Backend Endpoints Acquire/Takeover/Release & Atomic Lease Token Update"]
+    T051["TASK-051: TabLeaseLockBanner UI & Safe Takeover Control"]
+    T052["TASK-052: Room Dashboard Backend + Gabinet 1–3 UI Routes & Collapse State"]
+    T053["TASK-053: Hardware Profile Orchestration Config & Resource Ceilings Validation"]
+    T054["TASK-054: compose.rtx-hybrid.yml First Profile — Whisper iGPU Vulkan + LLM RTX VRAM"]
+    T055["TASK-055: compose.yml Solo-Vulkan Profile Second — Sequential Whisper<->Bielik Swap"]
+    T056["TASK-056: compose.rtx.yml rtx-cuda Profile Last — Resident Whisper + LLM RTX VRAM"]
+    T057["TASK-057: Air-Gapped Offline Bundle & Clinic Installability"]
+    T058["TASK-058: Browser-Only LAN UI Integration & Deferred v1.1 Affordances Absent"]
+  end
+  T001 --> T002
+  T001 --> T003
+  T001 --> T004
+  T001 --> T009
+  T002 --> T005
+  T002 --> T006
+  T002 --> T009
+  T003 --> T004
+  T003 --> T005
+  T003 --> T007
+  T003 --> T008
+  T003 --> T018
+  T003 --> T019
+  T003 --> T022
+  T003 --> T046
+  T003 --> T047
+  T003 --> T048
+  T003 --> T053
+  T004 --> T014
+  T004 --> T015
+  T004 --> T035
+  T004 --> T046
+  T004 --> T054
+  T004 --> T055
+  T004 --> T056
+  T004 --> T057
+  T004 --> T058
+  T005 --> T010
+  T005 --> T012
+  T005 --> T016
+  T005 --> T017
+  T005 --> T026
+  T005 --> T030
+  T005 --> T032
+  T005 --> T033
+  T005 --> T039
+  T005 --> T041
+  T005 --> T044
+  T005 --> T045
+  T006 --> T007
+  T006 --> T010
+  T006 --> T011
+  T006 --> T015
+  T006 --> T022
+  T006 --> T027
+  T006 --> T028
+  T006 --> T029
+  T006 --> T030
+  T006 --> T032
+  T006 --> T033
+  T006 --> T037
+  T006 --> T038
+  T006 --> T039
+  T006 --> T045
+  T006 --> T048
+  T006 --> T050
+  T007 --> T037
+  T007 --> T038
+  T008 --> T011
+  T008 --> T019
+  T008 --> T027
+  T008 --> T028
+  T009 --> T010
+  T009 --> T011
+  T009 --> T013
+  T009 --> T058
+  T010 --> T011
+  T010 --> T012
+  T010 --> T014
+  T010 --> T015
+  T010 --> T016
+  T010 --> T017
+  T010 --> T048
+  T010 --> T050
+  T011 --> T027
+  T011 --> T028
+  T011 --> T058
+  T012 --> T017
+  T012 --> T044
+  T012 --> T045
+  T013 --> T014
+  T013 --> T058
+  T014 --> T012
+  T014 --> T015
+  T014 --> T016
+  T015 --> T012
+  T015 --> T016
+  T015 --> T017
+  T015 --> T018
+  T015 --> T048
+  T016 --> T025
+  T016 --> T044
+  T016 --> T058
+  T017 --> T026
+  T017 --> T035
+  T017 --> T045
+  T018 --> T019
+  T018 --> T020
+  T018 --> T025
+  T018 --> T046
+  T019 --> T020
+  T019 --> T021
+  T019 --> T025
+  T019 --> T035
+  T019 --> T046
+  T019 --> T047
+  T019 --> T054
+  T019 --> T055
+  T019 --> T056
+  T020 --> T021
+  T020 --> T025
+  T020 --> T047
+  T021 --> T022
+  T021 --> T023
+  T021 --> T025
+  T021 --> T027
+  T021 --> T028
+  T021 --> T029
+  T021 --> T035
+  T022 --> T023
+  T022 --> T024
+  T022 --> T025
+  T022 --> T029
+  T022 --> T046
+  T022 --> T054
+  T022 --> T055
+  T022 --> T056
+  T023 --> T025
+  T023 --> T026
+  T024 --> T025
+  T024 --> T026
+  T024 --> T044
+  T024 --> T048
+  T024 --> T049
+  T024 --> T053
+  T024 --> T055
+  T024 --> T056
+  T025 --> T026
+  T025 --> T027
+  T025 --> T028
+  T025 --> T030
+  T025 --> T033
+  T025 --> T039
+  T025 --> T047
+  T025 --> T049
+  T026 --> T033
+  T027 --> T028
+  T027 --> T029
+  T027 --> T030
+  T028 --> T029
+  T028 --> T030
+  T029 --> T030
+  T030 --> T031
+  T030 --> T032
+  T030 --> T039
+  T030 --> T041
+  T031 --> T032
+  T031 --> T034
+  T032 --> T034
+  T032 --> T039
+  T032 --> T041
+  T033 --> T034
+  T033 --> T035
+  T033 --> T039
+  T034 --> T036
+  T034 --> T040
+  T034 --> T042
+  T034 --> T043
+  T034 --> T058
+  T035 --> T036
+  T036 --> T058
+  T037 --> T038
+  T037 --> T043
+  T038 --> T039
+  T038 --> T041
+  T038 --> T043
+  T039 --> T040
+  T039 --> T041
+  T039 --> T044
+  T039 --> T045
+  T040 --> T042
+  T040 --> T058
+  T041 --> T042
+  T042 --> T058
+  T043 --> T058
+  T048 --> T049
+  T048 --> T050
+  T048 --> T052
+  T048 --> T053
+  T050 --> T051
+  T050 --> T052
+  T051 --> T052
+  T052 --> T058
+  T053 --> T054
+  T053 --> T055
+  T053 --> T056
+  T053 --> T057
+  T054 --> T057
+  T055 --> T057
+  T056 --> T057
+  style T001 fill:#10B981
+  style T002 fill:#10B981
+  style T003 fill:#10B981
+  style T004 fill:#10B981
+  style T005 fill:#10B981
+  style T006 fill:#10B981
+  style T007 fill:#10B981
+  style T008 fill:#10B981
