@@ -1,4 +1,4 @@
-.PHONY: dev dev-build dev-down dev-restart dev-logs css-build test test-unit test-integration lint format compile clean help
+.PHONY: dev dev-build dev-down dev-restart dev-logs css-build san-generate test test-unit test-integration lint format compile clean help
 
 dev: ## Start development environment
 	docker compose up
@@ -17,6 +17,9 @@ dev-logs: ## Show development application logs
 
 css-build: ## Build static CSS with the Tailwind standalone CLI
 	bash scripts/build-css.sh
+
+san-generate: ## Generate or update the PKCS12 keystore using $SAN
+	bash scripts/generate-san.sh
 
 test: ## Run all tests
 	mvn --batch-mode --no-transfer-progress test

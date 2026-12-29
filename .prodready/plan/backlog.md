@@ -52,16 +52,16 @@ Externalize whisper.cpp/Bielik model paths, inference parameters, thresholds and
 ---
 
 ### TASK-004: TLS HTTPS/WSS 8443, PKCS12 Keystore Bind-Mount & SAN Generator (US-028)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Configure embedded Spring Boot HTTPS/WSS port 8443 with bind-mounted PKCS12 keystore fallback, parameterized SAN generator and HTTP :8080 redirect enabling Chrome/Edge LAN `getUserMedia` microphone capture and encrypted WSS streaming.
 
 **Acceptance Criteria**:
-- [ ] HTTPS/WSS on port 8443 configured with PKCS12 keystore bind-mount `./certs/keystore.p12` + embedded classpath fallback
-- [ ] Parameterized `$SAN` generator updates SAN without rebuilding app image
-- [ ] HTTP :8080 redirects to HTTPS :8443
-- [ ] TLS enables Chrome/Edge LAN browser `getUserMedia` microphone permission and encrypted WSS audio streaming; startup TLS smoke tests pass
+- [x] HTTPS/WSS on port 8443 configured with PKCS12 keystore bind-mount `./certs/keystore.p12` + embedded classpath fallback
+- [x] Parameterized `$SAN` generator updates SAN without rebuilding app image
+- [x] HTTP :8080 redirects to HTTPS :8443
+- [x] TLS enables Chrome/Edge LAN browser `getUserMedia` microphone permission and encrypted WSS audio streaming; startup TLS smoke tests pass
 
 **Blocked by**: TASK-001, TASK-003
 **Blocks**: TASK-014, TASK-015, TASK-035, TASK-046, TASK-054, TASK-055, TASK-056, TASK-057, TASK-058

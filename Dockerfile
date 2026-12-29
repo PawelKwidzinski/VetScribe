@@ -31,7 +31,7 @@ COPY --from=builder /app/target/vetassistant.jar /app/app.jar
 
 USER appuser
 
-EXPOSE 8443
+EXPOSE 8443 8080
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
   CMD curl -k -s https://localhost:8443/api/health || exit 1

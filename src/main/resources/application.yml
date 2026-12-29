@@ -8,11 +8,15 @@ server:
   port: ${SERVER_PORT:8443}
   ssl:
     enabled: true
-    key-store: ${TLS_KEYSTORE_PATH:file:/app/certs/keystore.p12}
+    key-store: ${TLS_KEYSTORE_PATH:classpath:certs/keystore.p12}
     key-store-type: PKCS12
     key-store-password: ${TLS_KEYSTORE_PASSWORD:devpassword}
     key-password: ${TLS_KEY_PASSWORD:devpassword}
     key-alias: ${TLS_KEY_ALIAS:vetassistant}
+
+tls:
+  https-port: ${SERVER_PORT:8443}
+  http-redirect-enabled: true
 
 vetassistant:
   hardware:
