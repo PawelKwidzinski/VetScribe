@@ -1,17 +1,58 @@
 package com.vetassistant.audioingest;
 
+import com.vetassistant.session.rooms.ConsentState;
+import com.vetassistant.session.rooms.RecordingState;
+import com.vetassistant.session.rooms.Session;
+import com.vetassistant.session.rooms.SessionRepository;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.BinaryWebSocketHandler;
 
-/** Refuses owner audio until the consent pipeline is implemented. */
+/** Enforces consent and recording state before accepting owner audio. */
 @Component
 public class AudioWebSocketHandler extends BinaryWebSocketHandler {
+    private final SessionRepository sessionRepository;
+
+    public AudioWebSocketHandler(SessionRepository sessionRepository) {
+        this.sessionRepository = sessionRepository;
+    }
+
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+        String query = session.getUri() == null ? null : session.getUri().getQuery();
+        if (query != null) {
+            for (String parameter : query.split("&")) {
+                if (parameter.startsWith("sessionId=")) {
+                    try {
+                        session.getAttributes()
+                                .put("sessionId", UUID.fromString(parameter.substring(10)));
+                    } catch (IllegalArgumentException ignored) {
+                        session.close(new CloseStatus(4403, "Consent required"));
+                    }
+                }
+            }
+        }
+        if (!session.getAttributes().containsKey("sessionId")) {
+            session.close(new CloseStatus(4403, "Consent required"));
+        }
+    }
+
     @Override
     protected void handleBinaryMessage(WebSocketSession session, BinaryMessage message)
             throws Exception {
+        Object sessionId = session.getAttributes().get("sessionId");
+        if (sessionId instanceof UUID uuid) {
+            Optional<Session> current = sessionRepository.findById(uuid);
+            if (current.isPresent()
+                    && current.get().consentState() == ConsentState.CONSENT_GRANTED
+                    && current.get().recordingState() == RecordingState.RECORDING) {
+                return;
+            }
+        }
         session.close(new CloseStatus(4403, "Consent required"));
     }
 }

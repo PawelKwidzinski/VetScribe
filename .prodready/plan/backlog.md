@@ -152,16 +152,16 @@ Screen 1 consent clause card displays Polish clause v1.3 with GDPR/RODO citation
 ---
 
 ### TASK-010: Consent Registration Endpoint & Server Consent Enforcement (US-001 part 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement session creation POST `/api/sessions`, GET `/api/sessions/{sessionId}`, consent registration POST `/api/sessions/{sessionId}/consent` with clause v1.3 validation, volatile consent storage, consent audit entry without PII, and backend transition/WS consent refusal.
 
 **Acceptance Criteria**:
-- [ ] POST `/api/sessions` creates volatile session in AWAITING_CONSENT with roomId/species
-- [ ] POST consent validates clause v1.3 and stores CONSENT_GRANTED consentTimestamp/clauseVersion volatile only; consent audit references clause version without PII
-- [ ] GET `/api/sessions/{sessionId}` returns volatile session status
-- [ ] Backend rejects transitions out of AWAITING_CONSENT; audio frames without consent refused with WebSocket close code 4403
+- [x] POST `/api/sessions` creates volatile session in AWAITING_CONSENT with roomId/species
+- [x] POST consent validates clause v1.3 and stores CONSENT_GRANTED consentTimestamp/clauseVersion volatile only; consent audit references clause version without PII
+- [x] GET `/api/sessions/{sessionId}` returns volatile session status
+- [x] Backend rejects transitions out of AWAITING_CONSENT; audio frames without consent refused with WebSocket close code 4403
 
 **Blocked by**: TASK-005, TASK-006, TASK-009
 **Blocks**: TASK-011, TASK-012, TASK-014, TASK-015, TASK-016, TASK-017, TASK-048, TASK-050

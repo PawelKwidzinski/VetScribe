@@ -31,4 +31,38 @@ public record Session(
             throw new IllegalArgumentException("Unsupported consent clause version");
         }
     }
+
+    public Session withConsentGranted(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                ConsentState.CONSENT_GRANTED,
+                "v1.3",
+                timestamp,
+                clinicianOnly,
+                true,
+                RecordingState.ENDED,
+                leaseToken,
+                startedAt,
+                endedAt,
+                isApproved);
+    }
+
+    public Session withRecordingStarted(Instant timestamp) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                RecordingState.RECORDING,
+                leaseToken,
+                timestamp,
+                null,
+                isApproved);
+    }
 }
