@@ -1,0 +1,84 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+/assets/vetscribe-human-voice.wav
+/patches/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### jte ###
+/jte-classes/
+/jte-work/
+
+### agents ###
+.opencode
+.agents
+.gemini/
+AGENTS.md
+
+### env ###
+.env
+
+### local sqlite databases (prod lives on LUKS mount) ###
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+### TASK-007 R1 spike: native whisper.cpp build + models + TTS fixtures (large, gitignored) ###
+/native/
+/models/
+/fixtures/
+
+### python extraction scripts ###
+__pycache__/
+
+### Playwright E2E artifacts ###
+/tests/e2e/node_modules/
+/tests/e2e/test-results/
+/tests/e2e/playwright-report/
+
+### Standalone CLI binaries ###
+/bin/*
+!/bin/.gitkeep
+/.cache/
+
+### TLS Private Keys (ADR-004 / Rule B1) ###
+*.key
+scripts/certs/*.key
+certs/*
+!certs/.gitkeep
+
+### local logs (audit.log lives here at runtime) ###
+logs/
+# Bielik swap gate channel (ADR-005) — runtime flag files, never committed
+swap/*
+!swap/.gitkeep

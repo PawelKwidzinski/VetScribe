@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Medyczny Skryba — Mockup UI Gabinetu Weterynaryjnego (100% On-Premise · Offline)</title>
+<!--
+  MOCKUP UI — zsynchronizowany z bieżącym widkiem aplikacji (src/main/jte/**, static/css/app.css).
+  Nowości względem starej makiety: gabinety wielostanowiskowe (room dashboard + lease),
+  pasek „Na żywo" (partial SSE), asystent kliniczny w dwóch warstwach (Podstawowe/Rozszerzone),
+  dyktowanie na Ekranie 3 (Right-Ctrl PTT), tryb notatki lekarza (US-030), autozapis SOAP,
+  banner blokady stanowiska, karta „Brak aktywnej wizyty".
+  Podgląd stanów alternatywnych (konsola przeglądarki):
+    previewState('locked' | 'nosession' | 'failure' | 'clinician' | 'transcript-empty' | 'normal')
+-->
+<script>
+  try {
+    if (localStorage.getItem('skryba.theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          teal: {
+            50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4',
+            400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e',
+            800: '#115e59', 900: '#134e4a', 950: '#042f2e'
+          }
+        }
+      }
+    }
+  };
+</script>
+<style>
+  /* Klasy przeniesione 1:1 z src/main/resources/static/css/input.css (build Tailwind v4 → app.css) */
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  [hidden] { display: none !important; }
+
+  @keyframes pulse-rec { 0%,100% { opacity: 1; } 50% { opacity: .2; } }
+  .rec-dot { animation: pulse-rec 1.6s ease-in-out infinite; }
+
+  @keyframes wave { 0%,100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+  .wave-bar { animation: wave 1.1s ease-in-out infinite; transform-origin: center; }
+  .wave-bar:nth-child(2) { animation-delay: .15s; }
+  .wave-bar:nth-child(3) { animation-delay: .3s; }
+  .wave-bar:nth-child(4) { animation-delay: .45s; }
+  .wave-bar:nth-child(5) { animation-delay: .2s; }
+  .wave-bar:nth-child(6) { animation-delay: .5s; }
+  .wave-bar.paused { animation-play-state: paused; transform: scaleY(.25); }
+
+  /* VU-meter (16 segmentów LED −48…0 dB: zieleń ≤ −12, żółć ≤ −3, czerwień wyżej) */
+  .vu-meter { display: flex; align-items: stretch; gap: 3px; height: 40px; padding: 6px 10px;
+    background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 9999px; }
+  .dark .vu-meter { background: #0f172a; border-color: #334155; }
+  .vu-meter .vu-seg { flex: 1; min-width: 3px; border-radius: 3px; background: #e2e8f0;
+    transition: background-color 90ms linear, box-shadow 120ms linear; }
+  .dark .vu-meter .vu-seg { background: #334155; }
+  .vu-meter .vu-seg.lit.vu-green { background: #10b981; }
+  .vu-meter .vu-seg.lit.vu-yellow { background: #f59e0b; }
+  .vu-meter .vu-seg.lit.vu-red { background: #ef4444; box-shadow: 0 0 6px rgb(239 68 68 / .45); }
+
+  @keyframes vitalGlowPulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7); }
+    50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(20, 184, 166, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+  }
+  .vital-glow-pulse { animation: vitalGlowPulse 1.2s ease-out; }
+
+  @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+  .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 40%, #e2e8f0 60%); background-size: 800px 100%; animation: shimmer 1.8s linear infinite; }
+  .dark .skeleton { background: linear-gradient(90deg, #1e293b 25%, #334155 40%, #1e293b 25%, #334155 40%, #1e293b 60%); background-size: 800px 100%; }
+
+  .transcript-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+  .dark .transcript-scroll { scrollbar-color: #334155 transparent; }
+
+  /* Kafelki gatunków pacjenta (Ekran 1: Zgoda) — geometria 3:2, grafika 58% */
+  .species-tile {
+    position: relative; display: grid; place-items: center; gap: 2px;
+    aspect-ratio: 3 / 2; width: 100%; border-radius: 1rem; border: 2px solid #E2E8F0;
+    background: linear-gradient(150deg, var(--tile-from, #F1F5F9), var(--tile-to, #E2E8F0));
+    box-shadow: 0 1px 2px rgb(15 23 42 / .06);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; cursor: pointer;
+  }
+  .dark .species-tile { border-color: #334155; }
+  .species-tile:hover { transform: translateY(-3px); box-shadow: 0 10px 22px -6px rgb(15 23 42 / .25); }
+  .species-tile:focus-visible { outline: 2px solid #0D9488; outline-offset: 2px; }
+  .species-tile.is-active { border-color: #0D9488; box-shadow: 0 0 0 3px rgb(13 148 136 / .28), 0 6px 16px -6px rgb(13 148 136 / .45); }
+  .tile-art { width: 58%; height: auto; filter: drop-shadow(0 3px 5px rgb(15 23 42 / .22)); }
+  .tile-label { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: #1E293B; }
+  .species-tile.is-active .tile-label { color: #0F766E; }
+  .tile-check { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px;
+    opacity: 0; transform: scale(.5); transition: opacity .15s ease, transform .15s ease; }
+  .species-tile.is-active .tile-check { opacity: 1; transform: scale(1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .species-tile, .tile-check { transition: none; }
+    .species-tile:hover { transform: none; }
+    .vu-meter .vu-seg { transition: none; }
+  }
+
+  /* Pola sekcji SOAP (Ekran 3) — wysokość podąża za treścią (Chromium/Edge) */
+  textarea[data-soap-section] { field-sizing: content; }
+</style>
+<script>
+  const SPECIES_LABELS = { DOG: 'Pies', CAT: 'Kot', OTHER: 'Inne' };
+  const SRW_DICTIONARY = [
+    { codeSRW: 'SRW-STO-001', officialPolishName: 'Choroba przyzębia', venomEquivalent: 'Periodontal disease' },
+    { codeSRW: 'SRW-STO-002', officialPolishName: 'Zapalenie dziąseł', venomEquivalent: 'Gingivitis' },
+    { codeSRW: 'SRW-STO-006', officialPolishName: 'Kamień nazębny', venomEquivalent: 'Dental calculus' },
+    { codeSRW: 'SRW-GAS-004', officialPolishName: 'Biegunka ostra', venomEquivalent: 'Acute diarrhoea' },
+    { codeSRW: 'SRW-GAS-008', officialPolishName: 'Ostre zapalenie żołądka i jelit', venomEquivalent: 'Acute gastroenteritis' },
+    { codeSRW: 'SRW-OTO-001', officialPolishName: 'Zapalenie ucha zewnętrznego', venomEquivalent: 'Otitis externa' }
+  ];
+
+  let currentStep = 1;
+  let selectedSpecies = 'DOG';
+  let recState = 'RECORDING'; // IDLE | AWAITING_CONSENT | RECORDING | PAUSED | SYNTHESIZING_SOAP
+  let timerSeconds = 187; // 03:07
+  let timerInterval = null;
+  let micGain = 4.0;
+  let isNoteApproved = false;
+  let isClinicianMode = false;
+  let soapDirty = false;
+  let savedSoapContent = null;
+  let synthesisCount = 1;
+  let vuInterval = null;
+  let calVuInterval = null;
+  let calFloor = null;
+  let saveChipTimer = null;
+
+  let diagnoses = [
+    { codeSRW: 'SRW-GAS-008', officialPolishName: 'Ostre zapalenie żołądka i jelit', venomEquivalent: 'Acute gastroenteritis', verdict: 'SUGGESTED', source: 'AI' },
+    { codeSRW: 'SRW-GAS-004', officialPolishName: 'Biegunka ostra', venomEquivalent: 'Acute diarrhoea', verdict: 'ACCEPTED', source: 'AI' },
+    { codeSRW: 'SRW-STO-001', officialPolishName: 'Choroba przyzębia', venomEquivalent: 'Periodontal disease', verdict: 'ACCEPTED', source: 'MANUAL' }
+  ];
+
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('skryba.theme', isDark ? 'dark' : 'light'); } catch (e) {}
+  }
+
+  function fmtClock(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  /* ── Ekran 1: gabinety (room-dashboard.jte — zwijanie jak Alpine x-show + localStorage) ──── */
+  function toggleRooms() {
+    const open = document.getElementById('room-cards').classList.contains('hidden');
+    document.getElementById('room-cards').classList.toggle('hidden', !open);
+    document.getElementById('room-cards').classList.toggle('grid', open);
+    document.getElementById('room-summary-chips').classList.toggle('hidden', open);
+    document.querySelector('[data-rooms-toggle] span').textContent = open ? 'Zwiń gabinety' : 'Rozwiń gabinety';
+    document.querySelector('[data-rooms-toggle] svg').classList.toggle('-rotate-90', !open);
+    try { localStorage.setItem('skryba.roomsCollapsed', String(!open)); } catch (e) {}
+  }
+
+  function selectSpecies(species) {
+    selectedSpecies = species;
+    document.querySelectorAll('.species-tile').forEach((btn) => {
+      const active = btn.dataset.species === species;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    const label = SPECIES_LABELS[species] || '—';
+    document.querySelectorAll('[data-species-label]').forEach((el) => { el.textContent = label; });
+  }
+
+  function updateConsentGate(checked) {
+    const btn = document.getElementById('start-btn');
+    if (!btn) return;
+    btn.disabled = !checked;
+    btn.dataset.startState = checked ? 'ready' : 'locked';
+    btn.classList.toggle('opacity-40', !checked);
+    btn.classList.toggle('cursor-not-allowed', !checked);
+    btn.classList.toggle('hover:bg-teal-800', checked);
+  }
+
+  /* ── Nawigacja ekranów (step-nav.jte) ────────────────────────────────────────────────────── */
+  function setStep(step) {
+    currentStep = step;
+    document.querySelectorAll('.screen-view').forEach((el) => el.classList.add('hidden'));
+    const screen = document.getElementById(`screen-${step}`);
+    if (screen) screen.classList.remove('hidden');
+
+    updateStepNav();
+    syncNavbarCluster();
+
+    if (step === 2) {
+      startLiveTimer();
+      renderRecordingUi();
+    } else {
+      stopLiveTimer();
+    }
+    if (step === 3) {
+      renderReviewState();
+      renderDiagnosisCards();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateStepNav() {
+    const steps = [
+      { id: 'nav-step-1', num: 1, label: '1. Zgoda' },
+      { id: 'nav-step-2', num: 2, label: '2. Nagrywanie' },
+      { id: 'nav-step-3', num: 3, label: '3. Akceptacja' }
+    ];
+    const checkSvg = '<svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+    steps.forEach((s) => {
+      const el = document.getElementById(s.id);
+      if (!el) return;
+      if (currentStep === s.num) {
+        el.className = 'step-item step-active flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold shadow-sm text-teal-700 dark:text-teal-400 bg-white dark:bg-slate-900 ring-1 ring-teal-500/20 cursor-pointer';
+        el.setAttribute('aria-current', 'step');
+        el.innerHTML = `<span>${s.label}</span>`;
+      } else if (currentStep > s.num) {
+        el.className = 'step-item step-completed flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 transition cursor-pointer';
+        el.removeAttribute('aria-current');
+        el.innerHTML = `${checkSvg}<span>${s.label}</span>`;
+      } else {
+        el.className = 'step-item step-inactive px-4 py-2 rounded-lg font-medium text-slate-400 dark:text-slate-500 transition hover:text-teal-600 cursor-pointer';
+        el.removeAttribute('aria-current');
+        el.innerHTML = `<span>${s.label}</span>`;
+      }
+    });
+  }
+
+  function syncNavbarCluster() {
+    const noSession = document.getElementById('screen-2').dataset.noSession === 'true';
+    const recTimer = document.getElementById('nav-rec-timer');
+    const recWave = document.querySelector('[data-rec-wave]');
+    const navSpecies = document.getElementById('nav-species-badge');           // Ekran 2 (z ikoną)
+    const navSpeciesPlain = document.getElementById('nav-species-badge-plain'); // Ekran 3 (bez ikony)
+    const micBtn = document.querySelector('[data-mic-modal-open]');
+
+    const showSession = currentStep === 2 && !noSession;
+    if (recTimer) {
+      recTimer.classList.toggle('hidden', !showSession);
+      recTimer.classList.toggle('inline-flex', showSession);
+    }
+    if (recWave) {
+      const live = showSession && (recState === 'RECORDING' || recState === 'PAUSED');
+      recWave.classList.toggle('flex', live);
+      recWave.classList.toggle('hidden', !live);
+      Array.from(recWave.children).forEach((bar) => {
+        bar.classList.toggle('paused', recState === 'PAUSED');
+        bar.classList.toggle('opacity-30', recState === 'PAUSED');
+      });
+    }
+    if (navSpecies) {
+      navSpecies.classList.toggle('hidden', !showSession);
+      navSpecies.classList.toggle('inline-flex', showSession);
+    }
+    if (navSpeciesPlain) {
+      navSpeciesPlain.classList.toggle('hidden', currentStep !== 3);
+      navSpeciesPlain.classList.toggle('inline-flex', currentStep === 3);
+    }
+    if (micBtn) {
+      micBtn.classList.toggle('hidden', currentStep === 3);
+      micBtn.classList.toggle('inline-flex', currentStep !== 3);
+    }
+  }
+
+  function startLiveTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (recState === 'RECORDING') { // serwer zamraża licznik w PAUSED (session-timer.js)
+        timerSeconds++;
+        const clock = fmtClock(timerSeconds);
+        const navTimer = document.getElementById('nav-rec-timer');
+        if (navTimer) navTimer.textContent = clock;
+      }
+    }, 1000);
+  }
+
+  function stopLiveTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+</script>
+<script>
+  /* ── Ekran 2: etykieta stanu wizyty (rec-state-label.jte — 5 wariantów) ─────────────────── */
+  function renderRecordingUi() {
+    const badge = document.getElementById('rec-state-label');
+    const controls = document.getElementById('recording-controls');
+    const navTimer = document.getElementById('nav-rec-timer');
+    if (navTimer) navTimer.textContent = fmtClock(timerSeconds);
+
+    if (badge) {
+      if (recState === 'RECORDING') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-400 text-sm font-semibold';
+        badge.innerHTML = '<span class="rec-dot w-2.5 h-2.5 rounded-full bg-red-600"></span> NAGRYWANIE';
+      } else if (recState === 'PAUSED') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-sm font-semibold';
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> NAGRYWANIE WSTRZYMANE';
+      } else if (recState === 'AWAITING_CONSENT') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold';
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Oczekiwanie na zgodę właściciela';
+      } else if (recState === 'SYNTHESIZING_SOAP') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-900 text-teal-700 dark:text-teal-400 text-sm font-semibold';
+        badge.innerHTML = '<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg> Bielik: synteza SOAP...';
+      } else {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold';
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> IDLE';
+      }
+    }
+
+    if (controls) {
+      controls.dataset.recState = recState;
+      let html = '';
+      if (recState === 'IDLE') {
+        html = '<button type="button" id="start-recording-btn" onclick="setRecState(\'RECORDING\')" class="h-11 px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition flex items-center gap-2 cursor-pointer shadow-sm"><span class="w-3 h-3 rounded-full bg-white"></span> Rozpocznij nagrywanie</button>';
+      } else if (recState === 'RECORDING') {
+        html = '<button type="button" id="pause-btn" onclick="setRecState(\'PAUSED\')" class="h-11 min-w-[7.5rem] px-5 justify-center rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition flex items-center gap-2 cursor-pointer shadow-sm"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg> Pauza</button>'
+             + '<button type="button" id="finish-btn" onclick="finishRecordingMock()" class="h-11 px-5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white font-semibold text-sm transition flex items-center gap-2.5 cursor-pointer shadow-sm"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg> Zakończ wizytę</button>';
+      } else if (recState === 'PAUSED') {
+        html = '<button type="button" id="resume-btn" onclick="setRecState(\'RECORDING\')" class="h-11 min-w-[7.5rem] px-5 justify-center rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm transition flex items-center gap-2 cursor-pointer shadow-sm"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> Wznów</button>'
+             + '<button type="button" id="finish-btn" onclick="finishRecordingMock()" class="h-11 px-5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white font-semibold text-sm transition flex items-center gap-2.5 cursor-pointer shadow-sm"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg> Zakończ wizytę</button>';
+      }
+      // AWAITING_CONSENT i SYNTHESIZING_SOAP: pusty klaster — stan pokazuje etykieta + badge syntezy
+      controls.innerHTML = html;
+    }
+
+    syncTranscriptPartial();
+    syncNavbarCluster();
+  }
+
+  function setRecState(next) {
+    recState = next;
+    renderRecordingUi();
+  }
+
+  /* Pasek transkrypcji na żywo (TASK-083): partial SSE + pulsująca kropka (transcript-stream.js) */
+  function syncTranscriptPartial() {
+    const bar = document.querySelector('[data-transcript-partial-bar]');
+    if (!bar) return;
+    const dot = bar.querySelector('[data-transcript-partial-dot]');
+    const partial = bar.querySelector('[data-transcript-partial]');
+    const active = recState === 'RECORDING';
+    dot.classList.toggle('bg-teal-500', active);
+    dot.classList.toggle('animate-pulse', active);
+    dot.classList.toggle('bg-slate-300', !active);
+    dot.classList.toggle('dark:bg-slate-600', !active);
+    partial.dataset.partialActive = String(active);
+    partial.textContent = active ? '… i dlatego proponuję dziś dietę lekkostrawną, a właścicielka dopytuje o probiotyk dla' : '';
+  }
+
+  /* „Zakończ wizytę": spinner w ikonie, blokada sterowań, badge syntezy, przekierowanie na /review */
+  function finishRecordingMock() {
+    const finishBtn = document.getElementById('finish-btn');
+    const synthBadge = document.getElementById('synthesis-status');
+    const revokeBtn = document.querySelector('[data-withdraw-consent]');
+    if (finishBtn) {
+      finishBtn.disabled = true;
+      finishBtn.classList.add('cursor-wait', 'opacity-90');
+      finishBtn.innerHTML = '<svg class="w-4 h-4 shrink-0 animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg> Zakończ wizytę';
+    }
+    document.querySelectorAll('#recording-controls button').forEach((b) => { b.disabled = true; });
+    if (revokeBtn) revokeBtn.disabled = true;
+    if (synthBadge) synthBadge.classList.remove('invisible');
+    recState = 'SYNTHESIZING_SOAP';
+    renderRecordingUi();
+
+    setTimeout(() => {
+      if (synthBadge) synthBadge.classList.add('invisible');
+      if (revokeBtn) revokeBtn.disabled = false;
+      const revClock = document.getElementById('review-rec-clock');
+      if (revClock) revClock.textContent = fmtClock(timerSeconds);
+      recState = 'IDLE';
+      setStep(3);
+    }, 900);
+  }
+
+  function revokeConsentMock() {
+    if (!confirm('Właściciel pacjenta cofnął zgodę. Nagranie i bufor RAM zostaną natychmiast wyczyszczone (RODO art. 17). Czy na pewno?')) {
+      return;
+    }
+    showConsentBanner('revoked', 'Zgoda została cofnięta. Bufor audio i stan w pamięci RAM zostały natychmiast wyczyszczone (< 1 s, RODO art. 17).');
+    resetConsentForm();
+    setStep(1);
+  }
+
+  function purgeSessionMock() {
+    showConsentBanner('purged', 'Wizyta zakończona. Nagranie i dane tymczasowe zostały trwale usunięte (< 1 s, RODO art. 17). Gotowy na nowego pacjenta.');
+    resetConsentForm();
+    setStep(1);
+  }
+
+  function showConsentBanner(variant, text) {
+    const banner = document.getElementById('revocation-banner');
+    if (!banner) return;
+    banner.classList.remove('hidden');
+    banner.querySelector('[data-banner-text]').textContent = text;
+    const clinicianBtn = banner.querySelector('[data-revocation-clinician-note-btn]');
+    if (clinicianBtn) clinicianBtn.classList.toggle('hidden', variant !== 'revoked');
+  }
+
+  function resetConsentForm() {
+    const cb = document.getElementById('consent-checkbox');
+    if (cb) cb.checked = false;
+    updateConsentGate(false);
+    recState = 'IDLE';
+    isNoteApproved = false;
+    isClinicianMode = false;
+    soapDirty = false;
+    savedSoapContent = null;
+  }
+
+  /* ── Czipy parametrów (crucial-params.jte / crucial-param-chip.jte) ──────────────────────── */
+  function toggleParamPopover(trigger) {
+    const chip = trigger.closest('[data-param-chip]');
+    const owned = chip ? chip.querySelector('[data-chip-popover]') : null;
+    document.querySelectorAll('[data-chip-popover]').forEach((p) => { if (p !== owned) p.classList.add('hidden'); });
+    if (owned) {
+      owned.classList.toggle('hidden');
+      if (chip) chip.dataset.popoverOpen = String(!owned.classList.contains('hidden'));
+    }
+  }
+
+  const CHIP_EMPTY = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600';
+  const CHIP_FILLED = 'border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/25 hover:border-teal-500 dark:hover:border-teal-500';
+  const CHIP_WARNING = 'border-amber-400 dark:border-amber-500 bg-amber-50/80 dark:bg-amber-950/35 ring-1 ring-amber-400/50 hover:border-amber-500';
+
+  function chipSurface(btn, surface) {
+    [CHIP_EMPTY, CHIP_FILLED, CHIP_WARNING].forEach((s) => { btn.classList.remove(...s.split(' ')); });
+    btn.classList.add(...surface.split(' '));
+  }
+
+  function paramSet(key, display, warning) {
+    const chip = document.querySelector(`[data-param-chip][data-param-key="${key}"]`);
+    if (!chip || !display || !display.trim()) return;
+    const valSpan = chip.querySelector('[data-param-value]');
+    valSpan.textContent = display.trim();
+    const btn = chip.querySelector('[data-chip-toggle]');
+    chipSurface(btn, warning ? CHIP_WARNING : CHIP_FILLED);
+    btn.dataset.empty = 'false';
+    btn.title = warning ? warning : display.trim();
+    const warnBadge = chip.querySelector('[data-warning-badge]');
+    if (warning && !warnBadge) {
+      const badge = document.createElement('span');
+      badge.dataset.warningBadge = '';
+      badge.title = warning;
+      badge.className = 'text-[11px] font-bold text-amber-600 dark:text-amber-400';
+      badge.textContent = '⚠';
+      btn.appendChild(badge);
+    } else if (!warning && warnBadge) {
+      warnBadge.remove();
+    }
+    const clearBtn = chip.querySelector('[data-clear-param]');
+    if (clearBtn) clearBtn.classList.remove('hidden');
+    const pop = chip.querySelector('[data-chip-popover]');
+    if (pop) pop.classList.add('hidden');
+    chip.dataset.popoverOpen = 'false';
+    chip.classList.add('vital-glow-pulse');
+    setTimeout(() => chip.classList.remove('vital-glow-pulse'), 1200);
+    syncExtendedCounter();
+  }
+
+  function commitParamEdit(key) {
+    const chip = document.querySelector(`[data-param-chip][data-param-key="${key}"]`);
+    if (!chip) return;
+    const input = chip.querySelector('[data-param-input]');
+    if (!input || !input.value.trim()) return;
+    const unit = chip.dataset.paramUnit || '';
+    const raw = input.value.trim();
+    paramSet(key, unit && /^[0-9.,]+$/.test(raw) ? `${raw.replace(',', '.')} ${unit}` : raw);
+  }
+
+  function stepParam(key, delta) {
+    const chip = document.querySelector(`[data-param-chip][data-param-key="${key}"]`);
+    if (!chip) return;
+    const input = chip.querySelector('[data-param-input]');
+    const base = (input.value || input.getAttribute('placeholder') || '0').replace(',', '.').replace(/[^0-9.]/g, '');
+    const current = parseFloat(base) || 0;
+    const next = Math.max(0, current + delta);
+    input.value = delta % 1 === 0 ? String(Math.round(next)) : next.toFixed(1);
+    commitParamEdit(key);
+  }
+
+  function clearParam(key) {
+    const chip = document.querySelector(`[data-param-chip][data-param-key="${key}"]`);
+    if (!chip) return;
+    chip.querySelector('[data-param-value]').textContent = '--';
+    chipSurface(chip.querySelector('[data-chip-toggle]'), CHIP_EMPTY);
+    chip.querySelector('[data-chip-toggle]').dataset.empty = 'true';
+    const warnBadge = chip.querySelector('[data-warning-badge]');
+    if (warnBadge) warnBadge.remove();
+    const clearBtn = chip.querySelector('[data-clear-param]');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    const pop = chip.querySelector('[data-chip-popover]');
+    if (pop) pop.classList.add('hidden');
+    chip.dataset.popoverOpen = 'false';
+    syncExtendedCounter();
+  }
+
+  function syncExtendedCounter() {
+    const tier = document.querySelector('[data-param-tier="extended"]');
+    if (!tier) return;
+    // Licznik obejmuje tylko parametry z katalogu — czipy własne (＋) są poza nim
+    let filled = 0, total = 0;
+    tier.querySelectorAll('[data-param-chip][data-param-key]').forEach((c) => {
+      if (c.querySelector('[data-custom-marker]')) return;
+      total++;
+      if (c.querySelector('[data-param-value]').textContent.trim() !== '--') filled++;
+    });
+    const counter = tier.querySelector('[data-extended-counter]');
+    if (counter) counter.textContent = `${filled}/${total}`;
+  }
+
+  function addCustomParamMock(form) {
+    const label = form.elements.label.value.trim();
+    const value = form.elements.value.value.trim();
+    const unit = form.elements.unit.value.trim();
+    if (!label) return false;
+    const display = value ? (unit ? `${value} ${unit}` : value) : (unit || '--');
+    const container = document.getElementById('custom-params-row');
+    const addAnchor = container.querySelector('[data-add-parameter]');
+    const chip = document.createElement('span');
+    chip.dataset.paramChip = '';
+    chip.className = 'relative inline-flex rounded-lg';
+    chip.innerHTML = `
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">${label}</span>
+        <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100">${display}</span>
+        <span data-custom-marker title="Dodano ręcznie" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">＋</span>
+      </span>
+      <button type="button" data-remove-custom title="Usuń parametr" onclick="this.parentElement.remove()" class="ml-1 self-center px-1 text-sm font-bold text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">×</button>`;
+    container.insertBefore(chip, addAnchor);
+    form.reset();
+    toggleParamPopover(addAnchor.querySelector('[data-chip-toggle]'));
+    return false;
+  }
+
+  /* Zgłoszone objawy (symptom-chips.jte) */
+  function syncSymptomCount() {
+    const list = document.getElementById('symptom-list-row');
+    const badge = document.querySelector('[data-symptom-count]');
+    const empty = document.querySelector('[data-symptom-empty]');
+    if (!list || !badge) return;
+    const count = list.querySelectorAll('[data-symptom-chip]').length;
+    badge.textContent = String(count);
+    if (empty) empty.classList.toggle('hidden', count > 0);
+  }
+
+  function addManualSymptomMock(form) {
+    const label = form.elements.label.value.trim();
+    const tag = form.elements.specialtyTag.value;
+    if (!label || !tag) return false;
+    const list = document.getElementById('symptom-list-row');
+    const chip = document.createElement('span');
+    chip.dataset.symptomChip = '';
+    chip.className = 'inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/30 text-xs text-teal-900 dark:text-teal-100 transition-all';
+    chip.innerHTML = `
+      ${label}
+      <span data-symptom-manual title="Dodane ręcznie przez klinicystę" class="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">ręcznie</span>
+      <span data-symptom-tag class="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300">${tag}</span>
+      <button type="button" title="Usuń objaw" onclick="this.parentElement.remove(); syncSymptomCount();" class="ml-0.5 w-5 h-5 inline-flex items-center justify-center rounded-md text-teal-700/70 dark:text-teal-300/70 hover:bg-teal-200/60 dark:hover:bg-teal-800/60 transition cursor-pointer">&times;</button>`;
+    list.appendChild(chip);
+    form.reset();
+    syncSymptomCount();
+    return false;
+  }
+</script>
+<script>
+  /* ── Ekran 3: Akceptacja (review.jte + soap-*.js + diagnosis-codes.js) ───────────────────── */
+  function renderReviewState() {
+    const pendingBanner = document.querySelector('[data-approval-banner="review"]');
+    const verifiedBanner = document.querySelector('[data-approval-banner="verified"]');
+    const regenBtn = document.getElementById('regen-btn');
+    const dictateBtn = document.getElementById('soap-dictate-btn');
+    const bottomActions = document.getElementById('review-bottom-actions');
+    const modePill = document.querySelector('[data-summary-mode-pill]');
+    const recordingTime = document.querySelector('[data-summary-recording-time]');
+    const rightHint = document.querySelector('[data-summary-right-hint]');
+
+    if (pendingBanner) pendingBanner.classList.toggle('hidden', isNoteApproved);
+    if (verifiedBanner) verifiedBanner.classList.toggle('hidden', !isNoteApproved);
+    const pillIcon = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>';
+    if (modePill) modePill.innerHTML = pillIcon + ' ' + (isClinicianMode ? 'Tryb notatki lekarza' : 'Nagrywanie zakończone');
+    if (recordingTime) recordingTime.classList.toggle('hidden', isClinicianMode);
+    if (rightHint) rightHint.textContent = isClinicianMode ? 'Po akceptacji notatka zostanie trwale usunięta' : 'Po akceptacji nagranie zostanie trwale usunięte';
+
+    document.querySelectorAll('[data-soap-section]').forEach((ta) => {
+      if (isNoteApproved) ta.setAttribute('readonly', 'readonly'); else ta.removeAttribute('readonly');
+    });
+
+    if (regenBtn) {
+      const regenLocked = isNoteApproved || isClinicianMode;
+      regenBtn.disabled = regenLocked;
+      regenBtn.classList.toggle('opacity-50', regenLocked);
+      regenBtn.classList.toggle('cursor-not-allowed', regenLocked);
+      regenBtn.classList.toggle('hover:border-teal-500', !regenLocked);
+      regenBtn.classList.toggle('cursor-pointer', !regenLocked);
+      regenBtn.title = isNoteApproved ? 'Zatwierdzona notatka — ponowna synteza jest zablokowana'
+        : (isClinicianMode ? 'Notatka lekarza — dyktowana bez transkrypcji, regeneracja AI jest niedostępna' : 'Regeneruje notatkę na podstawie zachowanych objawów i parametrów');
+      const count = regenBtn.querySelector('[data-synthesis-count]');
+      if (count) { count.textContent = String(synthesisCount); count.classList.toggle('hidden', synthesisCount === 0); }
+    }
+    if (dictateBtn) {
+      dictateBtn.disabled = isNoteApproved;
+      dictateBtn.dataset.dictateState = isNoteApproved ? 'locked' : 'idle';
+      dictateBtn.title = isNoteApproved ? 'Zatwierdzona notatka — dyktowanie jest zablokowane' : 'Przytrzymaj Prawy Ctrl (albo kliknij), aby podyktować do aktywnej sekcji';
+    }
+
+    if (bottomActions) {
+      if (!isNoteApproved) {
+        bottomActions.innerHTML = `
+          <button id="copy-btn" type="button" disabled data-export-state="locked" title="Dostępne po zaakceptowaniu notatki" class="cursor-not-allowed opacity-40 h-11 px-5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-400 text-xs sm:text-sm font-medium flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>
+            <span>Kopiuj do schowka (HTML)</span>
+          </button>
+          <button id="accept-btn" type="button" onclick="acceptNoteMock()" class="h-11 px-7 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm transition flex items-center justify-center gap-2.5 cursor-pointer shadow-lg shadow-teal-700/20 disabled:opacity-60 disabled:cursor-wait">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            <span>Akceptuję notatkę i kończę</span>
+          </button>`;
+      } else {
+        bottomActions.innerHTML = `
+          <button data-export-copy id="copy-btn" type="button" onclick="copyFullHtmlMock()" data-export-state="ready" title="Kopiuj zatwierdzoną notatkę" class="h-11 px-5 rounded-xl border border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 text-xs sm:text-sm font-medium flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>
+            <span>Kopiuj do schowka (HTML)</span>
+          </button>
+          <button data-finish-return type="button" onclick="purgeSessionMock()" title="Trwale usuwa nagranie i transkrypt z RAM (RODO) i wraca na ekran zgody" class="h-11 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/><path d="M21 12H9"/></svg>
+            <span>Zakończ — wyczyść RAM i wróć</span>
+          </button>`;
+      }
+    }
+    syncSoapProgress();
+  }
+
+  function syncSoapProgress() {
+    const any = ['S', 'O', 'A', 'P'].some((k) => document.getElementById(`soap-textarea-${k}`).value.trim());
+    const progress = document.querySelector('[data-soap-section-progress]');
+    const bar = document.querySelector('[data-soap-section-progress-bar]');
+    if (progress) progress.textContent = any ? '4/4 wygenerowane' : '0/4 wygenerowane';
+    if (bar) bar.style.width = any ? '100%' : '0%';
+  }
+
+  function acceptNoteMock() {
+    isNoteApproved = true;
+    soapDirty = false;
+    renderReviewState();
+  }
+
+  /* Autozapis notatki (Alpine vetscribeSoapReview): debounce 400 ms + chip „Zapisywanie…/Zapisano" */
+  function soapEdited() {
+    soapDirty = true;
+    showSaveStatus('Zapisywanie…');
+    if (saveChipTimer) clearTimeout(saveChipTimer);
+    saveChipTimer = setTimeout(() => {
+      showSaveStatus('Zapisano');
+      saveChipTimer = setTimeout(() => showSaveStatus(''), 1500);
+    }, 400);
+  }
+
+  function showSaveStatus(text) {
+    const chip = document.querySelector('[data-soap-save-status]');
+    if (chip) { chip.textContent = text; chip.classList.toggle('hidden', !text); }
+  }
+
+  /* Ponowna synteza (soap-regenerate.js): confirm przy brudnych edycjach, spinner, licznik */
+  function regenerateSoapMock() {
+    if (isNoteApproved || isClinicianMode) return;
+    if (soapDirty && !confirm('Uwaga: własne edycje sekcji zostaną nadpisane przez nową syntezę. Kontynuować?')) return;
+    const btn = document.getElementById('regen-btn');
+    const icon = btn.querySelector('[data-regen-icon]');
+    const spinner = btn.querySelector('[data-regen-spinner]');
+    btn.disabled = true;
+    icon.classList.add('hidden');
+    spinner.classList.remove('hidden');
+    setTimeout(() => {
+      synthesisCount++;
+      soapDirty = false;
+      icon.classList.remove('hidden');
+      spinner.classList.add('hidden');
+      btn.disabled = false;
+      renderReviewState();
+      flashCopyToast('Notatka zaktualizowana na podstawie zachowanych objawów i parametrów');
+    }, 900);
+  }
+
+  /* Dyktowanie na Ekranie 3 (soap-dictation.js): klik-toggle albo Right-Ctrl Push-to-Talk */
+  let dictateState = 'idle';
+  function toggleDictation(force) {
+    if (isNoteApproved) return;
+    if (dictateState === 'recording' && force !== true) { stopDictation(); return; }
+    if (dictateState !== 'idle') return;
+    dictateState = 'recording';
+    const btn = document.getElementById('soap-dictate-btn');
+    btn.dataset.dictateState = 'recording';
+    btn.querySelector('[data-dictate-dot]').classList.remove('hidden');
+    btn.querySelector('[data-dictate-label]').textContent = 'Mów…';
+    const target = btn.dataset.dictateTarget || 'P';
+    document.querySelector(`[data-soap-panel="${target}"]`).classList.add('ring-2', 'ring-rose-400');
+  }
+
+  function stopDictation() {
+    if (dictateState !== 'recording') return;
+    dictateState = 'transcribing';
+    const btn = document.getElementById('soap-dictate-btn');
+    btn.dataset.dictateState = 'transcribing';
+    const target = btn.dataset.dictateTarget || 'P';
+    document.querySelector(`[data-soap-panel="${target}"]`).classList.remove('ring-2', 'ring-rose-400');
+    btn.querySelector('[data-dictate-icon]').classList.add('hidden');
+    btn.querySelector('[data-dictate-spinner]').classList.remove('hidden');
+    btn.querySelector('[data-dictate-label]').textContent = 'Transkrybuję…';
+    setTimeout(() => {
+      const ta = document.getElementById(`soap-textarea-${target}`);
+      ta.value = (ta.value.trim() + ' Podyktowano: właścicielka potwierdza, że od rana pacjent nie podjął próby wymiotu, apetyt wraca.').trim();
+      btn.querySelector('[data-dictate-dot]').classList.add('hidden');
+      btn.querySelector('[data-dictate-icon]').classList.remove('hidden');
+      btn.querySelector('[data-dictate-spinner]').classList.add('hidden');
+      btn.querySelector('[data-dictate-label]').textContent = 'Nagraj';
+      btn.dataset.dictateState = 'idle';
+      dictateState = 'idle';
+      soapEdited();
+      syncSoapProgress();
+    }, 1300);
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.code === 'ControlRight' && !event.repeat && currentStep === 3) {
+      toggleDictation(true);
+      event.preventDefault();
+    }
+  });
+  document.addEventListener('keyup', (event) => {
+    if (event.code === 'ControlRight') stopDictation();
+  });
+
+  function copySectionContent(btn, textareaId) {
+    const textarea = document.getElementById(textareaId);
+    if (!textarea || !textarea.value.trim()) return;
+    const span = btn.querySelector('span');
+    const orig = span ? span.textContent : 'Kopiuj';
+    navigator.clipboard.writeText(textarea.value).then(() => {
+      if (span) span.textContent = 'Skopiowano ✓';
+      setTimeout(() => { if (span) span.textContent = orig; }, 1800);
+    });
+  }
+
+  function copyFullHtmlMock() {
+    const s = document.getElementById('soap-textarea-S').value;
+    const o = document.getElementById('soap-textarea-O').value;
+    const a = document.getElementById('soap-textarea-A').value;
+    const p = document.getElementById('soap-textarea-P').value;
+    const accepted = diagnoses
+      .filter((d) => d.verdict === 'ACCEPTED')
+      .map((d) => `${d.codeSRW} — ${d.officialPolishName}`)
+      .join(', ');
+    const html = `<b>Notatka konsultacji weterynaryjnej — ${SPECIES_LABELS[selectedSpecies]}</b><br><br><b>S:</b> ${s}<br><b>O:</b> ${o}<br><b>A:</b> ${a}${accepted ? `<br><b>Kody SRW:</b> ${accepted}` : ''}<br><b>P:</b> ${p}`;
+    navigator.clipboard.writeText(html).then(() => {
+      flashCopyToast('Skopiowano — gotowe do wklejenia w Klinika XP (Ctrl+V) ✓');
+    });
+  }
+
+  function flashCopyToast(msg) {
+    const toast = document.querySelector('[data-copy-toast]');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 2600);
+  }
+
+  /* Karty kodów SRW + liczniki rozstrzygnięć */
+  function renderDiagnosisCards() {
+    const list = document.getElementById('diagnosis-list');
+    if (!list) return;
+    if (diagnoses.length === 0) {
+      list.innerHTML = '<p class="text-xs text-slate-400 dark:text-slate-500 italic">Brak sugestii — pojawią się po wygenerowaniu notatki SOAP.</p>';
+    } else {
+      list.innerHTML = diagnoses.map((dx) => {
+        const verdictBadge = dx.verdict === 'SUGGESTED'
+          ? '<span class="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500">Sugestia</span>'
+          : (dx.verdict === 'ACCEPTED'
+              ? '<span class="text-[10px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">Zatwierdzony</span>'
+              : '<span class="text-[10px] uppercase tracking-wider text-rose-500 dark:text-rose-400 font-semibold">Odrzucony</span>');
+        const manualBadge = dx.source === 'MANUAL'
+          ? '<span class="text-[10px] uppercase tracking-wider text-indigo-500 dark:text-indigo-400">dodano ręcznie</span>'
+          : '';
+        return `
+          <div data-diagnosis-card="${dx.codeSRW}" data-verdict="${dx.verdict}" data-source="${dx.source}" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 px-3.5 py-2.5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-mono text-xs font-bold text-teal-700 dark:text-teal-400">${dx.codeSRW}</span>
+              <span class="flex items-center gap-1.5">${verdictBadge}${manualBadge}</span>
+            </div>
+            <p class="text-sm leading-snug dark:text-slate-200 ${dx.verdict === 'REJECTED' ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${dx.officialPolishName}</p>
+            ${dx.venomEquivalent ? `<p class="mt-0.5 text-xs font-mono text-slate-400 dark:text-slate-500">VeNom: ${dx.venomEquivalent}</p>` : ''}
+            <div class="mt-2.5 flex items-center gap-2">
+              ${dx.verdict !== 'ACCEPTED' ? `<button type="button" onclick="setDiagnosisVerdict('${dx.codeSRW}','ACCEPTED')" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium transition cursor-pointer">Zatwierdź</button>` : ''}
+              ${dx.verdict !== 'REJECTED' ? `<button type="button" onclick="setDiagnosisVerdict('${dx.codeSRW}','REJECTED')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">Odrzuć</button>` : ''}
+              ${dx.verdict !== 'SUGGESTED' ? `<button type="button" onclick="setDiagnosisVerdict('${dx.codeSRW}','SUGGESTED')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer">Cofnij</button>` : ''}
+              <button type="button" onclick="removeDiagnosis('${dx.codeSRW}')" class="ml-auto px-2.5 py-1 rounded-lg text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-medium transition cursor-pointer">Usuń</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    const adjudicated = diagnoses.filter((d) => d.verdict !== 'SUGGESTED').length;
+    const accepted = diagnoses.filter((d) => d.verdict === 'ACCEPTED').length;
+    const progress = document.querySelector('[data-verdict-progress]');
+    const bar = document.querySelector('[data-verdict-progress-bar]');
+    if (progress) progress.textContent = `${adjudicated}/${diagnoses.length} rozstrzygnięte`;
+    if (bar) bar.style.width = `${diagnoses.length === 0 ? 0 : Math.round((adjudicated * 100) / diagnoses.length)}%`;
+    document.querySelectorAll('[data-export-code-count]').forEach((el) => { el.textContent = String(accepted); });
+  }
+
+  function setDiagnosisVerdict(code, verdict) {
+    const item = diagnoses.find((d) => d.codeSRW === code);
+    if (item) item.verdict = verdict;
+    renderDiagnosisCards();
+  }
+
+  function removeDiagnosis(code) {
+    diagnoses = diagnoses.filter((d) => d.codeSRW !== code);
+    renderDiagnosisCards();
+  }
+
+  /* Wyszukiwarka SRW (diagnosis-codes.js): debounce 250 ms, min. 2 znaki, limit=10 */
+  let srwSearchTimer = null;
+  function searchSrwTriggered(query) {
+    if (srwSearchTimer) clearTimeout(srwSearchTimer);
+    srwSearchTimer = setTimeout(() => searchSrwMock(query), 250);
+  }
+  function searchSrwMock(query) {
+    const box = document.getElementById('icd-search-results');
+    if (!box) return;
+    const q = (query || '').trim().toLowerCase();
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    const matches = SRW_DICTIONARY.filter(
+      (e) => e.codeSRW.toLowerCase().includes(q) || e.officialPolishName.toLowerCase().includes(q)
+    );
+    box.innerHTML = matches.map((e) => `
+      <div class="flex items-center justify-between gap-2 mt-2 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2">
+        <div class="min-w-0">
+          <span class="font-mono text-xs font-bold text-teal-700 dark:text-teal-400 mr-2">${e.codeSRW}</span>
+          <span class="text-xs dark:text-slate-300">${e.officialPolishName}</span>
+        </div>
+        <button type="button" onclick="addSrwCodeMock('${e.codeSRW}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium transition cursor-pointer">Dodaj</button>
+      </div>`).join('');
+  }
+
+  function addSrwCodeMock(code) {
+    const entry = SRW_DICTIONARY.find((e) => e.codeSRW === code);
+    if (!entry) return;
+    if (!diagnoses.some((d) => d.codeSRW === code)) {
+      diagnoses.push({ ...entry, verdict: 'ACCEPTED', source: 'MANUAL' });
+      renderDiagnosisCards();
+    }
+    document.getElementById('icd-search-results').innerHTML = '';
+    document.getElementById('icd-search-input').value = '';
+  }
+</script>
+<script>
+  /* ── MicConfigModal + MicCalibrationModal (mic-preflight.js / mic-calibration.js) ────────── */
+  function updateMicGain(val) {
+    micGain = parseFloat(val);
+    const formatted = `${micGain.toFixed(1)}×`;
+    const s1 = document.getElementById('mic-gain-slider');
+    const l1 = document.getElementById('mic-gain-value');
+    const s2 = document.querySelector('[data-calibration-gain]');
+    const l2 = document.querySelector('[data-calibration-gain-value]');
+    if (s1) s1.value = String(micGain);
+    if (l1) l1.textContent = formatted;
+    if (s2) s2.value = String(micGain);
+    if (l2) l2.textContent = formatted;
+  }
+
+  function paintVuSegments(containerSelector, levelSelector, db, mode) {
+    const bars = document.querySelectorAll(containerSelector);
+    const floor = -48;
+    const pct = Math.max(0, Math.min(100, ((db - floor) / -floor) * 100));
+    const lit = Math.round((pct / 100) * bars.length);
+    bars.forEach((bar, i) => {
+      const topDb = floor + ((i + 1) * -floor) / bars.length;
+      const zone = topDb > -3 ? 'vu-red' : (topDb > -12 ? 'vu-yellow' : 'vu-green');
+      bar.className = 'vu-seg ' + zone + (i < lit ? ' lit' : '');
+    });
+    const label = document.querySelector(levelSelector);
+    if (!label) return;
+    if (mode === 'calibration') {
+      const rms = Math.round(10 * Math.pow(10, (db - floor) / 26)); // umowna skala RMS dla mocka
+      label.textContent = `${rms * 10} RMS / próg ${calFloor === null ? '—' : calFloor} · ${Math.round(db)} dB`;
+    } else {
+      label.textContent = `${Math.round(pct)}% · ${db <= floor ? 'cisza' : Math.round(db) + ' dB'}`;
+    }
+  }
+
+  function openMicModal() {
+    document.getElementById('mic-config-modal').hidden = false;
+  }
+
+  function closeMicModal() {
+    document.getElementById('mic-config-modal').hidden = true;
+    stopVuProbe();
+  }
+
+  function toggleVuProbe(btn) {
+    if (vuInterval) {
+      stopVuProbe();
+    } else {
+      btn.textContent = 'Zatrzymaj test';
+      vuInterval = setInterval(() => {
+        const db = -24 + Math.random() * 14 + (micGain - 4.0) * 1.5;
+        paintVuSegments('[data-vu-bar]', '[data-vu-level]', Math.min(-1, db));
+      }, 110);
+    }
+  }
+
+  function stopVuProbe() {
+    if (vuInterval) { clearInterval(vuInterval); vuInterval = null; }
+    const btn = document.getElementById('mic-test-toggle');
+    if (btn) btn.textContent = 'Testuj mikrofon';
+    document.querySelectorAll('[data-vu-bar]').forEach((b) => { b.className = 'vu-seg'; });
+    const lvl = document.querySelector('[data-vu-level]');
+    if (lvl) lvl.textContent = '—';
+  }
+
+  function openCalibrationModal() {
+    stopVuProbe();
+    document.getElementById('mic-calibration-modal').hidden = false;
+    calVuInterval = setInterval(() => {
+      const db = -26 + Math.random() * 12;
+      paintVuSegments('[data-calibration-bar]', '[data-calibration-level]', db, 'calibration');
+    }, 120);
+  }
+
+  function closeCalibrationModal() {
+    document.getElementById('mic-calibration-modal').hidden = true;
+    if (calVuInterval) { clearInterval(calVuInterval); calVuInterval = null; }
+    const lvl = document.querySelector('[data-calibration-level]');
+    if (lvl) lvl.textContent = '—';
+  }
+
+  function calibrateRoomMock() {
+    const status = document.querySelector('[data-calibration-status]');
+    status.textContent = 'Próbka otoczenia ~10 s — proszę o ciszę…';
+    setTimeout(() => {
+      calFloor = 14;
+      document.querySelector('[data-calibration-floor-line]').textContent = `Zakotwiczony próg mowy: ${calFloor} RMS`;
+      status.textContent = 'Kalibracja zapisana w pamięci urządzenia.';
+    }, 1500);
+  }
+
+  function calibrateProbeMock() {
+    const status = document.querySelector('[data-calibration-status]');
+    status.textContent = 'Nagranie sondy 3 s…';
+    setTimeout(() => {
+      document.querySelector('[data-calibration-play-probe]').disabled = false;
+      status.textContent = 'Probe 3 s nagrany lokalnie (48 kB, audio/webm) — tylko do odsłuchu.';
+    }, 1200);
+  }
+
+  function calibratePlayMock() {
+    document.querySelector('[data-calibration-status]').textContent = 'Odtwarzanie lokalnej próbki…';
+  }
+
+  /* Zamknięcie popoverów po kliknięciu poza chip (w aplikacji: Alpine @click.outside) */
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-param-chip]')) return;
+    document.querySelectorAll('[data-chip-popover]').forEach((p) => p.classList.add('hidden'));
+    document.querySelectorAll('[data-param-chip][data-popover-open="true"]').forEach((c) => { c.dataset.popoverOpen = 'false'; });
+  });
+
+  /* ── Podgląd stanów alternatywnych (konsola): previewState('locked'|'nosession'|'failure'|
+     'clinician'|'transcript-empty'|'normal') ───────────────────────────────────────────────── */
+  function previewState(state) {
+    const lock = document.getElementById('screen-lock');
+    const s2 = document.getElementById('screen-2');
+    const failure = document.querySelector('[data-soap-failure-banner]');
+    document.body.dataset.sessionLocked = String(state === 'locked');
+
+    if (state === 'locked') {
+      document.querySelectorAll('.screen-view').forEach((el) => el.classList.add('hidden'));
+      lock.classList.remove('hidden');
+      return;
+    }
+    lock.classList.add('hidden');
+
+    if (state === 'nosession') {
+      s2.dataset.noSession = 'true';
+      document.getElementById('no-session-card').classList.remove('hidden');
+      document.querySelectorAll('.recording-only').forEach((el) => el.classList.add('hidden'));
+      setStep(2);
+      return;
+    }
+    s2.dataset.noSession = 'false';
+    document.getElementById('no-session-card').classList.add('hidden');
+    document.querySelectorAll('.recording-only').forEach((el) => el.classList.remove('hidden'));
+
+    if (failure) failure.classList.toggle('hidden', state !== 'failure');
+
+    if (state === 'clinician') {
+      // Nowa notatka lekarza (US-030) — świeży kontekst bez zatwierdzonej notatki
+      isNoteApproved = false;
+      soapDirty = false;
+      if (!isClinicianMode) {
+        savedSoapContent = ['S', 'O', 'A', 'P'].map((k) => document.getElementById(`soap-textarea-${k}`).value);
+      }
+      isClinicianMode = true;
+      ['S', 'O', 'A', 'P'].forEach((k) => { document.getElementById(`soap-textarea-${k}`).value = ''; });
+      if (currentStep !== 3) setStep(3); else renderReviewState();
+      return;
+    }
+    if (isClinicianMode) {
+      isClinicianMode = false;
+      if (savedSoapContent) {
+        ['S', 'O', 'A', 'P'].forEach((k, i) => { document.getElementById(`soap-textarea-${k}`).value = savedSoapContent[i]; });
+      }
+      savedSoapContent = null;
+    }
+
+    if (state === 'transcript-empty') {
+      document.querySelector('[data-transcript-placeholder]').classList.remove('hidden');
+      document.querySelector('[data-transcript-flow]').classList.add('hidden');
+      setStep(2);
+      return;
+    }
+    document.querySelector('[data-transcript-placeholder]').classList.add('hidden');
+    document.querySelector('[data-transcript-flow]').classList.remove('hidden');
+
+    if (currentStep === 3) { setStep(3); }
+    else { setStep(currentStep); }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncExtendedCounter();
+    syncSymptomCount();
+    renderRecordingUi();
+    try {
+      if (localStorage.getItem('skryba.roomsCollapsed') === 'true') toggleRooms();
+    } catch (e) {}
+  });
+</script>
+</head>
+<body data-room-id="1" data-lease-token="mock-lease-1" data-session-locked="false" class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-200 min-h-screen transition-colors">
+
+<!-- ══════════════ NAGŁÓWEK / TOP NAVBAR (consent.jte / recording.jte / review.jte) ══════════ -->
+<header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 transition-colors">
+  <div class="max-w-[1640px] mx-auto px-4 sm:px-6 2xl:px-8 py-3 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-teal-700 text-white grid place-items-center font-bold text-base shadow-sm">S</div>
+      <div>
+        <div class="font-semibold leading-tight dark:text-slate-100 text-sm sm:text-base">Medyczny Skryba</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">Gabinet weterynaryjny · <a href="#" onclick="setStep(1);return false;" data-room-badge class="font-semibold text-teal-700 dark:text-teal-400 hover:underline">Gabinet 1</a></div>
+      </div>
+    </div>
+
+    <nav data-step-nav class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-medium transition-colors" aria-label="Ekrany wizyty">
+      <a href="#" id="nav-step-1" onclick="setStep(1);return false;" aria-current="step" class="step-item step-active flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold shadow-sm text-teal-700 dark:text-teal-400 bg-white dark:bg-slate-900 ring-1 ring-teal-500/20 cursor-pointer"><span>1. Zgoda</span></a>
+      <a href="#" id="nav-step-2" onclick="setStep(2);return false;" class="step-item step-inactive px-4 py-2 rounded-lg font-medium text-slate-400 dark:text-slate-500 transition hover:text-teal-600 cursor-pointer"><span>2. Nagrywanie</span></a>
+      <a href="#" id="nav-step-3" onclick="setStep(3);return false;" class="step-item step-inactive px-4 py-2 rounded-lg font-medium text-slate-400 dark:text-slate-500 transition hover:text-teal-600 cursor-pointer"><span>3. Akceptacja</span></a>
+    </nav>
+
+    <div class="flex items-center gap-2.5 sm:gap-3 text-xs">
+      <!-- Licznik czasu nagrania i fala aktywności głosu (Ekran 2, na lewo od znaczka gatunku) -->
+      <span id="nav-rec-timer" data-rec-timer data-recorded-ms="187000" data-recording-since="0" data-server-now="0" title="Czas nagrania tej wizyty" class="hidden inline-flex items-center h-6 font-mono text-lg leading-none font-semibold tabular-nums text-slate-700 dark:text-slate-200">03:07</span>
+      <div data-rec-wave title="Aktywność głosu w nagraniu" class="hidden items-end gap-[3px] h-5 shrink-0" aria-hidden="true">
+        <span class="wave-bar w-1 h-5 bg-teal-600 dark:bg-teal-500 rounded-full"></span>
+        <span class="wave-bar w-1 h-5 bg-teal-600 dark:bg-teal-500 rounded-full"></span>
+        <span class="wave-bar w-1 h-5 bg-teal-600 dark:bg-teal-500 rounded-full"></span>
+        <span class="wave-bar w-1 h-5 bg-teal-600 dark:bg-teal-500 rounded-full"></span>
+        <span class="wave-bar w-1 h-5 bg-teal-600 dark:bg-teal-500 rounded-full"></span>
+        <span class="wave-bar w-1 h-5 bg-teal-600 dark:bg-teal-500 rounded-full"></span>
+      </div>
+      <!-- Znaczek gatunku: Ekran 2 z ikoną (quirk realnego markupu), Ekran 3 wyłącznie tekst -->
+      <span id="nav-species-badge" data-species-badge class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-900 text-xs font-semibold">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v7a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1M12 18v4"/></svg>
+        <span data-species-label>Pies</span>
+      </span>
+      <span id="nav-species-badge-plain" data-species-badge class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-900 text-xs font-semibold">
+        <span data-species-label>Pies</span>
+      </span>
+
+      <!-- Przycisk Testuj mikrofon (Ekrany 1 i 2 — otwiera MicConfigModal) -->
+      <button type="button" data-mic-modal-open onclick="openMicModal()" aria-haspopup="dialog" aria-label="Test mikrofonu" class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition font-semibold cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v7a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1M12 18v4"/></svg>
+        <span>Testuj</span>
+      </button>
+
+      <!-- Przełącznik motywu (Dark / Light) -->
+      <button type="button" data-theme-toggle onclick="toggleTheme()" aria-label="Przełącz motyw" class="w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition grid place-items-center cursor-pointer">
+        <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      </button>
+
+      <!-- Badge 100% offline -->
+      <span class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+        100% lokalnie · offline
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ EKRAN 1 — BRAMKA ZGODY (consent.jte) ══════════════ -->
+<main id="screen-1" class="screen-view max-w-[1480px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 pt-4 pb-6 2xl:px-8">
+
+  <!-- Pasek gabinetów (room-dashboard.jte): kafelki pokoi + tryb zwinięty w jednej linii -->
+  <section data-room-dashboard aria-label="Gabinety kliniki" class="max-w-5xl mx-auto mb-4">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Gabinety kliniki</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Wybierz gabinet dla niezależnej wizyty równoległej (1–3)</p>
+      </div>
+      <button type="button" data-rooms-toggle onclick="toggleRooms()" aria-expanded="true" aria-controls="room-cards" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-400 transition cursor-pointer">
+        <span>Zwiń gabinety</span>
+        <svg class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div id="room-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <a href="#" onclick="return false;" data-room-card="1" data-room-state="OCCUPIED" class="block p-3 rounded-2xl border transition shadow-sm bg-teal-50/70 dark:bg-teal-950/30 border-teal-500 ring-1 ring-teal-500/30">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">Gabinet 1</span>
+          <span data-room-status class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">GOTOWY</span>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span>Pacjent: <strong class="text-slate-700 dark:text-slate-200">Wolny</strong></span>
+          <span class="font-mono">00:00</span>
+        </div>
+      </a>
+      <a href="#" onclick="return false;" data-room-card="2" data-room-state="RECORDING" class="block p-3 rounded-2xl border transition shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">Gabinet 2</span>
+          <span data-room-status class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-900">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+            NAGRYWANIE
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span>Pacjent: <strong class="text-slate-700 dark:text-slate-200">Kot</strong></span>
+          <span class="font-mono">04:32</span>
+        </div>
+      </a>
+      <a href="#" onclick="return false;" data-room-card="3" data-room-state="AWAITING_APPROVAL" class="block p-3 rounded-2xl border transition shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">Gabinet 3</span>
+          <span data-room-status class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900">DO AKCEPTACJI</span>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span>Pacjent: <strong class="text-slate-700 dark:text-slate-200">Pies</strong></span>
+          <span class="font-mono">07:15</span>
+        </div>
+      </a>
+    </div>
+    <!-- Pasek kompaktowy (widoczny po zwinięciu): zagęszczone statusy gabinetów w jednej linii -->
+    <div id="room-summary-chips" data-room-summary class="hidden flex flex-wrap items-center gap-2">
+      <a href="#" onclick="return false;" data-room-summary-chip="1" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition hover:opacity-80">Gabinet 1 · GOTOWY</a>
+      <a href="#" onclick="return false;" data-room-summary-chip="2" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-900 transition hover:opacity-80">Gabinet 2 · NAGRYWANIE <span class="font-mono">04:32</span></a>
+      <a href="#" onclick="return false;" data-room-summary-chip="3" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900 transition hover:opacity-80">Gabinet 3 · DO AKCEPTACJI <span class="font-mono">07:15</span></a>
+    </div>
+  </section>
+
+  <section data-consent-screen class="pb-4 max-w-3xl mx-auto space-y-4">
+
+    <!-- Wybór pacjenta — kafelki gatunku (species-tiles.jte, 1-click bez danych tożsamości) -->
+    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+      <div class="mb-3">
+        <h2 class="text-sm font-semibold dark:text-slate-100">Wybór pacjenta</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Kliknij gatunek pacjenta</p>
+      </div>
+      <div id="species-tiles" class="grid grid-cols-3 gap-4" role="group" aria-label="Gatunek pacjenta">
+        <button type="button" data-species="DOG" onclick="selectSpecies('DOG')" class="species-tile is-active" style="--tile-from:#FDE8C8;--tile-to:#F6CFA0" aria-pressed="true" aria-label="Pies">
+          <svg class="tile-art" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="dogF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAB97F"/><stop offset="1" stop-color="#D19A5B"/></linearGradient>
+              <linearGradient id="dogE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9713C"/><stop offset="1" stop-color="#8A5A2C"/></linearGradient>
+              <radialGradient id="dogM" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#FAE9CE"/><stop offset="1" stop-color="#EDD0A6"/></radialGradient>
+            </defs>
+            <path d="M33 41 C20 39 14 50 16 63 C17.5 74 26 78 32 72 C28 62 28 50 34 43 Z" fill="url(#dogE)"/>
+            <path d="M87 41 C100 39 106 50 104 63 C102.5 74 94 78 88 72 C92 62 92 50 86 43 Z" fill="url(#dogE)"/>
+            <ellipse cx="60" cy="57" rx="28" ry="25" fill="url(#dogF)"/>
+            <path d="M48 35 q4 6 8 0 q4 6 8 0 q4 6 8 0" fill="none" stroke="#C08A50" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+            <ellipse cx="60" cy="73" rx="16.5" ry="12" fill="url(#dogM)"/>
+            <g fill="#B58A57" opacity=".65"><circle cx="50" cy="71.5" r=".95"/><circle cx="49" cy="75" r=".95"/><circle cx="70" cy="71.5" r=".95"/><circle cx="71" cy="75" r=".95"/></g>
+            <path d="M52.5 68 Q60 64.5 67.5 68 Q68.6 73.5 60 76 Q51.4 73.5 52.5 68 Z" fill="#453529"/>
+            <ellipse cx="57" cy="68.6" rx="2.6" ry="1.2" fill="#6E5A48" opacity=".7"/>
+            <path d="M56 80.5 Q60 87.5 64 80.5 Q60 83.2 56 80.5 Z" fill="#DE8A8A"/>
+            <path d="M60 76 V79.5 M60 79.5 Q54.5 83.5 49.5 80 M60 79.5 Q65.5 83.5 70.5 80" stroke="#453529" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="47" cy="52" rx="5.6" ry="6.4" fill="#3B2E23"/>
+            <ellipse cx="73" cy="52" rx="5.6" ry="6.4" fill="#3B2E23"/>
+            <circle cx="48.9" cy="49.8" r="1.9" fill="#fff" opacity=".95"/>
+            <circle cx="74.9" cy="49.8" r="1.9" fill="#fff" opacity=".95"/>
+            <path d="M41 42.5 Q47 39.5 52.5 42" stroke="#B8834B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M67.5 42 Q73 39.5 79 42.5" stroke="#B8834B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="tile-label">Pies</span>
+          <svg class="tile-check" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0D9488"/><path d="M6 10.2 L8.8 13 L14 7.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button type="button" data-species="CAT" onclick="selectSpecies('CAT')" class="species-tile" style="--tile-from:#E3E7F1;--tile-to:#CBD3E4" aria-pressed="false" aria-label="Kot">
+          <svg class="tile-art" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="catF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9CCD6"/><stop offset="1" stop-color="#A2A8B6"/></linearGradient>
+              <linearGradient id="catI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0B9CD"/><stop offset="1" stop-color="#DE93B0"/></linearGradient>
+            </defs>
+            <path d="M34 45 L29 19 Q28.5 16.5 31 18 L54 34 Z" fill="url(#catF)"/>
+            <path d="M86 45 L91 19 Q91.5 16.5 89 18 L66 34 Z" fill="url(#catF)"/>
+            <path d="M36.5 41 L33 24 L48 34 Z" fill="url(#catI)"/>
+            <path d="M83.5 41 L87 24 L72 34 Z" fill="url(#catI)"/>
+            <ellipse cx="60" cy="62" rx="29" ry="24" fill="url(#catF)"/>
+            <ellipse cx="47" cy="58" rx="6.2" ry="7" fill="#F2C94C"/>
+            <ellipse cx="47" cy="58" rx="2" ry="6" fill="#2C2A26"/>
+            <ellipse cx="73" cy="58" rx="6.2" ry="7" fill="#F2C94C"/>
+            <ellipse cx="73" cy="58" rx="2" ry="6" fill="#2C2A26"/>
+            <circle cx="45.2" cy="55.4" r="1.6" fill="#fff" opacity=".9"/>
+            <circle cx="71.2" cy="55.4" r="1.6" fill="#fff" opacity=".9"/>
+            <circle cx="54.5" cy="72" r="7" fill="#F7F8FA"/>
+            <circle cx="65.5" cy="72" r="7" fill="#F7F8FA"/>
+            <path d="M55.5 66.5 H64.5 Q65.8 66.5 64.8 68.4 L61.6 72.4 Q60 74 58.4 72.4 L55.2 68.4 Q54.2 66.5 55.5 66.5 Z" fill="#E48FA6"/>
+            <path d="M60 74 V76 M60 76 Q55.5 79 51.5 76.5 M60 76 Q64.5 79 68.5 76.5" stroke="#5D6470" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <g stroke="#E8EBF0" stroke-width="1.6" stroke-linecap="round" opacity=".9"><path d="M46 70 L28 65.5"/><path d="M46 73.5 L27 73"/><path d="M46.5 77 L29 80.5"/><path d="M74 70 L92 65.5"/><path d="M74 73.5 L93 73"/><path d="M73.5 77 L91 80.5"/></g>
+          </svg>
+          <span class="tile-label">Kot</span>
+          <svg class="tile-check" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0D9488"/><path d="M6 10.2 L8.8 13 L14 7.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button type="button" data-species="OTHER" onclick="selectSpecies('OTHER')" class="species-tile" style="--tile-from:#D7F5EF;--tile-to:#BDE9E0" aria-pressed="false" aria-label="Inny gatunek">
+          <svg class="tile-art" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="pawG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="#14B8A6"/></linearGradient>
+              <radialGradient id="pawGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2DD4BF" stop-opacity=".28"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></radialGradient>
+            </defs>
+            <circle cx="60" cy="62" r="46" fill="url(#pawGlow)"/>
+            <ellipse cx="35.5" cy="43" rx="8" ry="10.5" fill="url(#pawG)" transform="rotate(-16 35.5 43)"/>
+            <ellipse cx="51" cy="32" rx="8.2" ry="11" fill="url(#pawG)" transform="rotate(-5 51 32)"/>
+            <ellipse cx="69" cy="32" rx="8.2" ry="11" fill="url(#pawG)" transform="rotate(5 69 32)"/>
+            <ellipse cx="84.5" cy="43" rx="8" ry="10.5" fill="url(#pawG)" transform="rotate(16 84.5 43)"/>
+            <path d="M60 50 C75.5 50 86.5 60.5 86.5 72.5 C86.5 83 77.5 89.5 67.5 87.5 C63 86.6 57 86.6 52.5 87.5 C42.5 89.5 33.5 83 33.5 72.5 C33.5 60.5 44.5 50 60 50 Z" fill="url(#pawG)"/>
+            <circle cx="60" cy="16" r="2.6" fill="#99F6E4"/>
+            <circle cx="94" cy="26" r="2" fill="#99F6E4" opacity=".8"/>
+            <circle cx="26" cy="26" r="2" fill="#99F6E4" opacity=".8"/>
+          </svg>
+          <span class="tile-label">Inne</span>
+          <svg class="tile-check" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0D9488"/><path d="M6 10.2 L8.8 13 L14 7.4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Karta zgody: klauzula + checkbox zgody ustnej + bramka przycisku startu (consent.jte) -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl shadow-slate-200/60 dark:shadow-black/40 border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="w-10 h-10 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-900 grid place-items-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zM16 11V8a4 4 0 00-8 0v3"/></svg>
+        </span>
+        <div>
+          <h1 class="text-lg font-semibold dark:text-slate-100">Zgoda właściciela pacjenta na nagranie</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Wymagana przed rozpoczęciem wizyty lekarskiej</p>
+        </div>
+      </div>
+
+      <!-- Baner po cofnięciu zgody / purgingu (2 warianty); „revoked" dokłada przycisk notatki lekarza -->
+      <div id="revocation-banner" data-revocation-banner class="hidden mb-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+        <span data-banner-text>Zgoda została cofnięta. Bufor audio i stan w pamięci RAM zostały natychmiast wyczyszczone (&lt; 1 s, RODO art. 17).</span>
+        <button type="button" data-revocation-clinician-note-btn onclick="previewState('clinician')" class="hidden ml-auto shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer">Dyktuj notatkę lekarza</button>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300 max-h-56 overflow-y-auto transition-colors" data-consent-clause>
+        <p class="font-medium text-slate-700 dark:text-slate-200 mb-2">Komunikat do odczytania właścicielowi (klauzula v1.3):</p>
+        <p>„Chciałbym zapisać przebieg dzisiejszej wizyty Państwa pacjenta. Nagranie i notatka powstaną wyłącznie na komputerze w tym gabinecie — nic nie jest wysyłane do internetu. Notatkę zawsze weryfikuje lekarz weterynarii. Czy wyraża Pan/Pani zgodę?”</p>
+        <p class="mt-3 text-xs text-slate-400 dark:text-slate-500">Nagranie zostanie trwale usunięte niezwłocznie po akceptacji notatki lub po cofnięciu zgody. Zgodność z RODO (art. 13 / art. 9 ust. 2 lit. h oraz art. 7 ust. 3).</p>
+      </div>
+
+      <div class="mt-5">
+        <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-teal-500 dark:hover:border-teal-500 cursor-pointer transition select-none" for="consent-checkbox">
+          <input type="checkbox" id="consent-checkbox" name="consented" value="true" onchange="updateConsentGate(this.checked)" class="mt-0.5 w-5 h-5 rounded accent-teal-700" />
+          <span class="text-sm leading-snug">Właściciel pacjenta został poinformowany i <strong>wyraził zgodę ustną</strong> na nagrywanie oraz przetwarzanie rozmowy w celu sporządzenia notatki medycznej.</span>
+        </label>
+
+        <div id="start-control" data-clause-version="v1.3">
+          <button id="start-btn" type="button" onclick="setStep(2)" disabled data-start-state="locked" class="cursor-not-allowed opacity-40 w-full mt-5 h-14 rounded-xl bg-teal-700 text-white text-base font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>
+            Rozpocznij nagrywanie wizyty
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 dark:text-slate-500 mt-3">Przycisk aktywuje się dopiero po zaznaczeniu zgody właściciela pacjenta</p>
+    </div>
+
+    <!-- Notatka własna lekarza (US-030): 1-klik do Ekranu 3 z dyktowaniem Whisper, bez nagrywania -->
+    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors flex items-center justify-between gap-3">
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        <strong class="text-slate-700 dark:text-slate-200">Notatka po wizycie bez zgody na nagranie?</strong><br />
+        Tylko własna notatka lekarza — bez nagrywania rozmowy z właścicielem.
+      </p>
+      <button type="button" data-clinician-note-btn onclick="previewState('clinician')" class="shrink-0 px-4 py-2 rounded-xl border border-teal-700 text-teal-700 dark:text-teal-400 dark:border-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950 text-sm font-semibold transition cursor-pointer">Notatka lekarza</button>
+    </div>
+
+  </section>
+</main>
+
+<!-- ══════════════ EKRAN 2 — NAGRYWANIE (recording.jte) ══════════════ -->
+<main id="screen-2" data-recording-screen data-no-session="false" class="screen-view hidden max-w-[1480px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 pt-4 pb-6 2xl:px-8 space-y-4">
+
+  <!-- Wariant: brak aktywnej wizyty (previewState('nosession')) -->
+  <div id="no-session-card" data-no-session class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-10 text-center">
+    <h1 class="text-lg font-semibold dark:text-slate-100 mb-2">Brak aktywnej wizyty</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Nagrywanie rozpoczyna się dopiero po wyrażeniu ustnej zgody właściciela na ekranie zgody.</p>
+    <a href="#" onclick="setStep(1);return false;" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition">Przejdź do ekranu zgody</a>
+  </div>
+
+  <!-- Wąski pasek stanu (2026-11-06): etykieta wizyty po lewej, cofnięcie zgody po prawej,
+       badge syntezy SOAP centruje się absolutnie nad paskiem -->
+  <div id="audio-control-bar" class="recording-only relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm px-5 py-2 transition-colors">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <span id="rec-state-label" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-400 text-sm font-semibold" data-state-badge>
+        <span class="rec-dot w-2.5 h-2.5 rounded-full bg-red-600"></span> NAGRYWANIE
+      </span>
+      <button type="button" data-withdraw-consent onclick="revokeConsentMock()" class="text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline underline-offset-4 px-2 font-medium cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed">
+        Właściciel cofnął zgodę
+      </button>
+    </div>
+    <span id="synthesis-status" aria-live="polite" class="invisible pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-900 text-teal-700 dark:text-teal-400 text-sm font-semibold">
+      <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
+      Generowanie notatki SOAP…
+    </span>
+  </div>
+
+  <!-- Kokpit: Transkrypcja (54%) / Asystent kliniczny (46%) — na tabletach stacking -->
+  <div class="recording-only flex flex-col lg:flex-row gap-4 items-stretch">
+
+    <!-- LEWA: transkrypcja na żywo (SSE) z trójstanowym sterowaniem w nagłówku -->
+    <section class="w-full lg:w-[54%] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col max-h-[70vh] lg:max-h-none lg:h-[calc(100vh-195px)] lg:min-h-0 transition-colors overflow-hidden" aria-label="Transkrypcja na żywo">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 min-h-[78px]">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200">Transkrypcja na żywo</h2>
+          <span class="text-xs text-slate-400 dark:text-slate-500">ciągły zapis mowy z gabinetu lekarskiego</span>
+        </div>
+        <div id="recording-controls" class="flex items-center gap-2.5" data-rec-state="RECORDING"></div>
+      </div>
+
+      <!-- Przypięty pasek transkrypcji na żywo (TASK-083): partial SSE z rezerwowaną wysokością -->
+      <div data-transcript-partial-bar class="px-5 py-2 border-b border-slate-100 dark:border-slate-800 bg-teal-50/40 dark:bg-teal-950/20 min-h-[38px] flex items-center gap-2.5 shrink-0" aria-live="off">
+        <span data-transcript-partial-dot class="w-2 h-2 rounded-full bg-teal-500 animate-pulse shrink-0 transition-colors" aria-hidden="true"></span>
+        <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500 shrink-0">Na żywo</span>
+        <p data-transcript-partial data-partial-active="true" class="text-xs italic text-slate-600 dark:text-slate-300 overflow-hidden whitespace-nowrap flex-1 min-w-0"></p>
+      </div>
+
+      <div id="transcript-stream" class="transcript-scroll flex-1 overflow-y-auto px-5 py-4 space-y-4 text-sm leading-relaxed" aria-live="polite">
+        <div data-transcript-placeholder class="hidden p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200/60 dark:border-slate-700/60 text-xs">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-teal-700 dark:text-teal-400">
+              <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+              Jednolity strumień mowy (gabinet)
+            </span>
+          </div>
+          <p class="text-slate-500 dark:text-slate-400 italic">Czekam na mowę z gabinetu — transkrypcja pojawi się tutaj w czasie rzeczywistym.</p>
+        </div>
+        <p class="transcript-line" data-transcript-flow>Dzień dobry, zapraszam z Burek na stół. Co dzisiaj niepokoi właściciela? Od wczoraj wieczorem ma biegunkę i rano wymiotował raz żółtą treścią, do tego ma słabszy apetyt. Zważymy go najpierw — masa dwadzieścia cztery i osiem dziesiątych kilograma. Zmierzymy temperaturę w odbycie: trzydzieści osiem i cztery stopnia. Osłuchowo serce miarowe, tętno dziewięćdziesiąt sześć na minutę, oddechy dwadzieścia dwa na minutę, błony śluzowe różowe, wilgotne, CRT poniżej dwóch sekund.</p>
+      </div>
+    </section>
+
+    <!-- PRAWA: asystent kliniczny (crucial-params.jte + symptom-chips.jte) -->
+    <section class="w-full lg:w-[46%] bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col max-h-[70vh] lg:max-h-none lg:h-[calc(100vh-195px)] lg:min-h-0 transition-colors overflow-hidden" aria-label="Asystent kliniczny">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0 flex items-center min-h-[78px]">
+        <div class="flex-1 min-w-0">
+          <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Status wizyty — Asystent kliniczny</h2>
+          <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Parametry i objawy rejestrowane automatycznie z wypowiedzi w gabinecie · gatunek: <span data-species-label>Pies</span></p>
+        </div>
+      </div>
+
+      <div class="transcript-scroll flex-1 overflow-y-auto px-5 py-4 space-y-4 text-sm leading-relaxed">
+        <!-- Zapisane parametry fizykalne — dwie warstwy: Podstawowe / Rozszerzone -->
+        <div class="relative rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-800/30 transition-all">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase">Zapisane parametry fizykalne</span>
+          </div>
+
+          <div id="crucial-params" data-crucial-params class="space-y-2.5 min-h-[32px]">
+            <div data-param-tier="basic" class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Podstawowe</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+
+                <span data-param-chip data-param-key="weightKg" data-param-unit="kg" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="Masa ciała: 24.8 kg" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/25 hover:border-teal-500 dark:hover:border-teal-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Masa ciała</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">24.8 kg</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Masa ciała (kg)</span>
+                      <button type="button" data-clear-param onclick="clearParam('weightKg')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: Zależna od rasy (wpisz kg lub np. 450 g)</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz Masa ciała" onclick="stepParam('weightKg', -0.5)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="24.8 kg" onkeydown="if(event.key==='Enter'){commitParamEdit('weightKg');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ Masa ciała" onclick="stepParam('weightKg', 0.5)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="temperatureC" data-param-unit="°C" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="Temperatura: 38.4 °C" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/25 hover:border-teal-500 dark:hover:border-teal-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Temperatura</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">38.4 °C</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Temperatura (°C)</span>
+                      <button type="button" data-clear-param onclick="clearParam('temperatureC')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: 38,0–39,2 °C</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz Temperatura" onclick="stepParam('temperatureC', -0.1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="38.4 °C" onkeydown="if(event.key==='Enter'){commitParamEdit('temperatureC');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ Temperatura" onclick="stepParam('temperatureC', 0.1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="heartRateBpm" data-param-unit="bpm" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="Tętno (HR): 96 bpm" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/25 hover:border-teal-500 dark:hover:border-teal-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Tętno (HR)</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">96 bpm</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Tętno (HR) (bpm)</span>
+                      <button type="button" data-clear-param onclick="clearParam('heartRateBpm')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: 60–160/min (małe rasy szybciej, duże wolniej)</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz Tętno (HR)" onclick="stepParam('heartRateBpm', -5)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="96 bpm" onkeydown="if(event.key==='Enter'){commitParamEdit('heartRateBpm');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ Tętno (HR)" onclick="stepParam('heartRateBpm', 5)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="respiratoryRateBpm" data-param-unit="/min" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="Oddechy (RR): 22 /min" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/25 hover:border-teal-500 dark:hover:border-teal-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Oddechy (RR)</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">22 /min</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Oddechy (RR) (/min)</span>
+                      <button type="button" data-clear-param onclick="clearParam('respiratoryRateBpm')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: 10–30/min (w spoczynku)</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz Oddechy (RR)" onclick="stepParam('respiratoryRateBpm', -2)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="22 /min" onkeydown="if(event.key==='Enter'){commitParamEdit('respiratoryRateBpm');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ Oddechy (RR)" onclick="stepParam('respiratoryRateBpm', 2)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="painScore" data-param-unit="/10" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="Skala bólu — podyktuj lub wpisz 0–10" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Ból</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Ból (0–10)</span>
+                      <button type="button" data-clear-param onclick="clearParam('painScore')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: 0/10 (brak bólu)</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz Ból" onclick="stepParam('painScore', -1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="0–10" onkeydown="if(event.key==='Enter'){commitParamEdit('painScore');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ Ból" onclick="stepParam('painScore', 1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="behaviorAttitude" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="Postawa: BAR" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/25 hover:border-teal-500 dark:hover:border-teal-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Postawa</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">BAR</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Postawa / zachowanie</span>
+                      <button type="button" data-clear-param onclick="clearParam('behaviorAttitude')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: BAR — żywa, reagująca</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('behaviorAttitude','BAR')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">BAR</button>
+                      <button type="button" onclick="paramSet('behaviorAttitude','lekko przytłumiona')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">lekko przytłumiona</button>
+                      <button type="button" onclick="paramSet('behaviorAttitude','przytłumiona')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">przytłumiona</button>
+                      <button type="button" onclick="paramSet('behaviorAttitude','otępipiona')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">otępipiona</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+              </div>
+            </div>
+
+            <!-- Warstwa rozszerzona — pokazuje się po usłyszeniu pierwszego parametry z katalogu rozszerzonego -->
+            <div data-param-tier="extended" class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Rozszerzone</span>
+                <span data-extended-counter class="text-[10px] font-semibold tabular-nums text-slate-400 dark:text-slate-500">4/12</span>
+              </div>
+              <div id="custom-params-row" class="flex flex-wrap items-center gap-1.5">
+
+                <span data-param-chip data-param-key="crtSeconds" data-param-unit="s" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="Wyróżnienie: CRT" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/25 hover:border-teal-500 dark:hover:border-teal-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">CRT</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">1–2 s</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">CRT (s)</span>
+                      <button type="button" data-clear-param onclick="clearParam('crtSeconds')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: &lt; 2 s</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz CRT" onclick="stepParam('crtSeconds', -0.5)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="np. 2" onkeydown="if(event.key==='Enter'){commitParamEdit('crtSeconds');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ CRT" onclick="stepParam('crtSeconds', 0.5)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="mucousMembranes" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="Błony śluzowe: różowe, wilgotne" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/25 hover:border-teal-500 dark:hover:border-teal-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Błony śluzowe</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">różowe, wilgotne</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Błony śluzowe</span>
+                      <button type="button" data-clear-param onclick="clearParam('mucousMembranes')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: różowe, wilgotne</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('mucousMembranes','różowe, wilgotne')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">różowe, wilgotne</button>
+                      <button type="button" onclick="paramSet('mucousMembranes','blade')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">blade</button>
+                      <button type="button" onclick="paramSet('mucousMembranes','ceglaste')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">ceglaste</button>
+                      <button type="button" onclick="paramSet('mucousMembranes','żółtowe')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">żółtowe</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="dehydrationPercent" data-param-unit="%" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="Odwodnienie — podyktuj procent" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Odwodnienie</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Odwodnienie (%)</span>
+                      <button type="button" data-clear-param onclick="clearParam('dehydrationPercent')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: &lt; 5%</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz Odwodnienie" onclick="stepParam('dehydrationPercent', -5)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="np. 5" onkeydown="if(event.key==='Enter'){commitParamEdit('dehydrationPercent');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ Odwodnienie" onclick="stepParam('dehydrationPercent', 5)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="bcs" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="spoken value 3 outside the dog [4, 5] — flagged for clinician review" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-amber-400 dark:border-amber-500 bg-amber-50/80 dark:bg-amber-950/35 ring-1 ring-amber-400/50 hover:border-amber-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">BCS</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">3/9</span>
+                    <span data-warning-badge title="spoken value 3 outside the dog [4, 5] — flagged for clinician review" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">⚠</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">BCS (skala 1–9)</span>
+                      <button type="button" data-clear-param onclick="clearParam('bcs')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: 4–5/9</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz BCS" onclick="stepParam('bcs', -1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="np. 5" value="3" onkeydown="if(event.key==='Enter'){commitParamEdit('bcs');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ BCS" onclick="stepParam('bcs', 1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="mcs" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="MCS — masa mięśniowa" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">MCS</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">MCS (masa mięśniowa)</span>
+                      <button type="button" data-clear-param onclick="clearParam('mcs')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: prawidłowa</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('mcs','prawidłowa')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">prawidłowa</button>
+                      <button type="button" onclick="paramSet('mcs','łagodny ubytek')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">łagodny ubytek</button>
+                      <button type="button" onclick="paramSet('mcs','umiarkowany ubytek')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">umiarkowany ubytek</button>
+                      <button type="button" onclick="paramSet('mcs','znaczący ubytek')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">znaczący ubytek</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="systolicBpMmHg" data-param-unit="mmHg" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="RRSK — ciśnienie skurczowe" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">RRSK</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">RRSK (mmHg)</span>
+                      <button type="button" data-clear-param onclick="clearParam('systolicBpMmHg')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: 120–160 mmHg</div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-step-down aria-label="Zmniejsz RRSK" onclick="stepParam('systolicBpMmHg', -10)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">−</button>
+                      <input data-param-input name="value" inputmode="decimal" autocomplete="off" placeholder="np. 140" onkeydown="if(event.key==='Enter'){commitParamEdit('systolicBpMmHg');}" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <button type="button" data-step-up aria-label="Zwiększ RRSK" onclick="stepParam('systolicBpMmHg', 10)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer">+</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="lymphNodes" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="Węzły chłonne" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Węzły chłonne</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Węzły chłonne</span>
+                      <button type="button" data-clear-param onclick="clearParam('lymphNodes')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: wyczuwalne prawidłowo</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('lymphNodes','wyczuwalne prawidłowo')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">wyczuwalne prawidłowo</button>
+                      <button type="button" onclick="paramSet('lymphNodes','powiększone')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">powiększone</button>
+                      <button type="button" onclick="paramSet('lymphNodes','bolesne')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">bolesne</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="heartAuscultation" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="Osłuchiwanie serca" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Serce (osłuch.)</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Serce (osłuchiwanie)</span>
+                      <button type="button" data-clear-param onclick="clearParam('heartAuscultation')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: rytm miarowy, bez szmerów</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('heartAuscultation','rytm miarowy, bez szmerów')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">rytm miarowy, bez szmerów</button>
+                      <button type="button" onclick="paramSet('heartAuscultation','szmer')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">szmer</button>
+                      <button type="button" onclick="paramSet('heartAuscultation','arytmia')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">arytmia</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="lungAuscultation" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="Osłuchiwanie płuc" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Płuca (osłuch.)</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Płuca (osłuchiwanie)</span>
+                      <button type="button" data-clear-param onclick="clearParam('lungAuscultation')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: szmer pęcherzykowy obustronnie</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('lungAuscultation','szmer pęcherzykowy obustronnie')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">szmer pęcherzykowy obustronnie</button>
+                      <button type="button" onclick="paramSet('lungAuscultation','trzeszczenia')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">trzeszczenia</button>
+                      <button type="button" onclick="paramSet('lungAuscultation','świsty')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">świsty</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="abdomen" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="Badanie jamy brzusznej" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Jama brzuszna</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Jama brzuszna</span>
+                      <button type="button" data-clear-param onclick="clearParam('abdomen')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: miękka, bezbolesna</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('abdomen','miękka, bezbolesna')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">miękka, bezbolesna</button>
+                      <button type="button" onclick="paramSet('abdomen','bolesna przy palpacji')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">bolesna przy palpacji</button>
+                      <button type="button" onclick="paramSet('abdomen','napięta')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">napięta</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="headAndOral" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="false" onclick="toggleParamPopover(this)" title="Odchylenie od normy gatunkowej — do przeglądu klinicznego" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-amber-400 dark:border-amber-500 bg-amber-50/80 dark:bg-amber-950/35 ring-1 ring-amber-400/50 hover:border-amber-500">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Głowa i j. ustna</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100 max-w-[190px] truncate">kamień nazębny</span>
+                    <span data-warning-badge title="Odchylenie od normy gatunkowej — do przeglądu klinicznego" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">⚠</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Głowa i jama ustna</span>
+                      <button type="button" data-clear-param onclick="clearParam('headAndOral')" class="text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: bez zmian</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('headAndOral','bez zmian')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">bez zmian</button>
+                      <button type="button" onclick="paramSet('headAndOral','kamień nazębny')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">kamień nazębny</button>
+                      <button type="button" onclick="paramSet('headAndOral','zapalenie dziąseł')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">zapalenie dziąseł</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <span data-param-chip data-param-key="skinAndCoat" data-popover-open="false" class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle data-empty="true" onclick="toggleParamPopover(this)" title="Skóra i sierść" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border shadow-sm transition cursor-pointer border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-teal-400 dark:hover:border-teal-600">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Skóra i sierść</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500">--</span>
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Skóra i sierść</span>
+                      <button type="button" data-clear-param onclick="clearParam('skinAndCoat')" class="hidden text-[10px] font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">Wyczyść</button>
+                    </div>
+                    <div data-norm-hint class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Norma: sierść błyszcząca, skóra bez zmian</div>
+                    <div class="flex flex-wrap gap-1.5" data-param-pills>
+                      <button type="button" onclick="paramSet('skinAndCoat','bez zmian')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">bez zmian</button>
+                      <button type="button" onclick="paramSet('skinAndCoat','świąd')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">świąd</button>
+                      <button type="button" onclick="paramSet('skinAndCoat','łysienia')" class="px-2.5 py-1 rounded-full border text-xs font-medium cursor-pointer border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-teal-500 transition">łysienia</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Enter lub kliknięcie poza okienkiem zapisuje poprawkę.</p>
+                  </div>
+                </span>
+
+                <!-- Parametr własny klinicysty + kotwica dodawania -->
+                <span data-param-chip data-param-key="custom-urine" class="relative inline-flex rounded-lg">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Barwa moczu</span>
+                    <span data-param-value class="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100">ciemnożółty</span>
+                    <span data-custom-marker title="Dodano ręcznie" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">＋</span>
+                  </span>
+                  <button type="button" data-remove-custom title="Usuń parametr" onclick="this.parentElement.remove()" class="ml-1 self-center px-1 text-sm font-bold text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">×</button>
+                </span>
+
+                <span data-add-parameter data-param-chip class="relative inline-flex rounded-lg">
+                  <button type="button" data-chip-toggle onclick="toggleParamPopover(this)" title="Dodaj własny parametr" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500 hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer text-xs font-semibold">
+                    ＋ parametr
+                  </button>
+                  <div data-chip-popover class="absolute left-0 top-full z-30 mt-1 hidden w-64 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3">
+                    <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200 block mb-2">Dodaj własny parametr</span>
+                    <form class="space-y-2" onsubmit="return addCustomParamMock(this)">
+                      <input name="label" required placeholder="Nazwa (np. Barwa moczu)" class="w-full text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      <div class="flex gap-2">
+                        <input name="value" placeholder="Wartość" class="flex-1 min-w-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                        <input name="unit" placeholder="j.m." class="w-16 shrink-0 text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                      </div>
+                      <button type="submit" class="w-full h-8 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition cursor-pointer">Dodaj do wizyty</button>
+                    </form>
+                  </div>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zgłoszone objawy (symptom-chips.jte) — wykryte z transkrypcji + ręczne -->
+        <div class="relative rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-800/30 transition-all">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase">Zgłoszone objawy</span>
+            <span data-symptom-count class="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 text-[11px] font-bold tabular-nums">4</span>
+          </div>
+          <div id="symptom-list-row" class="flex flex-wrap items-center gap-1.5 min-h-[32px]">
+            <span data-symptom-chip class="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/30 text-xs text-teal-900 dark:text-teal-100 transition-all">
+              biegunka od wczoraj
+              <span data-symptom-tag class="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300">Gastroenterologia</span>
+              <button type="button" title="Usuń objaw" onclick="this.parentElement.remove(); syncSymptomCount();" class="ml-0.5 w-5 h-5 inline-flex items-center justify-center rounded-md text-teal-700/70 dark:text-teal-300/70 hover:bg-teal-200/60 dark:hover:bg-teal-800/60 transition cursor-pointer">&times;</button>
+            </span>
+            <span data-symptom-chip class="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/30 text-xs text-teal-900 dark:text-teal-100 transition-all">
+              wymioty rano (żółta treść)
+              <span data-symptom-tag class="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300">Gastroenterologia</span>
+              <button type="button" title="Usuń objaw" onclick="this.parentElement.remove(); syncSymptomCount();" class="ml-0.5 w-5 h-5 inline-flex items-center justify-center rounded-md text-teal-700/70 dark:text-teal-300/70 hover:bg-teal-200/60 dark:hover:bg-teal-800/60 transition cursor-pointer">&times;</button>
+            </span>
+            <span data-symptom-chip class="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/30 text-xs text-teal-900 dark:text-teal-100 transition-all">
+              słabszy apetyt
+              <span data-symptom-tag class="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300">Gastroenterologia</span>
+              <button type="button" title="Usuń objaw" onclick="this.parentElement.remove(); syncSymptomCount();" class="ml-0.5 w-5 h-5 inline-flex items-center justify-center rounded-md text-teal-700/70 dark:text-teal-300/70 hover:bg-teal-200/60 dark:hover:bg-teal-800/60 transition cursor-pointer">&times;</button>
+            </span>
+            <span data-symptom-chip class="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/30 text-xs text-teal-900 dark:text-teal-100 transition-all">
+              świąd prawego ucha
+              <span data-symptom-manual title="Dodane ręcznie przez klinicystę" class="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">ręcznie</span>
+              <span data-symptom-tag class="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300">Otologia</span>
+              <button type="button" title="Usuń objaw" onclick="this.parentElement.remove(); syncSymptomCount();" class="ml-0.5 w-5 h-5 inline-flex items-center justify-center rounded-md text-teal-700/70 dark:text-teal-300/70 hover:bg-teal-200/60 dark:hover:bg-teal-800/60 transition cursor-pointer">&times;</button>
+            </span>
+            <p data-symptom-empty class="hidden text-xs text-slate-400 dark:text-slate-500 italic">Brak objawów — dodaj ręcznie lub poczekaj na wykrycie z transkrypcji.</p>
+          </div>
+
+          <!-- Ręczne dodanie objawu z tagiem specjalizacji -->
+          <form class="mt-3 flex flex-wrap items-center gap-1.5" onsubmit="return addManualSymptomMock(this)">
+            <input name="label" required placeholder="Dodaj objaw…" class="flex-1 min-w-[140px] text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            <select name="specialtyTag" required class="text-xs px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+              <option value="" disabled selected>Specjalizacja…</option>
+              <option>Dermatologia</option>
+              <option>Gastroenterologia</option>
+              <option>Kardiologia</option>
+              <option>Neurologia</option>
+              <option>Okulistyka</option>
+              <option>Ortopedia</option>
+              <option>Otologia</option>
+              <option>Pulmonologia</option>
+              <option>Urologia</option>
+            </select>
+            <button type="submit" class="h-[26px] px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-teal-500 hover:text-teal-700 dark:hover:text-teal-400 transition cursor-pointer">Dodaj</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ══════════════ EKRAN 3 — AKCEPTACJA NOTATKI (review.jte) ══════════════ -->
+<main id="screen-3" data-review-screen class="screen-view hidden max-w-[1480px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 pt-4 pb-6 2xl:px-8 space-y-4">
+
+  <!-- Baner błędu syntezy (previewState('failure')) -->
+  <div data-soap-failure-banner class="hidden p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-sm flex items-start gap-3">
+    <svg class="w-5 h-5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+    <div>
+      <p class="font-semibold">Synteza notatki nie powiodła się</p>
+      <p class="text-xs mt-0.5">Transkrypcja i zebrane parametry są bezpieczne. Spróbuj ponownie — kliknij „Generuj notatkę”.</p>
+    </div>
+  </div>
+
+  <!-- Baner stanu notatki: do przeglądu ↔ zweryfikowana -->
+  <div data-approval-banner="review" class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 text-sm flex items-center gap-3">
+    <svg class="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+    <p><strong>Notatka wymaga weryfikacji lekarza weterynarii.</strong> Sprawdź każdą sekcję przed akceptacją — AI może się mylić.</p>
+  </div>
+  <div data-approval-banner="verified" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 text-sm flex items-center gap-3">
+    <svg class="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+    <p><strong>Notatka zweryfikowana i zatwierdzona.</strong> Skopiuj ją do systemu Klinika XP, a potem zakończ wizytę, aby trwale usunąć nagranie.</p>
+  </div>
+
+  <!-- Nagłówek z klastrerem: dyktowanie (Prawy Ctrl) + ponowna synteza + chip autozapisu -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-semibold dark:text-slate-100">Notatka SOAP do akceptacji</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Edytuj dowolną sekcję — zmiany zapisują się automatycznie</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span data-soap-save-status class="hidden px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-500 dark:text-slate-400" aria-live="polite"></span>
+        <button id="soap-dictate-btn" type="button" data-dictate-target="P" onclick="toggleDictation()" title="Przytrzymaj Prawy Ctrl (albo kliknij), aby podyktować do aktywnej sekcji" class="h-10 px-4 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+          <span class="relative inline-flex w-2.5 h-2.5">
+            <span data-dictate-dot class="hidden absolute inset-0 rounded-full bg-rose-600 animate-pulse"></span>
+            <svg data-dictate-icon class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v7a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1M12 18v4"/></svg>
+            <svg data-dictate-spinner class="hidden w-4 h-4 animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+          </span>
+          <span data-dictate-label>Nagraj</span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-[10px] font-mono">Prawy Ctrl</kbd>
+        </button>
+        <button id="regen-btn" type="button" onclick="regenerateSoapMock()" title="Regeneruje notatkę na podstawie zachowanych objawów i parametrów" class="h-10 px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-teal-500 text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+          <svg data-regen-icon class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5M20 20v-5h-5"/><path d="M20 9A8 8 0 005.6 5.6L4 7m16 8l-1.6 1.4A8 8 0 014 15"/></svg>
+          <svg data-regen-spinner class="hidden w-4 h-4 animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+          <span>Generuj notatkę</span>
+          <span data-synthesis-count class="hidden min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 text-[10px] font-bold tabular-nums"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+    <!-- Lewa kolumna: sekcje SOAP -->
+    <div class="space-y-4">
+      <div data-soap-panel="S" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-shadow">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 grid place-items-center font-bold text-sm">S</span>
+            <div>
+              <h2 class="text-sm font-semibold dark:text-slate-100">Podmiotowy (Subjective)</h2>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500">wywiad z właścicielem</p>
+            </div>
+          </div>
+          <button type="button" onclick="copySectionContent(this, 'soap-textarea-S')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span>Kopiuj</span></button>
+        </div>
+        <textarea id="soap-textarea-S" data-soap-section="S" oninput="soapEdited()" rows="3" class="w-full min-h-[40px] text-sm leading-relaxed px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none resize-y transition-colors">Właścicielka zgłasza biegunkę od wczoraj wieczorem oraz jeden epizod wymiotu żółtą treścią rano. Apetyt osłabiony, woda pobierana normalnie. Pies mieszańiec, ok. 4 lata, szczepienia aktualne, dieta sucha — bez zmian w ostatnich dniach. Probiotyk dotychczas nie stosowany.</textarea>
+      </div>
+
+      <div data-soap-panel="O" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-shadow">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 grid place-items-center font-bold text-sm">O</span>
+            <div>
+              <h2 class="text-sm font-semibold dark:text-slate-100">Przedmiotowe (Objective)</h2>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500">badanie fizykalne i parametry</p>
+            </div>
+          </div>
+          <button type="button" onclick="copySectionContent(this, 'soap-textarea-O')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span>Kopiuj</span></button>
+        </div>
+        <textarea id="soap-textarea-O" data-soap-section="O" oninput="soapEdited()" rows="3" class="w-full min-h-[40px] text-sm leading-relaxed px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none resize-y transition-colors">Masa ciała 24,8 kg; temperatura 38,4 °C; tętno 96/min, miarowe; oddechy 22/min. Błony śluzowe różowe, wilgotne; CRT 1–2 s. Sierść z zanieczyszczeniem okolicy krocza. Jama ustna: kamień nazębny. Reszta badania fizykalnego bez istotnych odchyleń.</textarea>
+      </div>
+
+      <div data-soap-panel="A" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-shadow">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 grid place-items-center font-bold text-sm">A</span>
+            <div>
+              <h2 class="text-sm font-semibold dark:text-slate-100">Ocena (Assessment)</h2>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500">rozpoznanie i kody SRW</p>
+            </div>
+          </div>
+          <button type="button" onclick="copySectionContent(this, 'soap-textarea-A')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span>Kopiuj</span></button>
+        </div>
+        <textarea id="soap-textarea-A" data-soap-section="A" oninput="soapEdited()" rows="3" class="w-full min-h-[40px] text-sm leading-relaxed px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none resize-y transition-colors">Ostre zapalenie żołądka i jelit — najprawdopodobniej dietetyczne/wtórnego pochodzenia. Odwodnienie niewielkie (CRT i błony bez odchyleń). Przypadkowe stwierdzenie: choroba przyzębia z kamieniem nazębnym — zaplanować stomatologię.</textarea>
+      </div>
+
+      <div data-soap-panel="P" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-shadow">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300 grid place-items-center font-bold text-sm">P</span>
+            <div>
+              <h2 class="text-sm font-semibold dark:text-slate-100">Plan (Plan)</h2>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500">leczenie i zalecenia</p>
+            </div>
+          </div>
+          <button type="button" onclick="copySectionContent(this, 'soap-textarea-P')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span>Kopiuj</span></button>
+        </div>
+        <textarea id="soap-textarea-P" data-soap-section="P" oninput="soapEdited()" rows="3" class="w-full min-h-[40px] text-sm leading-relaxed px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none resize-y transition-colors">Dieta lekkostrawna 3–5 dni, stopniowe przejście na dotychczasową karmę. Probiotyk dla psów 1× dziennie przez 2 tygodnie. Kontrola za 3 dni lub wcześniej przy nasileniu wymiotów, krwi w stolcu lub apatii. Kontrola jamy ustnej za 4 tygodnie — kwalifikacja do skalowania.</textarea>
+      </div>
+    </div>
+
+    <!-- Prawa kolumna: kody SRW (VeNom) + wyszukiwarka słownika -->
+    <div class="space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h2 class="text-sm font-semibold dark:text-slate-100">Kody rozpoznań (SRW / VeNom)</h2>
+          <span data-export-code-count class="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tabular-nums">2</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Tylko zatwierdzone kody trafiają do eksportu notatki</p>
+
+        <div class="mb-3">
+          <div class="flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="icd-search-input" type="search" placeholder="Szukaj w słowniku SRW (min. 2 znaki)…" autocomplete="off" oninput="searchSrwTriggered(this.value)" class="flex-1 min-w-0 bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none" />
+          </div>
+          <div id="icd-search-results"></div>
+        </div>
+
+        <div id="diagnosis-list" class="space-y-2.5"></div>
+
+        <div class="mt-4">
+          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
+            <span data-verdict-progress>2/3 rozstrzygnięte</span>
+            <span>do eksportu: <strong data-export-code-count class="tabular-nums">2</strong></span>
+          </div>
+          <div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div data-verdict-progress-bar class="h-full rounded-full bg-teal-600 transition-all duration-500" style="width: 67%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pasek podsumowania wizyty + akcje końcowe -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
+      <span data-summary-mode-pill class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-amber-700 dark:text-amber-300 font-semibold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        Nagrywanie zakończone
+      </span>
+      <span data-summary-recording-time class="inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Nagranie: <strong id="review-rec-clock" class="font-mono tabular-nums text-slate-700 dark:text-slate-200">03:07</strong>
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        Czas generowania notatki: <strong class="font-mono tabular-nums text-slate-700 dark:text-slate-200">8,4 s</strong>
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Sekcje SOAP: <strong data-soap-section-progress class="tabular-nums text-slate-700 dark:text-slate-200">4/4 wygenerowane</strong>
+        <span class="w-16 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden inline-flex"><span data-soap-section-progress-bar class="h-full rounded-full bg-emerald-500" style="width: 100%"></span></span>
+      </span>
+      <span class="ml-auto inline-flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+        <span data-summary-right-hint>Po akceptacji nagranie zostanie trwale usunięte</span>
+      </span>
+    </div>
+    <div id="review-bottom-actions" class="flex flex-wrap items-center justify-end gap-3"></div>
+  </div>
+</main>
+
+<!-- ══════════════ WIDOK BLOKADY STANOWISKA (session-lock-banner — previewState('locked')) ══════════════ -->
+<main id="screen-lock" class="screen-view hidden max-w-[1480px] mx-auto px-4 sm:px-6 pt-10">
+  <div class="max-w-lg mx-auto p-6 rounded-2xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 shadow-lg text-center space-y-4">
+    <span class="mx-auto w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 grid place-items-center">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+    </span>
+    <div>
+      <h1 class="text-lg font-semibold dark:text-slate-100">Wizyta aktywna na innym stanowisku</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Ta wizyta jest obecnie prowadzona na innym stanowisku gabinetu. Przejęcie przerwie sesję tamtego stanowiska.</p>
+    </div>
+    <button type="button" onclick="document.body.dataset.sessionLocked='false';document.getElementById('screen-lock').classList.add('hidden');setStep(2)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition cursor-pointer">Przejmij wizytę</button>
+  </div>
+</main>
+
+<!-- ══════════════ MicConfigModal (mic-preflight.js — otwierany z navbara) ══════════════ -->
+<div id="mic-config-modal" hidden class="fixed inset-0 z-40 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeMicModal()"></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="mic-modal-title" class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 id="mic-modal-title" class="text-sm font-semibold dark:text-slate-100">Test mikrofonu</h2>
+      <button type="button" onclick="closeMicModal()" aria-label="Zamknij" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 grid place-items-center transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Urządzenie wejściowe</label>
+      <select class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+        <option>Microphone (Logitech USB Headset)</option>
+        <option>Microphone Array (Realtek(R) Audio)</option>
+        <option>Default — system</option>
+      </select>
+    </div>
+    <div>
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+        <label for="mic-gain-slider">Wzmocnienie mikrofonu</label>
+        <span id="mic-gain-value" class="font-mono tabular-nums text-teal-700 dark:text-teal-400">4.0×</span>
+      </div>
+      <input id="mic-gain-slider" type="range" min="0.5" max="8" step="0.1" value="4" oninput="updateMicGain(this.value)" class="w-full accent-teal-700" />
+    </div>
+    <div>
+      <div class="vu-meter" aria-hidden="true">
+        <span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span><span data-vu-bar class="vu-seg"></span>
+      </div>
+      <p data-vu-level class="mt-1.5 text-center text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">—</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <button id="mic-test-toggle" type="button" onclick="toggleVuProbe(this)" class="flex-1 h-10 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition cursor-pointer">Testuj mikrofon</button>
+      <button type="button" onclick="openCalibrationModal()" class="flex-1 h-10 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-teal-500 text-sm font-semibold transition cursor-pointer">Kalibracja pokoju…</button>
+    </div>
+    <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">Poziom probe’owany lokalnie — audio nie opuszcza tej karty dźwiękowej. Zgodność z modelem 100% offline.</p>
+  </div>
+</div>
+
+<!-- ══════════════ MicCalibrationModal (mic-calibration.js — skeleton 1:1) ══════════════ -->
+<div id="mic-calibration-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeCalibrationModal()"></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="cal-modal-title" class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 id="cal-modal-title" class="text-sm font-semibold dark:text-slate-100">Kalibracja akustyki gabinetu</h2>
+      <button type="button" onclick="closeCalibrationModal()" aria-label="Zamknij" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 grid place-items-center transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div>
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+        <label data-calibration-gain-label>Wzmocnienie mikrofonu</label>
+        <span data-calibration-gain-value class="font-mono tabular-nums text-teal-700 dark:text-teal-400">4.0×</span>
+      </div>
+      <input data-calibration-gain type="range" min="0.5" max="8" step="0.1" value="4" oninput="updateMicGain(this.value)" class="w-full accent-teal-700" />
+    </div>
+    <div>
+      <div class="vu-meter" aria-hidden="true">
+        <span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span><span data-calibration-bar class="vu-seg"></span>
+      </div>
+      <p data-calibration-level class="mt-1.5 text-center text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">—</p>
+    </div>
+    <p data-calibration-floor-line class="text-center text-xs text-slate-500 dark:text-slate-400">Brak kalibracji w tej sesji.</p>
+    <div class="grid grid-cols-1 gap-2">
+      <button type="button" onclick="calibrateRoomMock()" class="h-10 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition cursor-pointer">Kalibruj pokój (~10 s ciszy)</button>
+      <div class="flex gap-2">
+        <button type="button" onclick="calibrateProbeMock()" class="flex-1 h-10 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-teal-500 text-sm font-semibold transition cursor-pointer">Nagraj sondę (3 s)</button>
+        <button data-calibration-play-probe type="button" onclick="calibratePlayMock()" disabled class="flex-1 h-10 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-400 text-sm font-semibold transition cursor-not-allowed disabled:opacity-50">Odtwórz próbkę</button>
+      </div>
+    </div>
+    <p data-calibration-status role="status" class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">Kalibracja pozostaje w pamięci urządzenia — nic nie jest wysyłane do sieci.</p>
+  </div>
+</div>
+
+<!-- Toast kopiowania (Ekran 3) -->
+<div data-copy-toast class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-xl" role="status" aria-live="polite"></div>
+
+</body>
+</html>

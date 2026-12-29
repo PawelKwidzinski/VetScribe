@@ -1,0 +1,1543 @@
+﻿Baza wiedzy terminologicznej dla polskiej przychodni weterynaryjnej (ASR Whisper large-v3-turbo i SOAP)
+Poniższa baza zestawia słownictwo kliniczne i potoczne realnie wypowiadane w polskich gabinetach medycyny małych zwierząt (psy, koty oraz podstawowo króliki i kawie domowe), przygotowane pod potok ASR (Whisper large-v3-turbo, język polski) i dokumentację SOAP. W weryfikacji rynkowej uwzględniono kluczowe zmiany rejestracyjne w Polsce: całkowite wycofanie ranitydyny (obecnie pod marką Ranigast sprzedawana jest famotydyna)1, wygaśnięcie pozwolenia dla tabletek Venter oraz brak dostępności preparatów Ulgastran i Ulcogant w polskich aptekach4, a także obecność nowszych leków weterynaryjnych (Prevomax, Bonqat, Zenrelia, NexGard Combo)8. W sekcji 5 uwzględniono twarde ograniczenie dekodera Whisper — okno 224 końcowych tokenów dla parametru initial_prompt12.
+SEKCJA 1: Najczęstsze leki, płyny, suplementy i diety weterynaryjne w Polsce
+1.1 Przeciwwymiotne, gastroprotekcyjne i przewód pokarmowy
+
+
+canonical
+	activeSubstance
+	spokenVariants
+	likelyWhisperTypos
+	Weryfikacja PL
+	maropitant (Cerenia / Prevomax)
+	maropitant (cytrynian)
+	cerenia, cerenię, podam cerenię, zastrzyk z cerenii, maropitant, prevomax, prewomaks
+	serenia, cyrenia, celeria, premaks, prewomax, maropitan
+	Preparaty wet. dopuszczone w UE/PL (Cerenia iniekcja/tabl.; Prevomax iniekcja)11
+	metoklopramid (Emeprid)
+	chlorowodorek metoklopramidu
+	emeprid, emepridu, metoklopramid, metoklo, wlew z metoklo
+	emeryt, emepryt, emepiryd, metoklopramit, metrokloperamid
+	Wet. roztwór do wstrzykiwań 5 mg/ml (psy i koty)15
+	famotydyna (Famotydyna Ranigast / Famogast)
+	famotydyna
+	famotydyna, famotydynę, famogast, ranigast z famotydyną, pół tabletki ranigastu
+	famotyna, famogaz, rani gast, ranigaz, famotydina
+	Lek ludzki OTC/Rp; od XII 2020 r. pod marką Famotydyna Ranigast 20 mg (Polpharma)3
+	ranitydyna (Ranigast — WYCOFANA)
+	ranitydyna
+	ranitydyna, stary ranigast, brał kiedyś ranigast
+	rani tydyna, ranityna, rani gast
+	Wycofana w PL od IX 2019 r. (NDMA); EMA utrzymała zawieszenie w UE we IX 2025 r. — nie mylić z Famotydyna Ranigast1
+	omeprazol (Bioprazol / Polprazol)
+	omeprazol
+	omeprazol, bioprazol, polprazol, helicid, osłonowo na żołądek
+	omeprazon, bio prazol, pol prazol, omeprazul
+	Leki ludzkie (kapsułki dojelitowe) powszechnie ordynowane w gabinetach w PL20
+	pantoprazol (Controloc)
+	pantoprazol
+	pantoprazol, kontrolog, controloc, pantoprazol dożylnie
+	kontrolek, kontrolok, panto prazol
+	Lek ludzki (inhibitor pompy protonowej) dostępny w PL24
+	sukralfat (Ulgastran / Venter — braki w PL)
+	sukralfat
+	sukralfat, ulgastran, venter, wenter, zawiesina osłonowa
+	cukralfat, sukrulfat, wendor, wenter, ulga stran
+	Pozwolenie dla Venter wygasło XI 2019 r. (0% aptek); wg GdziePoLek Ulgastran i Ulcogant są niedostępne w PL — nazwy nadal padają w wywiadach4
+	węglan dihydroksyglinowo-sodowy (Alugastrin)
+	węglan dihydroksyglinowo-sodowy
+	alugastrin, alugastryna, mleczko do pyska, strzykaweczką alugastrin
+	alu gastryn, alugastryn, oligastrin
+	Lek ludzki OTC stosowany osłonowo w praktyce PL (nie jest zamiennikiem sukralfatu)18
+	drotaweryna (No-Spa)
+	chlorowodorek drotaweryny
+	no-spa, nospa, nospę, rozkurczowo nospę, drotaweryna
+	nos pa, no spa, drota weryna, drotaweryną
+	Lek ludzki (tabl., amp. do iniekcji) powszechnie stosowany rozkurczowo w PL
+	trimebutyna (Debridat)
+	maleinian trimebutyny
+	debridat, trymebutyna, trimebutyna, na perystaltykę
+	debrydat, debridad, trymebutyny
+	Lek ludzki stosowany w zaburzeniach motoryki przewodu pokarmowego u psów w PL27
+	Canikur Pro
+	Enterococcus faecium, montmorylonit, Bio-Mos-C
+	canikur, kanikur pro, pasta canikur, dwie kreski pasty
+	kanikur, kanikór, konikur, kanikur pro
+	Wet. pasta przeciwbiegunkowa (tubostrzykawki 15 i 30 ml)29
+	Diarsanyl Plus
+	montmorylonit 40%, FOS, dekstroza, elektrolity
+	diarsanyl, diarsanyl plus, pasta diarsanyl, tubostrzykawka na biegunkę
+	diar sanyl, diarsanil, diarsan, diersanyl
+	Wet. pasta doustna Ceva (10 i 24 ml)33
+	BioProtect (VetExpert)
+	E. faecium, L. acidophilus, FOS, MOS
+	bioprotekt, bioprotect, kapsułki bioprotekt, probiotyk
+	bio protekt, bioprojekt, bioprotex
+	Polski suplement wet. VetExpert (kapsułki)36
+	Purina Pro Plan FortiFlora
+	Enterococcus faecium SF68
+	fortiflora, forti flora, saszetki fortiflory, posypać karmę
+	forty flora, forti flory, fortiflor
+	Wet. probiotyk w saszetkach 1 g (pies/kot)37
+	RodiCare Instant
+	karma ratunkowa wysokowłóknista + FOS + zioła
+	rodicare, rodiker instant, karma ratunkowa dla królika, dokarmiać strzykawką
+	rody ker, rodiker, rodykar, rodicare
+	Karma ratunkowa Alfavet dla królików i gryzoni roślinożernych w stazie GI39
+	1.2 Przeciwbólowe, przeciwzapalne i leki stosowane w gabinecie
+
+
+canonical
+	activeSubstance
+	spokenVariants
+	likelyWhisperTypos
+	Weryfikacja PL
+	meloksykam (Metacam / Loxicom / Inflacam)
+	meloksykam
+	metakam, metacam, loksikom, loxicom, inflakam, meloksykam, przeciwzapalny w syropie
+	metakan, metakom, loksykom, inflakan, meloksykan
+	NLPZ wet. (iniekcja i zawiesina doustna; psy, koty, także małe ssaki)42
+	robenakoksyb (Onsior)
+	robenakoksyb
+	onsior, onsiorek, onsiora, tabletki onsior dla kota, robenakoksyb
+	on sjor, onzior, onsor, rubenakoksyb
+	Selektywny koksyb wet. (iniekcja i tabl., psy i koty)
+	kwas tolfenamowy (Tolfine / Tolfedine)
+	kwas tolfenamowy
+	tolfina, tolfinę, tolfine, tolfedyna, tolfedine, przeciwgorączkowo tolfinę
+	tolfiny, tol fina, dolfin, tolfedyny
+	NLPZ wet. (iniekcja Tolfine, tabl. Tolfedine)
+	grapiprant (Galliprant)
+	grapiprant
+	galiprant, galliprant, galipranta, grapiprant na stawy
+	gali prant, galiprand, grapiprand
+	Wet. antagonista receptora EP4 dla psów z chorobą zwyrodnieniową stawów
+	karprofen (Rimadyl / Carprodyl)
+	karprofen
+	rimadyl, rymadyl, karprodyl, karprofen
+	rymadyl, ryma dyl, karprofenem
+	NLPZ wet. dla psów43
+	firokoksyb (Previcox / Ficoxil)
+	firokoksyb
+	prewikoks, previcox, fikoksil, ficoxil, firokoksyb
+	prewi koks, fikoksyl, firokoksyd
+	Wet. koksyb dla psów23
+	metamizol (Biovetalgin / Pyralgina)
+	metamizol sodowy
+	pyralgina, pyralginę, biowetalgin, biovetalgin, metamizol, wlew z pyralginą
+	biowet algin, biowetalginę, piralgina, metamizolu
+	Zarejestrowane wet.: Biovetalgin i Injectio Pyralgini Biowet Puławy44
+	tramadol (Tralieve / Tramal)
+	chlorowodorek tramadolu
+	tramadol, tramal, tralieve, traliw, przeciwbólowo tramadol
+	tralif, traliwe, drama dol, tramalu
+	Wet. tabletki Tralieve (psy) oraz ludzki Tramal
+	buprenorfina (Bupaq / Buprecare)
+	buprenorfina
+	buprenorfina, bupak, bupaq, buprekare, bupaq na śluzówkę
+	bupak, bupa, buprak, buprynorfina
+	Zarejestrowane wet. w PL: Bupaq Multidose, Buprecare Multidose, Bupranord46
+	bedinwetmab (Librela)
+	bedinwetmab
+	librela, librelę, zastrzyk libreli raz w miesiącu, przeciwciała na stawy
+	libella, lybrela, libera, bedinwetmap
+	Wet. przeciwciało anty-NGF dla psów (co 4 tyg.); podlega monitorowaniu URPL/EMA z rozszerzoną w 2025 r. listą ostrzeżeń44
+	frunewetmab (Solensia)
+	frunewetmab
+	solensia, solensję, solensia dla kota, zastrzyk co miesiąc
+	solencja, solensja, selensja, frunewetmap
+	Wet. przeciwciało anty-NGF dla kotów (7 mg/ml)45
+	pregabalina (Bonqat)
+	pregabalina
+	bonkat, bonqat, bonkata przed wizytą, pregabalina dla kota
+	bon kat, bonkłot, bonkot, pregabaliny
+	Wet. roztwór doustny 50 mg/ml dla kotów (Orion, UE/PL)10
+	gabapentyna (Gabapentin)
+	gabapentyna
+	gabapentyna, gaba, sto miligramów gaby przed wizytą
+	gaba pentyna, gabapentina, gabapentyn
+	Lek ludzki powszechnie stosowany w bólu neuropatycznym i premedykacji kotów
+	deksametazon (Dexafort / Rapidexon)
+	fosforan sodowy + fenylopropionian deksametazonu
+	deksafort, dexafort, steryd długo działający, deksametazon, rapydexon
+	deksa fort, deksaford, eksafort, deksametazol
+	Dexafort (1,32 + 2,67 mg/ml, zawiesina dwuestrowa) zarejestrowany w PL51
+	prednizolon (Prednicortone / Dermipred / Hedylon / Encortolon)
+	prednizolon
+	encortolon, enkortolon, prednicortone, prednikorton, dermipred, hedylon, prednizolon
+	enkortol, en kortolon, predni korton, dermi pred, hedy lon
+	Wet. tabl. 5/10/20 mg (Prednicortone, Dermipred, Hedylon) oraz ludzki Encortolon54
+	lidokaina (Lidor / LidoBel)
+	chlorowodorek lidokainy
+	lidokaina, lidor, lidobel, znieczulenie miejscowe, wlew lidokainy
+	lido bel, lidokainę, lidor
+	Zarejestrowane wet. w PL: Lidor, LidoBel46
+	1.3 Antybiotyki i chemioterapeutyki weterynaryjne
+
+
+canonical
+	activeSubstance
+	spokenVariants
+	likelyWhisperTypos
+	Weryfikacja PL
+	amoksycylina z kwasem klawulanowym (Synulox / Clavaseptin / Kesium)
+	amoksycylina + kwas klawulanowy
+	synulox, synuloks, klawaseptyn, clavaseptin, kesium, amoksy z klawulanem, augmentin
+	synuloks, sy nulox, klawa septyn, kezjum, kessium
+	Wet. iniekcja/tabl. (psy, koty); bezwzględnie przeciwwskazany u królików, kawii, chomików i gerbili58
+	enrofloksacyna (Baytril / Enroxil / Enrobioflox / Floxabactin / Orniflox)
+	enrofloksacyna
+	bajtril, baytril, enroksil, enrobiofloks, floksabaktyn, ornifloks, enro, enrofloksacyna
+	bajtryl, baytryl, enroksyl, orniflox, floksa baktyn
+	Zarejestrowana w PL (Baytril, Enrobioflox, Floxabactin); Orniflox 25 mg/ml dedykowany królikom i gryzoniom59
+	marbofloksacyna (Marbocyl)
+	marbofloksacyna
+	marbocyl, marbo, marbofloksacyna, marfloksyn
+	marbo cyl, marbocil, marbofloksacin
+	Fluorochinolon wet. Vetoquinol64
+	pradofloksacyna (Veraflox)
+	pradofloksacyna
+	werafloks, veraflox, zawiesina veraflox dla kota, pradofloksacyna
+	wera floks, werafloks, pradofloksacin
+	Wet. tabl. 15/60/120 mg i zawiesina 25 mg/ml (UE/PL)65
+	metronidazol (Eradia / Metrobactin / Metronidazol Polpharma)
+	metronidazol
+	metronidazol, metro, metrobaktyn, metrobactin, eradia, zawiesina eradia
+	metro nidazol, eradia, eradja, metro baktyn
+	Wet. zawiesina Eradia 125 mg/ml (psy), tabl. Metrobactin oraz ludzki Metronidazol Polpharma67
+	doksycyklina (Doxybactin / Ronaxan)
+	hyklan doksycykliny
+	doksycyklina, doksy, doksybaktyn, doxybactin, ronaksan, ronaxan, unidox
+	doksi baktyn, doxy baktyn, ronaksam, doksycyklinę
+	Wet. tabl. 50/200/400 mg Doxybactin zarejestrowane w PL70
+	cefaleksyna (Rilexine / Therios / Cefaseptin)
+	cefaleksyna
+	cefaleksyna, rileksyna, rilexine, terios, therios, cefaseptyn
+	ryleksyna, terjos, cefa leksyna, cefaseptin
+	Cefalosporyna I generacji (dermatologia, zakażenia układu moczowego)
+	cefowecyna (Convenia)
+	cefowecyna
+	konwenia, convenia, antybiotyk dwutygodniowy, zastrzyk na dwa tygodnie
+	konwencja, konwenja, konwenią, cefowecina
+	Wet. cefalosporyna III generacji 80 mg/ml o przedłużonym działaniu (Zoetis)72
+	klindamycyna (Antirobe / Clindabactin)
+	chlorowodorek klindamycyny
+	klindamycyna, klinda, antyrobe, antirobe, klindabaktyn
+	anty rob, klinda baktyn, klindamycynę
+	Linkozamid wet. (stomatologia, rany, kości, toksoplazmoza)
+	sulfonamid z trimetoprimem (Borgal / Biseptol)
+	sulfadoksyna lub sulfametoksazol + trimetoprim
+	borgal, biseptol, baktrim, sulfonamid z trimetoprimem, trimesulf
+	borgał, biseptolu, bakterim, trimetoprym
+	Borgal 200+40 mg/ml (wg ChPLW gatunki docelowe to konie/bydło/owce/świnie); u małych zwierząt i królików często ludzki Biseptol74
+	1.4 Płynoterapia i elektrolity
+
+
+canonical
+	activeSubstance
+	spokenVariants
+	likelyWhisperTypos
+	Weryfikacja PL
+	płyn Ringera
+	NaCl, KCl, CaCl2
+	ringer, ringera, kroplówka z ringera, podskórnie ringer
+	ehringera, rynger, ringiera
+	Izotoniczny krystaloid niezbuforowany
+	mleczan Ringera (Ringer Lactate)
+	NaCl, mleczan sodu, KCl, CaCl2
+	mleczan ringera, ringer mleczanowy, ringer laktat, hartmann
+	ringer laktat, mleczan ryngera, hartman
+	Izotoniczny krystaloid zbuforowany mleczanem
+	NaCl 0,9% (sól fizjologiczna)
+	chlorek sodu 0,9%
+	sól fizjologiczna, enacel, zero dziewięć procent, sólka, przepłukać solą
+	en a ce el, nacl, sul fizjologiczna
+	Standardowy krystaloid i rozpuszczalnik
+	PWE (płyn wieloelektrolitowy izotoniczny)
+	NaCl, KCl, CaCl2, MgCl2, octan i cytrynian sodu
+	pe wu e, pwe, wieloelektrolit, płyn wieloelektrolitowy
+	pewue, p w e, wielo elektrolitowy
+	Zbilansowany krystaloid izotoniczny (np. Baxter)77
+	Optilyte
+	Na+ 141, K+ 5, Ca2+ 2, Mg2+ 1, Cl- 109, octan 34, cytrynian 3 mmol/l
+	optilit, optilyte, optilajt, kroplówka z optilytu, podłączyć optilyte
+	opti lajt, optylit, optilite, opti lit
+	Zarejestrowany PWE Fresenius (295 mOsmol/l, pH 5,5–7,5)78
+	glukoza 5%
+	glukoza 50 mg/ml
+	glukoza pięć procent, piątka glukozy, wlew z glukozą
+	glukozy 5, glukoza pięć
+	Roztwór do wlewów i rozcieńczeń
+	Duphalyte
+	elektrolity, aminokwasy, witaminy grupy B, dekstroza
+	dufalit, duphalyte, dufalajt, żółta kroplówka, witaminki do kroplówki
+	dufa lajt, dufalyt, dufalit, du falajt
+	Wet. izotoniczny roztwór do wstrzykiwań Zoetis82
+	1.5 Kardiologia, nefrologia i choroby przewlekłe
+
+
+canonical
+	activeSubstance
+	spokenVariants
+	likelyWhisperTypos
+	Weryfikacja PL
+	pimobendan (Vetmedin / Cardisure)
+	pimobendan
+	wetmedin, vetmedin, wetmedyn, kardiszur, cardisure, pimobendan
+	wet medyn, wedmedin, kardisur, pimo bendan
+	Inodilatator wet. (kapsułki i tabl. do żucia, MMVD/DCM)
+	furosemid (Furosoral / Dimazon)
+	furosemid
+	furosemid, furo, furosoral, furosorek, dimazon, diuretyk, odwadniający
+	furo soral, furosemit, dymazon, furozoral
+	Wet. tabl. 10/40 mg Furosoral, roztwór do wstrzykiwań85
+	torasemid (UpCard / Isemid)
+	torasemid
+	apkard, upcard, isemid, torasemid, mocniejszy moczopędny
+	ap kart, up kart, i semid, torasemit
+	Wet. tabl. UpCard 0,75/3/7,5/18 mg (Vetoquinol) dla psów85
+	benazepryl (Fortekor)
+	chlorowodorek benazeprylu
+	fortekor, fortekoru, benazepryl, benefortin
+	forte kor, fortekór, benazepril
+	Wet. tabl. smakowe Elanco (psy CHF, koty PChN)90
+	benazepryl ze spironolaktonem (Cardalis)
+	benazepryl + spironolakton
+	kardalis, cardalis, kardalisu
+	karda lis, cardalys
+	Wet. tabl. do żucia dla psów z niewydolnością serca91
+	telmisartan (Semintra)
+	telmisartan
+	semintra, semintrę, syrop semintra, telmisartan na białkomocz
+	se mintra, semintry, telmi sartan
+	Wet. roztwór doustny 4 mg/ml dla kotów92
+	amlodypina (Amodip)
+	bezylan amlodypiny
+	amodip, amodyp, amlodypina, na ciśnienie dla kota
+	amo dip, amlo dypina, amodypina
+	Wet. tabl. na nadciśnienie tętnicze u kotów93
+	Pronefra
+	węglan wapnia, węglan magnezu, chitozan, hydrolizowane białko ryb
+	pronefra, pronefrę, zawiesina pronefra na nerki
+	pro nefra, pronefry, pronefa
+	Wet. preparat wspierający nerki Virbac (psy i koty)94
+	Ipakitine
+	laktoza 82%, węglan wapnia 10%, chitozan 8%
+	ipakityna, ipakitine, proszek na fosfor, wyłapywacz fosforu
+	i pakityna, ipaktyna, ipakitina
+	Wet. proszek Vetoquinol ograniczający wchłanianie fosforanów95
+	Porus One
+	Renaltec 500 mg
+	porus łan, porus one, czarny proszek do karmy, saszetki na toksyny
+	porus one, porus łon, poruz łan
+	Wet. preparat Dechra dla kotów (w sprzedaży także w zestawie z Catney One)98
+	trilostan (Vetoryl)
+	trilostan
+	wetoryl, vetoryl, trilostan, kapsułki na cushinga
+	we toryl, wetorylu, trylostan
+	Wet. kapsułki i tabl. do żucia dla psów (nadczynność kory nadnerczy)100
+	tiamazol (Apelka / Felimazole)
+	tiamazol (metimazol)
+	apelka, apelkę, felimazol, tiamazol, syrop na tarczycę kota
+	a pelka, apelki, feli mazol, tiamazol
+	Wet. roztwór doustny Apelka (Boehringer Ingelheim) i tabl. Felimazole42
+	lewotyroksyna (Forthyron / Euthyrox)
+	lewotyroksyna sodowa
+	fortyron, forthyron, eutyroks, euthyrox, lewotyroksyna
+	for tyron, eutyrox, lewo tyroksyna
+	Wet. tabl. Forthyron oraz ludzki Euthyrox (niedoczynność tarczycy psów)
+	fenobarbital (Luminal) / bromek potasu (Libromide)
+	fenobarbital / bromek potasu
+	luminal, fenobarbital, libromid, libromide, bromek potasu
+	lumi nal, libro mid, fenobarbitol
+	Leki przeciwpadaczkowe (Libromide zarejestrowany wet. w PL)46
+	1.6 Dermatologia, otologia i okulistyka
+
+
+canonical
+	activeSubstance
+	spokenVariants
+	likelyWhisperTypos
+	Weryfikacja PL
+	oklacytynib (Apoquel)
+	maleinian oklacytynibu
+	apokwel, apoquel, apokwela, oklacytynib, tabletki na świąd
+	apo kwel, apokel, apokłel, oklacytynip
+	Wet. tabl. (także do żucia) Zoetis dla psów103
+	ilunocytynib (Zenrelia)
+	ilunocytynib
+	zenrelia, zenrelię, ilunocytynib, nowy lek na świąd
+	zen relia, zenrelja, ilunocytynip
+	Wet. inhibitor JAK (Elanco), dopuszczony w UE (opinia CVMP VI 2025 r.)9
+	lokiwetmab (Cytopoint)
+	lokiwetmab
+	cytopoint, cytopojnt, zastrzyk przeciwświądowy, lokiwetmab
+	cyto point, cytopojnt, cytupoint, lokiwetmap
+	Wet. przeciwciało anty-IL-31 Zoetis dla psów104
+	cyklosporyna (Atopica)
+	cyklosporyna A
+	atopika, atopica, cyklosporyna, kapsułki na atopię
+	a topika, atopiki, cyklosporynę
+	Wet. lek immunosupresyjny (AZS psów i kotów)103
+	Aurizon / Otoxolan / Marbotis
+	marbofloksacyna + klotrymazol + octan deksametazonu
+	aurizon, auryzon, otoksolan, marbotis, krople do uszu
+	aury zon, horyzon, orizon, otoksolan
+	Złożone krople do uszu dla psów (3+10+1 mg/ml)106
+	Posatex
+	orbifloksacyna + mometazon + pozakonazol
+	pozateks, posatex, posateks, krople posatex
+	poza teks, posateks, pozatex
+	Wet. zawiesina do uszu dla psów (8,5+0,9+0,9 mg/ml)107
+	Easotic
+	aceponian hydrokortyzonu + mikonazol + gentamycyna
+	izotik, easotic, ezotik, krople z pompką do ucha
+	i zotik, ezotyk, easotik, egzotik
+	Wet. zawiesina Virbac z pompką (1 ml/dawkę, 10 dawek w poj.)110
+	Neptra
+	florfenikol + terbinafina + mometazon
+	neptra, neptrę, jednorazowe krople do ucha, wpuszczamy neptrę
+	netra, neptra, neptry, nebra
+	Jednorazowa tubka 1 ml do ucha dla psów (UE/PL)113
+	Osurnia
+	terbinafina + florfenikol + octan betametazonu
+	osurnia, osurnię, żel do ucha, żel na tydzień
+	o surnia, ozurnia, osurnja
+	Wet. żel do uszu dla psów (1,2 g/dawkę, przechowywanie 2–8 °C)116
+	Ototop / Orilan / Otisur
+	mikonazol + prednizolon + polimyksyna B
+	ototop, orilan, otisur, krople do uszu
+	oto top, orylan, otisur
+	Złożone zawiesiny do uszu i na skórę dostępne w PL107
+	tobramycyna (Tobrex / Tobrexan)
+	tobramycyna 3 mg/ml
+	tobreks, tobrex, tobreksan, krople tobrex, maść tobrex
+	to breks, dobreks, tobreks, tobramycynę
+	Krople/maść do oczu (lek ludzki szeroko stosowany w weterynarii PL)119
+	ofloksacyna (Floxal)
+	ofloksacyna
+	floksal, floxal, krople floksal, ofloksacyna do oka
+	flo ksal, floksall, ofloksacynę
+	Fluorochinolon w kroplach do oczu123
+	gentamycyna (Gentamicin WZF 0,3%)
+	siarczan gentamycyny
+	gentamycyna, gentamycyna do oczu, krople z gentamycyną
+	genta mycyna, dżentamycyna
+	Krople do oczu 0,3%124
+	cyklosporyna A do oczu (Optimmune)
+	cyklosporyna A 2 mg/g
+	optimune, optimiun, maść na suche oko, cyklosporyna do oczu
+	opti mune, optimun, optymun, optimium
+	Wet. maść do oczu MSD (3,5 g) na KCS i CSK u psów126
+	dekspantenol (Corneregel)
+	dekspantenol 50 mg/g
+	kornereżel, corneregel, żel na rogówkę, żel regenerujący
+	korner żel, korneregel, korne żel, dekspantenolu
+	Żel do oczu wspomagający regenerację rogówki130
+	sztuczne łzy (Hyabak / Thealoz Duo)
+	hialuronian sodu / trehaloza
+	sztuczne łzy, krople nawilżające, hajabak, tealoz duo
+	sztuczne łzy, hia bak, tea loz
+	Krople nawilżające bez konserwantów (KCS, ochrona rogówki)
+	1.7 Przeciwpasożytnicze i szczepienia
+
+
+canonical
+	activeSubstance
+	spokenVariants
+	likelyWhisperTypos
+	Weryfikacja PL
+	Simparica / Simparica Trio
+	sarolaner (+ moksydektyna + pyrantel w Trio)
+	symparika, simparica, simparica trio, tabletka na kleszcze i robaki
+	sympatyka, symparyka, symparika tryjo
+	Wet. tabl. do żucia Zoetis dla psów133
+	Bravecto / Bravecto Plus
+	fluralaner (+ moksydektyna w Plus)
+	brawekto, bravecto, bravecto plus, tabletka na trzy miesiące, pipeta dla kota
+	bra wekto, brawekto, brawetto, brawecto
+	Wet. tabl./spot-on MSD (12 tyg. ochrony; Plus spot-on dla kotów)136
+	NexGard / NexGard Spectra / NexGard Combo
+	afoksolaner (+ milbemycyna w Spectra) / esafoksolaner + eprynomektyna + prazykwantel (Combo)
+	neksgard, nexgard, nexgard spektra, nexgard kombo, spot-on dla kota
+	neks gart, next gard, spektra, nekzgard kombo
+	Linia wet. w PL (psy: NexGard/Spectra; koty: Combo)8
+	Credelio / Credelio Plus
+	lotilaner (+ oksym milbemycyny w Plus)
+	kredelio, credelio, credelio plus
+	kre delio, kredeljo, krydelio
+	Wet. tabl. do żucia Elanco (Plus dla psów)140
+	Milbemax
+	oksym milbemycyny + prazykwantel
+	milbemaks, milbemax, tabletka na odrobaczenie
+	milbe maks, mylbemax, milbemaxu
+	Wet. tabl. odrobaczające dla psów i kotów144
+	Drontal Plus Flavour / Drontal Kot
+	febantel + pyrantel + prazykwantel (psy) / pyrantel + prazykwantel (koty)
+	drontal, drontal plus, kosteczka na robaki, drontal trzy dni na giardię
+	dron tal, drontala, drontalem
+	Wet. tabl. odrobaczające (3-dniowy schemat w giardiozie psów)147
+	Advocate / Prinocate
+	imidaklopryd + moksydektyna
+	adwokat, advocate, prinocate, krople na kark na świerzb i pchły
+	adwokat, adwokate, prynokate
+	Wet. spot-on (psy, koty, fretki; świerzb uszny/drążący, nużyca, nicienie)150
+	Broadline
+	fipronil + (S)-metopren + eprynomektyna + prazykwantel
+	brodlajn, broadline, strzykawka na kark dla kota
+	brod lajn, broad lajn, brodlajn
+	Zatwierdzony w UE spot-on dla kotów (w PL obok nowszego NexGard Combo)153
+	Nobivac (DHPPi / L4 / Rabies / Tricat Trio / Myxo-RHD Plus)
+	szczepionki żywe/inaktywowane/wektorowe
+	nobiwak, nobivac, nobiwak na wściekliznę, trikat, trykat trio, mikso er ha de plus
+	no biwak, nobiwak, trykat, mikso rhd
+	Linia MSD; Nobivac Myxo-RHD Plus uodparnia króliki przeciw myksomatozie, RHDV1 i RHDV2 (1x/rok)157
+	Versican Plus (DP / DHPPi / L4R)
+	wirusy nosówki, parwo, adeno, parainfluenzy, Leptospira 4, wścieklizna
+	wersikan, versican plus, wersykan z leptą, wersykan de ha pe pi el cztery
+	wersy kan, wer sykan, versikan, lepta cztery
+	Wet. linia szczepionek Zoetis dla psów159
+	Purevax (RCP / RCPCh / FeLV / Rabies)
+	FHV, FCV, FPV, Chlamydophila, rekombinowane FeLV/Rabies
+	pjurewaks, purevax, purewaks er ce pe, szczepionka bez adiuwantu dla kota
+	piure waks, purewaks, pjurewax, er ce pe
+	Wet. linia szczepionek bezadiuwantowych dla kotów157
+	1.8 Diety weterynaryjne
+
+
+canonical
+	activeSubstance
+	spokenVariants
+	likelyWhisperTypos
+	Weryfikacja PL
+	Royal Canin Gastrointestinal
+	dieta wysokostrawna (warianty: Low Fat, Moderate Calorie, Fibre Response)
+	rojal gastro, gastrointestinal, gastro low fat, saszetki gastro
+	rojal kanin, gastro intestinal, loł fat
+	Standardowa linia wet. Royal Canin w PL165
+	Royal Canin Renal
+	dieta niskofosforowa, umiarkowane białko (warianty: Special, Select, Early)
+	rojal renal, karma nerkowa, renal special, saszetki renal
+	renał, rinal, rojal renał
+	Linia nerkowa Royal Canin dla psów i kotów167
+	Royal Canin Urinary S/O
+	dieta rozcieńczająca mocz (niskie RSS)
+	jurinary, urinary es o, karma na struwity, karma na pęcherz
+	jurynary, urinary so, urynary
+	Linia urologiczna Royal Canin (również Multifunction)167
+	Royal Canin Hypoallergenic
+	hydrolizowany izolat białka sojowego
+	hipoalergenik, hypoallergenic, dieta eliminacyjna
+	hipo alergenik, hypo alergenic
+	Dieta z białkiem hydrolizowanym171
+	Royal Canin Anallergenic
+	oligopeptydy o niskiej masie cząsteczkowej
+	analergenik, anallergenic, skrajny hydrolizat
+	an alergenik, analergenic
+	Dieta eliminacyjna o najwyższym stopniu hydrolizy168
+	Hill’s Prescription Diet i/d
+	dieta jelitowa (warianty: Low Fat, Stress)
+	hils i de, hill's i/d, karma jelitowa hilsa
+	hilz ide, hills id, hils i de
+	Linia weterynaryjna Hill’s dostępna w PL174
+	Hill’s Prescription Diet k/d
+	dieta nerkowa (obniżony fosfor/sód)
+	hils ka de, hill's k/d, nerkowy hils
+	hilz kade, hills kd
+	Linia nerkowa Hill’s174
+	Hill’s Prescription Diet c/d Multicare
+	dieta urologiczna (wariant Stress)
+	hils ce de, hill's c/d, ce de multikare
+	hilz cede, hills cd, multiker
+	Linia urologiczna Hill’s174
+	Hill’s Prescription Diet z/d
+	dieta z hydrolizowanym białkiem (Food Sensitivities)
+	hils zet de, hill's z/d, karma dla alergika z hilsa
+	hilz zetde, hills zd
+	Dieta eliminacyjna Hill’s (psy i koty)175
+	Purina Pro Plan Veterinary Diets EN
+	dieta gastroenterologiczna (Gastroenteric)
+	purina e en, purina en, gastro puriny
+	puryna e en, purina en
+	Linia jelitowa Purina Pro Plan Veterinary Diets
+	Purina Pro Plan Veterinary Diets NF
+	dieta nerkowa (Renal Function / Early Care)
+	purina en ef, purina nf, nerkowa purina
+	puryna en ef, purina nf
+	Linia nerkowa Purina (m.in. NF Early Care dla kotów)38
+	Purina Pro Plan Veterinary Diets HA
+	hydrolizowane białko sojowe (Hypoallergenic)
+	purina ha a, purina ha, hipoalergiczna purina
+	puryna ha, purina haa
+	Linia hipoalergiczna Purina176
+	SEKCJA 2: Badanie fizykalne — rozbudowane synonimy i warianty mówione
+W poniższym słowniku YAML znormalizowano frazy osłuchowe, palpacyjne, okulistyczne, otologiczne i neurologiczno-ortopedyczne. Dla kardiologii uwzględniono sześciostopniową skalę głośności szmerów Levine’a (I/VI–VI/VI) oraz typowe punkty osłuchowe zastawki mitralnej (lewa 5. przestrzeń międzyżebrowa, koniuszek) i podstawy serca, mając na uwadze, że u kotów zaawansowana kardiomiopatia często przebiega bez szmeru, a szacunkowo do 50% szmerów kocich występuje bez pierwotnej choroby serca177. W stomatologii ujęto 4-stopniową ocenę kamienia nazębnego i chorób przyzębia181.
+
+
+
+
+
+
+YAML
+physicalExaminationDictionary:
+ behaviorAttitude:
+   anchors:
+     - "stan ogólny"
+     - "zachowanie i postawa"
+     - "świadomość"
+     - "kontakt"
+     - "reakcja na bodźce"
+     - "w badaniu ogólnym"
+     - "pacjent w gabinecie"
+   normalFindings:
+     - spoken: "BAR, żywy, kontaktowy, w dobrym kontakcie, uważny"
+       clinicalLabel: "BAR (Bright, Alert, Responsive) — stan ogólny dobry, świadomość zachowana"
+     - spoken: "QAR, spokojny ale czujny, cichy i reagujący, wyciszony w gabinecie ale kontaktowy"
+       clinicalLabel: "QAR (Quiet, Alert, Responsive) — spokojny, czujny, reaguje prawidłowo"
+     - spoken: "postawa fizjologiczna, prawidłowo utrzymuje głowę, chód swobodny"
+       clinicalLabel: "Postawa fizjologiczna"
+   abnormalFindings:
+     - spoken: "LAQ, osowiały, apatyczny, posmutniały, słaby kontakt, leżący, niechętnie wstaje"
+       clinicalLabel: "LAQ / apatia / obniżona reaktywność (depresja stanu świadomości)"
+     - spoken: "otępiały, stupor, reaguje tylko na silny bodziec bólowy"
+       clinicalLabel: "Stupor / głębokie zaburzenie świadomości"
+     - spoken: "śpiączka, nieprzytomny, brak reakcji na bodźce"
+       clinicalLabel: "Śpiączka (coma)"
+     - spoken: "pozycja modlitewna, przykurczony, wygięty w łuk, kifoza bólowa, siedzi skulony"
+       clinicalLabel: "Postawa bólowa (pozycja modlitewna / kifoza)"
+     - spoken: "pozycja ortopnoiczna, wyciągnięta szyja, odwiedzione łokcie"
+       clinicalLabel: "Postawa ortopnoiczna (duszność)"
+     - spoken: "zdezorientowany, przymusowe krążenie, parcie głową na ścianę, head pressing"
+       clinicalLabel: "Zaburzenia świadomości / parcie głową (head pressing)"
+     - spoken: "agresywny ze strachu, pobudzony, zestresowany, trudny do badania"
+       clinicalLabel: "Pobudzenie / silny stres gabinetowy utrudniający badanie"
+   asrTyposAndShortcuts:
+     - "bar"
+     - "kłar"
+     - "kar"
+     - "lak"
+     - "el a ku"
+     - "head presing"
+     - "ortopnoje"
+
+ mucousMembranes:
+   anchors:
+     - "błony śluzowe"
+     - "śluzówki"
+     - "dziąsła"
+     - "spojówki"
+     - "CRT"
+     - "czas włośniczkowy"
+     - "czas napełniania kapilarnego"
+     - "nawodnienie"
+     - "turgor skóry"
+   normalFindings:
+     - spoken: "śluzówki różowe, wilgotne, lśniące, bez zmian, CRT poniżej dwóch sekund"
+       clinicalLabel: "Błony śluzowe różowe, wilgotne; CRT < 2 s"
+     - spoken: "fałd skórny rozprostowuje się natychmiast, prawidłowo nawodniony"
+       clinicalLabel: "Turgor skóry prawidłowy (euhydracja)"
+   abnormalFindings:
+     - spoken: "śluzówki blade, porcelanowe, białe, niedokrwione"
+       clinicalLabel: "Bladość błon śluzowych (podejrzenie niedokrwistości / hipoperfuzji)"
+     - spoken: "śluzówki zażółcone, żółtaczkowe, ikteryczne"
+       clinicalLabel: "Zażółcenie błon śluzowych (żółtaczka / ikterus)"
+     - spoken: "śluzówki sine, zasinione, cyjanotyczne"
+       clinicalLabel: "Sinica błon śluzowych (cyjanoza)"
+     - spoken: "śluzówki przekrwione, ceglastoczerwone, nastrzyknięte, toksyczne"
+       clinicalLabel: "Przekrwienie błon śluzowych (hiperemia)"
+     - spoken: "śluzówki suche, lepkie, matowe, CRT wydłużony powyżej dwóch, trzech sekund"
+       clinicalLabel: "Błony śluzowe suche/lepkie, CRT > 2 s (odwodnienie / hipoperfuzja)"
+     - spoken: "wybroczyny, petechie, podbiegnięcia krwawe na dziąsłach, krwawiące dziąsła"
+       clinicalLabel: "Wybroczyny / podbiegnięcia krwawe na błonach śluzowych (zaburzenia hemostazy)"
+     - spoken: "naloty włóknikowe, nadżerki, owrzodzenia mocznicowe na języku"
+       clinicalLabel: "Nadżerki / owrzodzenia / naloty na błonie śluzowej jamy ustnej"
+     - spoken: "przedłużony czas krwawienia z miejsca wkłucia, sączy się krew"
+       clinicalLabel: "Wydłużony czas krwawienia"
+   asrTyposAndShortcuts:
+     - "ce er te"
+     - "cert"
+     - "crt poniżej 2"
+     - "ikteryczne -> histeryczne"
+     - "petechie -> pete kie"
+     - "turgor -> turku"
+
+ lymphNodes:
+   anchors:
+     - "węzły chłonne"
+     - "węzły obwodowe"
+     - "węzły dostępne badaniu"
+     - "podżuchwowe"
+     - "przedłopatkowe"
+     - "pachowe"
+     - "pachwinowe"
+     - "podkolanowe"
+     - "palpacyjnie węzły"
+   normalFindings:
+     - spoken: "węzły chłonne niepowiększone, w normie, symetryczne, przesuwalne, niebolesne"
+       clinicalLabel: "Powierzchowne węzły chłonne niepowiększone, symetryczne, niebolesne, przesuwalne"
+     - spoken: "węzły pachowe i pachwinowe niewyczuwalne, reszta bez zmian"
+       clinicalLabel: "Węzły chłonne obwodowe prawidłowe"
+   abnormalFindings:
+     - spoken: "powiększone węzły podżuchwowe, obustronnie powiększone, limfadenopatia miejscowa"
+       clinicalLabel: "Miejscowa limfadenopatia (powiększenie węzłów podżuchwowych)"
+     - spoken: "uogólniona limfadenopatia, wszystkie węzły powiększone, podkolanowe wielkości orzecha włoskiego"
+       clinicalLabel: "Uogólniona limfadenopatia obwodowa"
+     - spoken: "węzły twarde, zbite, nieprzesuwalne, zrośnięte z podłożem, asymetryczne"
+       clinicalLabel: "Węzły chłonne wzmożonej konsystencji, asymetryczne, słabo przesuwalne"
+     - spoken: "węzły bolesne przy omacywaniu, ciepłe, obrzęknięte, chełboczące"
+       clinicalLabel: "Węzły chłonne tkliwe / odczynowe / zapalnie zmienione"
+   asrTyposAndShortcuts:
+     - "węzły pod żuchwowe"
+     - "przed łopatkowe"
+     - "limfadenopatia -> limfa de nopatia"
+     - "pod kolanowe"
+     - "węzły OK"
+
+ heartAuscultation:
+   anchors:
+     - "osłuchowo serce"
+     - "akcja serca"
+     - "tony serca"
+     - "rytm serca"
+     - "szmer sercowy"
+     - "punkt maksymalnej słyszalności"
+     - "PM"
+     - "tętno na tętnicy udowej"
+     - "skala Levine'a"
+   normalFindings:
+     - spoken: "akcja serca miarowa, tony czyste, dobrze słyszalne, bez szmerów, tętno zgodne z akcją serca"
+       clinicalLabel: "Akcja serca miarowa, tony czyste, bez szmerów patologicznych; tętno symetryczne, bez deficytu"
+     - spoken: "fizjologiczna arytmia oddechowa u psa, zatokowa"
+       clinicalLabel: "Fizjologiczna niemiarowość oddechowa (zatokowa)"
+   abnormalFindings:
+     - spoken: "szmer skurczowy trzy na sześć w skali Levine'a, PM nad zastawką mitralną po lewej stronie"
+       clinicalLabel: "Szmer skurczowy III/VI (Levine), PM zastawka mitralna (lewa strona)"
+     - spoken: "głośny szmer holosystoliczny pięć na sześć z wyczuwalnym drżeniem przedsercowym"
+       clinicalLabel: "Szmer holosystoliczny V/VI (Levine) z drżeniem ściany klatki piersiowej (thrill)"
+     - spoken: "szmer rozkurczowy, szmer maszynowy ciągły u podstawy serca"
+       clinicalLabel: "Szmer rozkurczowy / szmer ciągły maszynowy u podstawy serca (podejrzenie PDA)"
+     - spoken: "tachykardia, przyspieszona akcja serca, bradykardia, zwolniona akcja"
+       clinicalLabel: "Tachykardia / bradykardia"
+     - spoken: "arytmia, akcja niemiarowa, niemiarowość zupełna, tętno deficytowe, deficyt tętna"
+       clinicalLabel: "Niemiarowość akcji serca z deficytem tętna (podejrzenie migotania przedsionków / pobudzeń dodatkowych)"
+     - spoken: "rytm cwałowy u kota, słychać trzeci ton, galop"
+       clinicalLabel: "Rytm cwałowy (galopowy)"
+     - spoken: "tony serca przytłumione, słabo słyszalne, głuche, wyciszone dobrzusznie"
+       clinicalLabel: "Przytłumienie tonów serca (podejrzenie płynu w worku osierdziowym / jamie opłucnej)"
+     - spoken: "tętno nitkowate, słabo wyczuwalne, słabo wypełnione, tętno chybkie"
+       clinicalLabel: "Tętno słabo wypełnione / nitkowate (hipoperfuzja / wstrząs)"
+   asrTyposAndShortcuts:
+     - "skala lewina"
+     - "skala lewine"
+     - "pe em"
+     - "szmer 3/6"
+     - "szmer 4 na 6"
+     - "hr"
+     - "tętno deficytowe"
+     - "galop -> gałop"
+
+ lungAuscultation:
+   anchors:
+     - "osłuchowo płuca"
+     - "pola płucne"
+     - "szmer oddechowy"
+     - "drogi oddechowe"
+     - "tchawica"
+     - "odruch kaszlowy"
+     - "częstość oddechów"
+     - "tor oddechowy"
+   normalFindings:
+     - spoken: "szmer pęcherzykowy prawidłowy, symetryczny nad całymi polami płucnymi, bez zmian osłuchowych, bez szmerów dodatkowych"
+       clinicalLabel: "Szmer pęcherzykowy prawidłowy, symetryczny; brak patologicznych szmerów oddechowych"
+     - spoken: "odruch kaszlowy ujemny, tchawica niebolesna"
+       clinicalLabel: "Odruch kaszlowy ujemny"
+   abnormalFindings:
+     - spoken: "szmer pęcherzykowy zaostrzony, szorstki, wzmożony w polach dogrzbietowych"
+       clinicalLabel: "Zaostrzony szmer pęcherzykowy"
+     - spoken: "szmer oddechowy osłabiony, zniesiony dobrzusznie, stłumienie wypuku"
+       clinicalLabel: "Osłabienie / zniesienie szmeru pęcherzykowego (podejrzenie płynu lub powietrza w jamie opłucnej)"
+     - spoken: "rzężenia wilgotne, drobno- i średniobańkowe, bulgotanie nad płucami"
+       clinicalLabel: "Rzężenia wilgotne (podejrzenie obrzęku płuc / wydzieliny w oskrzelach)"
+     - spoken: "rzężenia suche, furczenia, świsty wdechowe, świsty wydechowe, przedłużony wydech"
+       clinicalLabel: "Świsty / furczenia (obturacja oskrzeli / astma)"
+     - spoken: "trzeszczenia na wdechu, krepitacje"
+       clinicalLabel: "Trzeszczenia wdechowe (krepitacje)"
+     - spoken: "duszność wdechowa, duszność wydechowa, duszność mieszana, oddech brzuszny, ziajanie z wysiłkiem, tachypnoe"
+       clinicalLabel: "Duszność (wdechowa / wydechowa / mieszana) i tachypnoe"
+     - spoken: "stridor krtaniowy, stertor, charczenie z górnych dróg oddechowych, świst krtaniowy"
+       clinicalLabel: "Stridor / stertor (zwężenie górnych dróg oddechowych)"
+     - spoken: "odruch kaszlowy dodatni, łatwo wywoływalny przy lekkim ucisku tchawicy"
+       clinicalLabel: "Dodatni odruch kaszlowy (podrażnienie tchawicy/krtani)"
+   asrTyposAndShortcuts:
+     - "tachypnoe -> tachy pnoje"
+     - "dyspnoe -> dyspnoje"
+     - "rr"
+     - "krepitacje -> krepy tacje"
+     - "stridor -> strydor"
+     - "stertor -> ster tor"
+     - "rzężenia -> żężenia"
+
+ abdomen:
+   anchors:
+     - "jama brzuszna"
+     - "palpacyjnie brzuch"
+     - "omacywanie brzucha"
+     - "powłoki brzuszne"
+     - "perystaltyka"
+     - "badanie per rectum"
+     - "gruczoły okołoodbytowe"
+     - "pęcherz moczowy"
+   normalFindings:
+     - spoken: "brzuch miękki, niebolesny, bez oporów patologicznych, pęcherz umiarkowanie wypełniony"
+       clinicalLabel: "Powłoki brzuszne miękkie, niebolesne, bez wyczuwalnych mas patologicznych"
+     - spoken: "perystaltyka zachowana, prawidłowa; per rectum bez zmian, prostata symetryczna, GOO puste"
+       clinicalLabel: "Perystaltyka prawidłowa; badanie per rectum bez odchyleń"
+   abnormalFindings:
+     - spoken: "brzuch napięty, deskowaty, obrona mięśniowa, silna bolesność przy omacywaniu"
+       clinicalLabel: "Wzmożone napięcie powłok / obrona mięśniowa / bolesność jamy brzusznej"
+     - spoken: "bolesność w przodobrzuszu, w okolicy trzustki, w śródbrzuszu, bolesność rozlana"
+       clinicalLabel: "Bolesność jamy brzusznej (miejscowa w nadbrzuszu / śródbrzuszu lub rozlana)"
+     - spoken: "pęcherz przepełniony, twardy jak piłka, napięty, niepodatny na ucisk, bolesny"
+       clinicalLabel: "Przepełniony, twardy, bolesny pęcherz moczowy (podejrzenie niedrożności cewki moczowej)"
+     - spoken: "wątroba wystaje poza łuk żebrowy, hepatomegalia, powiększona śledziona, splenomegalia"
+       clinicalLabel: "Hepatomegalia / splenomegalia w badaniu palpacyjnym"
+     - spoken: "wyczuwalny twór w jamie brzusznej, masa w śródbrzuszu, guz, zgrubiałe pętle jelit, ciało obce"
+       clinicalLabel: "Wyczuwalny opór / masa patologiczna / podejrzenie ciała obcego w przewodzie pokarmowym"
+     - spoken: "masy kałowe w okrężnicy, twarde złogi kałowe, koprostaza"
+       clinicalLabel: "Zaleganie twardych mas kałowych w jelicie grubym (koprostaza)"
+     - spoken: "brzuch powiększony, obwisły, dodatni objaw chełbotania, fala płynowa, wodobrzusze"
+       clinicalLabel: "Powiększenie obrysu brzucha z dodatnim objawem chełbotania (podejrzenie wodobrzusza)"
+     - spoken: "wzdęcie, bębenkowy wypuk, silne zgazowanie żołądka i jelit, cisza osłuchowa u królika"
+       clinicalLabel: "Zgazowanie / wzdęcie przewodu pokarmowego; zniesienie perystaltyki (staza GI)"
+     - spoken: "perystaltyka wzmożona, przelewanie w jelitach, burczenie"
+       clinicalLabel: "Wzmożona perystaltyka jelit"
+     - spoken: "per rectum krew na rękawiczce, smolisty kał, powiększona niesymetryczna prostata, przepełnione zatoki okołoodbytowe"
+       clinicalLabel: "Odchylenia w badaniu per rectum (hematochezja / melena / prostatomegalia / przepełnienie GOO)"
+   asrTyposAndShortcuts:
+     - "per rektum"
+     - "goo -> go o"
+     - "hepato megalia"
+     - "spleno megalia"
+     - "koprostaza -> kopro staza"
+     - "chełbotanie -> hełbotanie"
+
+ headAndOral:
+   anchors:
+     - "jama ustna"
+     - "zęby i dziąsła"
+     - "stomatologicznie"
+     - "oczy"
+     - "badanie okulistyczne"
+     - "rogówka"
+     - "źrenice"
+     - "uszy"
+     - "otoskopia"
+     - "nos"
+     - "lusterko nosowe"
+   normalFindings:
+     - spoken: "zęby czyste, bez kamienia, dziąsła bladoróżowe bez zapalenia, prawidłowy zgryz"
+       clinicalLabel: "Jama ustna i uzębienie bez zmian patologicznych"
+     - spoken: "oczy czyste, bez wypływu, rogówki przezierne, źrenice równe, PLR bezpośredni i pośredni prawidłowy"
+       clinicalLabel: "Oczy bez zmian; rogówki gładkie i przezierne, źrenice symetryczne, odruch PLR prawidłowy"
+     - spoken: "uszy czyste, przewody słuchowe drożne, błony bębenkowe zachowane, nos chłodny i wilgotny bez wypływu"
+       clinicalLabel: "Przewody słuchowe czyste, błony bębenkowe zachowane; brak wypływu z nosa"
+   abnormalFindings:
+     - spoken: "kamień nazębny pierwszego, drugiego, trzeciego, czwartego stopnia, silny halitozis, zapalenie dziąseł, gingivitis, odsłonięte korzenie, ruszające się zęby"
+       clinicalLabel: "Kamień nazębny (st. I–IV), gingivitis / choroba przyzębia (periodontitis), halitoza"
+     - spoken: "zmiany resorpcyjne u kota, FORL, dziury w szyjkach zębów, krwawiąca ziarnina na zębie"
+       clinicalLabel: "Zmiany resorpcyjne zębów kotów (FORL / TR)"
+     - spoken: "złamanie korony z otwartą miazgą, nadżerki na języku, zapalenie łuków podniebienno-językowych"
+       clinicalLabel: "Złamanie zęba (powikłane) / owrzodzenia jamy ustnej / zapalenie gardła (FCGS)"
+     - spoken: "przerost siekaczy, haki na trzonowcach u królika, raniące policzki i język"
+       clinicalLabel: "Choroba stomatologiczna zajęczaków/gryzoni (przerost zębów, kolce policzkowe)"
+     - spoken: "spojówki przekrwione, obrzęk spojówek, wypływ śluzowo-ropny, mrużenie oka, blefarospazm, wypadnięta trzecia powieka"
+       clinicalLabel: "Zapalenie spojówek / blefarospazm / wysunięcie trzeciej powieki"
+     - spoken: "ubytki rogówki, test z fluoresceiną dodatni, zmętnienie rogówki, obrzęk rogówki, wrzód rogówki"
+       clinicalLabel: "Uszkodzenie / wrzód rogówki (fluoresceina +)"
+     - spoken: "anizokoria, nierówne źrenice, brak odruchu źrenicznego, oczopląs poziomy, pionowy, obrotowy"
+       clinicalLabel: "Anizokoria / zaburzenia PLR / oczopląs (nystagmus)"
+     - spoken: "w otoskopii rumień, obrzęk i zwężenie kanału słuchowego, obfita wydzielina woszczynowa, brunatna, ropna, drożdżakowy zapach"
+       clinicalLabel: "Zapalenie ucha zewnętrznego (otitis externa) — rumień, zwężenie przewodu, wydzielina woszczynowa/ropna"
+     - spoken: "dodatni odruch uszno-nożny, odruch świądowy z małżowiny, perforacja błony bębenkowej"
+       clinicalLabel: "Dodatni odruch uszno-nożny / uszkodzenie błony bębenkowej"
+     - spoken: "wypływ z nosa surowiczy, śluzowo-ropny, krwotok z nosa, epistaxis, strupy na lusterku nosowym, zwężone nozdrza"
+       clinicalLabel: "Wypływ z nozdrzy (surowiczy / ropny / krwisty — epistaxis) / stenoza nozdrzy"
+   asrTyposAndShortcuts:
+     - "forl -> for el"
+     - "plr -> pe el er"
+     - "gingivitis -> dżindżiwitis"
+     - "anizokoria -> anizo korja"
+     - "blefarospazm -> blefaro spazm"
+     - "fluoresceina -> flouresceina"
+     - "epistaxis -> epi staksis"
+
+ skinAndCoat:
+   anchors:
+     - "skóra i okrywa włosowa"
+     - "sierść"
+     - "dermatologicznie"
+     - "zmiany skórne"
+     - "przestrzenie międzypalcowe"
+     - "okrywa"
+     - "guzki podskórne"
+   normalFindings:
+     - spoken: "skóra czysta, elastyczna, bez wykwitów i pasożytów, sierść gęsta, błyszcząca"
+       clinicalLabel: "Skóra i okrywa włosowa prawidłowe, bez zmian wykwitowych i ektopasożytów"
+   abnormalFindings:
+     - spoken: "silny świąd, rumień, zaczerwienienie pachwin i przestrzeni międzypalcowych, wylizane łapy"
+       clinicalLabel: "Świąd i rumień (pachwiny, przestrzenie międzypalcowe, ślady wylizywania)"
+     - spoken: "hot spot, sącząca, bolesna zmiana na policzku lub zadzie, ostre sączące zapalenie skóry"
+       clinicalLabel: "Ostre sączące zapalenie skóry (hot spot)"
+     - spoken: "wyłysienia plackowate, symetryczne wyłysienia na bokach, przerzedzenie sierści, hipotrychoza"
+       clinicalLabel: "Wyłysienia (alopecja ogniskowa / symetryczna)"
+     - spoken: "grudki, krosty, kryzy naskórkowe, strupy, przeczosy, lichenifikacja, przebarwienia"
+       clinicalLabel: "Wykwity pierwotne i wtórne (grudki, krosty, kryzy naskórkowe, strupy, przeczosy, lichenifikacja)"
+     - spoken: "łojotok suchy, łojotok tłusty, obfity łupież, nieprzyjemny zapach skóry"
+       clinicalLabel: "Łojotok (suchy / tłusty) i złuszczanie naskórka"
+     - spoken: "guzek skórny, miękki ruchomy guz podskórny, prawdopodobnie tłuszczak, zmiana owrzodziała, brodawczak"
+       clinicalLabel: "Zmiana guzkowa skórna / podskórna (do diagnostyki cytologicznej BAC)"
+     - spoken: "widoczne pchły, odchody pcheł, test mokrej bibuły dodatni, wbity kleszcz, zmiany świerzbowe na brzegach małżowin"
+       clinicalLabel: "Inwazja ektopasożytów (pchły/odchody pcheł, kleszcze, podejrzenie świerzbu)"
+   asrTyposAndShortcuts:
+     - "hot spot -> chodź pod"
+     - "hot spod"
+     - "lichenifikacja -> lihenifikacja"
+     - "przeczosy -> prze czosy"
+     - "bac -> be a ce"
+     - "alopecja -> a lopecja"
+
+ orthopedicsAndNeurology:
+   anchors:
+     - "badanie ortopedyczne"
+     - "badanie neurologiczne"
+     - "chód"
+     - "kręgosłup"
+     - "odruchy rdzeniowe"
+     - "propriocepcja"
+     - "staw kolanowy"
+     - "staw biodrowy"
+   normalFindings:
+     - spoken: "chód prawidłowy bez kulawizny, stawy niebolesne o pełnym zakresie ruchu, propriocepcja i odruchy rdzeniowe zachowane, kręgosłup niebolesny"
+       clinicalLabel: "Badanie ortopedyczne i neurologiczne bez odchyleń; brak kulawizny i deficytów neurologicznych"
+   abnormalFindings:
+     - spoken: "kulawizna pierwszego, drugiego, trzeciego, czwartego stopnia, kończyna odbarczana, nie opiera łapy"
+       clinicalLabel: "Kulawizna (st. I–IV; odbarczanie kończyny)"
+     - spoken: "dodatni test szufladowy, dodatni test kompresji piszczeli, obrzęk przyśrodkowy kolana"
+       clinicalLabel: "Dodatni test szufladowy i test kompresji piszczeli (podejrzenie zerwania więzadła krzyżowego przedniego — CCL)"
+     - spoken: "zwichnięcie rzepki przyśrodkowe pierwszego, drugiego, trzeciego, czwartego stopnia, rzepka wypada"
+       clinicalLabel: "Przyśrodkowe zwichnięcie rzepki (MPL st. I–IV)"
+     - spoken: "krepitacja w stawie, bolesność przy wyproście stawu biodrowego, dodatni objaw Ortolaniego, zanik mięśni uda"
+       clinicalLabel: "Bolesność stawowa / krepitacja / zanik mięśniowy / objaw Ortolaniego +"
+     - spoken: "bolesność kręgosłupa szyjnego, piersiowo-lędźwiowego, bolesność w odcinku Th-L, L-S"
+       clinicalLabel: "Bolesność przy omacywaniu kręgosłupa (odcinek C / Th-L / L-S)"
+     - spoken: "deficyty propriocepcji, opóźniona korektura, podwija łapki, ataksja, niezborność ruchowa"
+       clinicalLabel: "Deficyty propriocepcji i niezborność ruchowa (ataksja)"
+     - spoken: "niedowład kończyn miednicznych, parapareza, porażenie, paraplegia, brak czucia bólu głębokiego"
+       clinicalLabel: "Niedowład / porażenie kończyn (parapareza / paraplegia) z oceną czucia bólu głębokiego"
+     - spoken: "odruch rzepkowy wzmożony, zniesiony odruch zginania, zniesiony odruch skórny grzbietowy"
+       clinicalLabel: "Zaburzenia odruchów rdzeniowych (UMN / LMN)"
+     - spoken: "przechylenie głowy, head tilt, zespół przedsionkowy"
+       clinicalLabel: "Skrzywienie głowy (head tilt) — objaw zespołu przedsionkowego"
+   asrTyposAndShortcuts:
+     - "propriocepcja -> pro prio cepcja"
+     - "test szufladowy -> szuflada"
+     - "ortolani -> orto lani"
+     - "te ha el -> Th-L"
+     - "el es -> L-S"
+     - "head tilt -> het tylt"
+     - "parapareza -> para pareza"
+
+SEKCJA 3: Objawy zgłaszane w wywiadzie (mowa właściciela → etykieta kliniczna)
+Zestawienie obejmuje 74 najczęstsze objawy zgłaszane przez opiekunów podczas wywiadu, przypisane do 9 specjalizacji klinicznych, wraz z regułami filtrującymi fałszywe trafienia (negacje, stany fizjologiczne, rozgraniczenie sekcji Subjective i Objective w SOAP).
+label
+	specialtyTag
+	ownerPhrases
+	antiFalsePositiveNote
+	Świąd uogólniony / drapanie
+	Dermatologia
+	drapie się cały czas, strasznie się drapie, swędzi go skóra, iska się, gryzie się po grzbiecie
+	Wykluczyć „nie drapie się” oraz sporadyczne podrapanie się raz dziennie
+	Wylizywanie przestrzeni międzypalcowych
+	Dermatologia
+	liże łapki, ciumka łapy, obgryza paluszki, łapy ma brązowe od śliny
+	Zwykła toaleta u kota („myje łapki po jedzeniu”) nie oznacza patologicznego wylizywania
+	Wylizywanie brzucha / nadmierna pielęgnacja
+	Dermatologia
+	wylizuje sobie brzuch do gołej skóry, wyskubuje futro, ma łysy brzuszek
+	Odróżnić od normalnego mycia się kota; wymaga informacji o przerzedzeniu/łysieniu lub obsesyjnym czasie
+	Wyłysienia / przerzedzenie sierści
+	Dermatologia
+	wypada mu sierść plackami, zrobił się łysy placek, przerzedził się na bokach, ma łyse plamy
+	Sezonowe linienie („gubi podszerstek na wiosnę”) bez ubytków ogniskowych jest fizjologiczne
+	Zaczerwienienie skóry / wysypka
+	Dermatologia
+	ma czerwoną skórę na brzuchu, wyskoczyły krostki, ma wysypkę w pachwinach, zaczerwienione pod pachami
+	Różowe zabarwienie jasnej skóry po spaniu pod kocem bez świądu i wykwitów może być normą
+	Sącząca rana skórna (hot spot)
+	Dermatologia
+	rozlizał sobie policzek do mięsa, zrobiła się mokra czerwona plama w jedną noc, śmierdząca sącząca rana
+	Odróżnić od zagojonej starej blizny lub rany pourazowej po pogryzieniu
+	Guzek skórny / podskórny
+	Dermatologia
+	wyczułam kulkę pod skórą, ma guzka na boku, urosła mu brodawka, ma zgrubienie pod łopatką
+	Wykluczyć mikroczip identyfikacyjny („to chyba czip”) oraz przemijający odczyn poszczepienny
+	Obecność pcheł lub kleszczy
+	Dermatologia
+	znalazłam kleszcza, chodzą po nim pchły, ma czarny piasek w sierści, wyciągnęliśmy kleszcza
+	„Był zabezpieczony na kleszcze, nie miał żadnego” — negacja profilaktyczna
+	Łupież i przetłuszczanie sierści
+	Dermatologia
+	sypie się z niego łupież, ma tłustą sierść, śmierdzi mu skóra, łuszczy się na grzbiecie
+	Odróżnić od pyłu lub piasku przyniesionego ze spaceru
+	Wymioty treścią żółciową
+	Gastroenterologia
+	rzyga żółtą pianą, wymiotuje żółcią nad ranem, rano na czczo pluje żółtym
+	Odróżnić od odkrztuszania białej piany przy kaszlu kenelowym („odpluwa białą flegmę”)
+	Wymioty treścią pokarmową
+	Gastroenterologia
+	zwraca jedzenie, wymiotuje niestrawioną karmą, oddaje zaraz po posiłku
+	Jeśli karma wraca natychmiast w kształcie wałeczka bez skurczów tłoczni brzusznej — podejrzewać regurgitację
+	Wymioty z krwią (hematemeza)
+	Gastroenterologia
+	wymiotuje z krwią, w wymiocinach były czerwone nitki, rzyga ciemnym jak fusy z kawy
+	Wykluczyć zabarwienie po czerwonej karmie, burakach lub barwionych przysmakach
+	Biegunka ostra / wodnista
+	Gastroenterologia
+	ma rozwolnienie, leci z niego woda, sraczka od wczoraj, kupa jak zupa, nie zdążył na spacer
+	Jednorazowo nieco luźniejszy stolec na końcu spaceru bez zmiany częstości ≠ ostra biegunka
+	Biegunka z krwią (hematochezja)
+	Gastroenterologia
+	kupa z krwią, w kale była żywa krew, na końcu kupy kapie krew, galaretka ze śluzem i krwią
+	Wykluczyć negacje typu „bez krwi i bez śluzu”
+	Smolisty kał (melena)
+	Gastroenterologia
+	kupa czarna jak smoła, bardzo ciemny śmierdzący stolec
+	Zweryfikować podanie węgla leczniczego, dużej ilości surowego mięsa/wątróbki lub suplementów żelaza
+	Brak apetytu / anoreksja
+	Gastroenterologia
+	nie chce jeść, odmawia jedzenia, odwraca głowę od miski, nawet smaczków nie rusza
+	„Nie chce jeść suchej karmy, ale mokrą zjada” to wybredność lub ból zębów; fraza należy do wywiadu (S), nie badania (O)
+	Saneczkowanie / świąd okolicy odbytu
+	Gastroenterologia
+	szura pupą po dywanie, jeździ tyłkiem po podłodze, saneczkuje, liże się pod ogonem
+	Czasem wynika z przyklejonego kału w długiej sierści, nie zawsze z przepełnienia GOO
+	Zaparcia / trudności z wypróżnianiem
+	Gastroenterologia
+	nie może zrobić kupy, napina się i nic nie leci, kupa twarda jak kamień, od trzech dni się nie załatwiał
+	U kotów napinanie się w kuwecie opiekun często myli z zaparciem, gdy w rzeczywistości doszło do niedrożności cewki moczowej
+	Zmniejszenie / brak bobków (królik/kawia)
+	Gastroenterologia
+	nie bobkuje od rana, bobki są malutkie i suche, siedzi osowiały i nie je siana
+	U królików i kawii brak kału przez kilka–kilkanaście godzin stanowi stan pilny (staza GI)
+	Wzdęcie i gazy / przelewanie
+	Gastroenterologia
+	ma twardy jak balon brzuch, strasznie mu burczy w brzuchu, puszcza śmierdzące bąki, jest wzdęty
+	Sporadyczne burczenie przed posiłkiem bez bólu nie jest patologią
+	Nadmierne ślinienie / mlaskanie
+	Gastroenterologia
+	cieknie mu ślina, pieni się z pyska, ciągle mlaska i przełyka ślinę, ma mokrą brodę
+	U królika mokra broda wskazuje zwykle na chorobę zębów; u psa ślinienie na widok jedzenia jest fizjologiczne
+	Zjadanie trawy / przedmiotów (pica)
+	Gastroenterologia
+	pasie się na trawie, żre trawę jak krowa, połknął skarpetkę, zjadł zabawkę
+	Zjadanie pojedynczych źdźbeł bez nudności bywa zachowaniem nawykowym
+	Utrata masy ciała
+	Gastroenterologia
+	schudł strasznie, czuć mu kręgosłup i żebra, leci z wagi mimo że dużo je
+	Wykluczyć zamierzoną redukcję masy ciała na diecie odchudzającej
+	Nietolerancja wysiłkowa / szybkie męczenie
+	Kardiologia
+	szybko się męczy na spacerze, pokłada się po stu metrach, nie chce wchodzić po schodach, słaby na spacerach
+	Odróżnić od niechęci do ruchu spowodowanej bólem stawów lub upałem
+	Omdlenia / zasłabnięcia (syncope)
+	Kardiologia
+	zemdlał na spacerze, przewrócił się przy powitaniu, stracił przytomność na parę sekund i wstał
+	Zawsze różnicować z napadem drgawkowym (omdlenie zwykle krótkie, po ekscytacji/wysiłku, bez fazy ponapadowej)
+	Kaszel sercowy / nocny
+	Kardiologia
+	pokasłuje w nocy, kaszle jak się położy, kaszle z ekscytacji jak wracam do domu
+	Opiekun nie odróżnia kaszlu kardiogennego od tchawiczego/oskrzelowego — traktować jako objaw z wywiadu do weryfikacji
+	Przyspieszony oddech w spoczynku
+	Kardiologia
+	szybko oddycha jak śpi, ma ponad trzydzieści oddechów na minutę we śnie, boki mu szybko chodzą
+	Dyszenie po biegu lub w stresie w poczekalni nie odpowiada spoczynkowej częstości oddechów we śnie (SRR)
+	Oddychanie z otwartym pyskiem u kota
+	Kardiologia
+	ziaje jak pies, dyszy z otwartym pyszczkiem, wyciągnął język i ciężko oddycha
+	U kota zianie po stresie w transporterze wymaga pilnego różnicowania z dusznością kardiogenną lub oddechową
+	Powiększenie obrysu brzucha (wodobrzusze)
+	Kardiologia
+	urósł mu brzuch a schudł na grzbiecie, ma wielki miękki brzuch jak beczka
+	Odróżnić od otyłości ogólnej i ciąży
+	Nagły niedowład tylnych kończyn z bólem u kota (FATE)
+	Kardiologia
+	nagle przestał chodzić na tylne łapy i krzyczy z bólu, ciągnie tylne nogi, ma zimne poduszki
+	Pilnie różnicować z urazem kręgosłupa — wokalizacja bólowa i chłodne opuszki silnie sugerują zakrzepicę siodłową
+	Napady drgawkowe
+	Neurologia
+	miał atak padaczki, trząsł się cały, dostał drgawek, przebierał łapami na boku, piana z pyska i popuścił mocz
+	Odróżnić od drżenia ze stresu/zimna w gabinecie oraz ruchów kończyn w fazie snu REM
+	Przechylenie głowy (head tilt)
+	Neurologia
+	ma przekrzywioną główkę na bok, nosi głowę krzywo na jedną stronę
+	Jednorazowe zaciekawione przechylenie głowy na dźwięk ≠ utrwalony head tilt
+	Niezborność ruchowa / zataczanie (ataksja)
+	Neurologia
+	chodzi jak pijany, zatacza się, rozjeżdżają mu się łapy, traci równowagę, przewraca się
+	Ślizganie się łap na gładkiej podłodze u szczeniąt nie jest ataksją
+	Krążenie w kółko (circling)
+	Neurologia
+	kręci się w kółko w jedną stronę, chodzi po obwodzie pokoju, goni się w kółko
+	Odróżnić od kręcenia się przed położeniem na legowisku lub zabawy w gonienie ogona
+	Oczopląs obserwowany przez opiekuna
+	Neurologia
+	latają mu oczka na boki, oczy mu skaczą w lewo i prawo
+	Upewnić się, że nie opisuje normalnego wodzenia wzrokiem za bodźcem
+	Nagła ślepota / wpadanie na przeszkody
+	Neurologia
+	wpada na meble, nie widzi w ciemności, obija się o futryny, przestał trafiać do miski
+	Odróżnić od przejściowej dezorientacji w nowym otoczeniu
+	Niedowład / porażenie kończyn
+	Neurologia
+	powłóczy tylnymi łapami, podwija paluszki, nie staje na tył, ciągnie za sobą zadek
+	Wykluczyć ostrożny chód przy urazie poduszki łapy
+	Parcie głową / zaburzenia orientacji
+	Neurologia
+	stoi z głową wciśniętą w ścianę, gapi się w kąt, nie poznaje nas, zawiesza się
+	Odróżnić od spania z głową opartą o mebel
+	Mrużenie oka (blefarospazm)
+	Okulistyka
+	mruży oczko, nie chce otworzyć oka, zaciska powiekę, światło go razi
+	Wykluczyć mrużenie z senności („przysypia”)
+	Wypływ z oka (ropny / śluzowy)
+	Okulistyka
+	ropieje mu oko, ma żółte śpiochy, sklejają mu się powieki, leci ropa z oczka
+	Niewielka zaschnięta wydzielina po nocy u ras brachycefalicznych bez przekrwienia bywa normą
+	Nadmierne łzawienie (epiphora)
+	Okulistyka
+	ciągle łzawi, ma mokre zacieki pod oczami, lecą mu łzy z jednego oka
+	Stare brązowe przebarwienia sierści u ras białych nie zawsze oznaczają aktywne ostre łzawienie
+	Zaczerwienienie oka
+	Okulistyka
+	ma przekrwione białko, czerwone oczko, napuchnięta powieka
+	Odróżnić od fizjologicznej pigmentacji twardówki lub przekrwienia po intensywnym wysiłku
+	Zmętnienie oka
+	Okulistyka
+	zrobiła mu się mgiełka na oku, ma białą plamkę na rogówce, oko zrobiło się niebieskie
+	Stwardnienie jądra soczewki u seniorów opiekunowie opisują identycznie jak zaćmę — wymaga badania
+	Wysunięcie trzeciej powieki
+	Okulistyka
+	wyszła mu biała błona na pół oka, widać trzecią powiekę, wyskoczyła różowa kulka w kąciku oka
+	Różowa kulka w kącie przyśrodkowym to zwykle wypadnięcie gruczołu trzeciej powieki (cherry eye)
+	Pocieranie oka łapą
+	Okulistyka
+	trze oczko łapą, jeździ pyszczkiem po dywanie, próbuje wydrapać oko
+	Odróżnić od rutynowego mycia pyszczka u kota po posiłku
+	Kulawizna kończyny piersiowej lub miednicznej
+	Ortopedia
+	kuleje na przednią łapę, utyka na tył, podnosi tylną łapkę w biegu, kuleje po wstaniu
+	Wykluczyć negację („nie kuleje, chodzi normalnie”)
+	Nieobciążanie kończyny
+	Ortopedia
+	w ogóle nie staje na łapie, trzyma łapkę w górze, skacze na trzech łapach
+	Może wynikać z ciała obcego w opuszce lub złamania — nie zakładać wyłącznie patologii stawu
+	Trudności ze wstawaniem i skakaniem
+	Ortopedia
+	nie może wskoczyć na kanapę, ciężko mu wstać po spaniu, sztywno chodzi rano, nie wchodzi po schodach
+	U starszych kotów rezygnacja ze wskakiwania na wyższe miejsca to ważny sygnał choroby zwyrodnieniowej stawów
+	Ból przy podnoszeniu lub dotyku grzbietu
+	Ortopedia
+	piszczy jak biorę go na ręce, krzyknął przy głaskaniu po plecach, nie daje się dotknąć po kręgosłupie
+	Zawsze różnicować z bólem trzewnym jamy brzusznej (zapalenie trzustki, ciało obce)
+	Obrzęk łapy lub stawu
+	Ortopedia
+	spuchła mu łapa, ma gruby staw kolanowy, napuchnięty palec
+	Odróżnić od użądlenia owada lub obrzęku zastoinowego
+	Trzaskanie w stawach / podskakiwanie
+	Ortopedia
+	strzela mu w kolanie, co kilka kroków podskakuje na jednej nodze i biegnie dalej
+	Typowy opis nawracającego zwichnięcia rzepki — nie mylić z zabawowym podskakiwaniem
+	Złamany pazur / uraz opuszki
+	Ortopedia
+	naderwał pazura i krwawi, skaleczył poduszkę na szkle, liże skaleczoną łapę
+	Zweryfikować, czy uraz obejmuje wyłącznie pazur czy również paliczek
+	Sztywność chodu po odpoczynku
+	Ortopedia
+	jak poleży to jest sztywny, musi się rozchodzić na spacerze, ciągnie sztywno nogi
+	Klasyczny objaw choroby zwyrodnieniowej stawów (OA)
+	Potrząsanie głową
+	Otologia
+	trzepie uszami, ciągle potrząsa głową, macha głową jakby coś wpadło do ucha
+	Jednorazowe otrząśnięcie się po kąpieli lub deszczu jest fizjologiczne
+	Drapanie ucha i bolesność małżowiny
+	Otologia
+	drapie się po uchu, piszczy jak dotykam ucha, nie daje sobie zajrzeć do ucha, ociera uchem o podłogę
+	Odróżnić od uogólnionego świądu policzków i szyi
+	Wydzielina i nieprzyjemny zapach z uszu
+	Otologia
+	z ucha śmierdzi drożdżami, w uchu jest czarna maź jak fusy z kawy, leje się brązowa wydzielina
+	Niewielka ilość jasnej woskowiny bez świądu i rumienia bywa fizjologiczna
+	Obrzęk małżowiny usznej (krwiak)
+	Otologia
+	spuchło mu ucho jak poduszka, małżowina zrobiła się gruba i miękka, nabrzmiało ucho
+	Odróżnić od miejscowego odczynu po użądleniu owada
+	Pogorszenie słuchu / brak reakcji na wołanie
+	Otologia
+	chyba ogłuchł, nie reaguje jak go wołam, śpi tak mocno że nie słyszy jak wchodzę
+	U seniorów różnicować z zespołem zaburzeń poznawczych lub brakiem reakcji na komendy
+	Płatek ucha opuszczony / asymetria
+	Otologia
+	położył jedno ucho, opadło mu ucho na jedną stronę, trzyma ucho przytulone do głowy
+	U szczeniąt w okresie wymiany uzębienia przejściowe opadanie uszu bywa fizjologiczne
+	Kaszel suchy / krztuszący
+	Pulmonologia
+	kaszle jakby mu coś stanęło w gardle, krztusi się, kaszle jak gęś, charczy jakby chciał wypluć kłaczka
+	Opiekunowie kotów często mylą napady kaszlu astmatycznego z „próbą wykrztuszenia kłaczka”
+	Kichanie wsteczne (reverse sneezing)
+	Pulmonologia
+	zaciąga powietrze nosem, chrumka jakby się dusił, wciąga gwałtownie powietrze przez nos
+	Często zgłaszane jako „duszenie się” — wymaga odróżnienia od prawdziwej duszności
+	Kichanie i wypływ z nosa
+	Pulmonologia
+	ciągle kicha, ma katar, lecą mu zielone gluty z nosa, prycha
+	Pojedyncze kichnięcie po wąchaniu kurzu lub trawy to norma
+	Krwawienie z nosa (epistaxis)
+	Pulmonologia
+	leci mu krew z nosa, wykichał krew, kapie krew z jednej dziurki
+	Wykluczyć powierzchowne otarcie lusterka nosowego
+	Duszność / ciężkie oddychanie
+	Pulmonologia
+	ciężko oddycha, łapie powietrze, dusi się, oddycha brzuchem, nie może złapać tchu
+	Odróżnić od termoregulacyjnego ziania po wysiłku u zdrowego psa
+	Chrapanie / świszczący oddech
+	Pulmonologia
+	głośno chrapie, świszczy przy wdechu, rzęzi mu w gardle, charczy na spacerze
+	U ras brachycefalicznych opiekunowie często bagatelizują głośny stertor jako „taki jego urok”
+	Częstomocz / kropelkowanie (pollakiuria / stranguria)
+	Urologia
+	kropelkuje w kuwecie, biega do kuwety co pięć minut, posikuje po kropelce, kuca co chwilę na spacerze
+	Znaczenie terenu przez niekastrowanego samca na spacerze ≠ stranguria
+	Krwiomocz (hematuria)
+	Urologia
+	sika na czerwono, mocz jest różowy, w moczu była krew, na podkładzie są czerwone plamki
+	U suk wykluczyć krwawienie rujowe; u królików mocz bywa naturalnie pomarańczowo-czerwony od barwników roślinnych (porfiryn)
+	Zatrzymanie moczu / bezmocz
+	Urologia
+	w ogóle nie sika od wczoraj, wchodzi do kuwety i płacze a nic nie leci, kuweta pusta
+	Stan bezpośredniego zagrożenia życia — nie mylić z zaparciem
+	Oddawanie moczu poza kuwetą (periuria)
+	Urologia
+	sika na łóżko, zaczął sikać poza kuwetą, nasiusiał na dywan i wannę
+	Zawsze wykluczać tło medyczne (FIC, kamica, ból) przed uznaniem za problem behawioralny
+	Wzmożone pragnienie i wielomocz (PU/PD)
+	Urologia
+	dużo pije wody, wypija całą miskę na raz, ciągle stoi przy wodzie, sika ogromne kałuże
+	Krytyczny filtr: samo „pije wodę” oznacza normę; dopiero kwantyfikator ilościowy („dużo pije”, „wypija miskę”) wskazuje na polidypsję
+	Nietrzymanie moczu
+	Urologia
+	popuszcza mocz przez sen, pod nim jest mokra plama jak śpi, kapie z niej mocz jak idzie
+	Odróżnić od świadomego oddawania moczu w domu (brak treningu czystości)
+	Bolesność przy oddawaniu moczu (dyzuria)
+	Urologia
+	miauczy w kuwecie jak sika, popiskuje przy sikaniu, długo kuca z wysiłkiem
+	Upewnić się, że epizod dotyczy mikcji, a nie defekacji
+	Intensywny / zmieniony zapach lub wygląd moczu
+	Urologia
+	mocz strasznie śmierdzi, jest mętny, gęsty, ciemnożółty, widać w nim biały osad
+	U królików mocz fizjologicznie bywa mętny z powodu wydalania węglanu wapnia
+	Nadmierne wylizywanie okolicy cewki i krocza
+	Urologia
+	ciągle liże się pod ogonem, wylizuje okolice krocza po sikaniu, ciągle się tam czyści
+	Krótka toaleta po mikcji lub w czasie cieczki u suk jest fizjologiczna
+	SEKCJA 4: Najczęstsze rozpoznania i skróty gabinetowe (do mapowania kodów rozpoznań)
+W wielkoskalowych badaniach epidemiologicznych praktyk pierwszego kontaktu w Wielkiej Brytanii (program VetCompass wykorzystujący słownik kodów VeNom) dominują schorzenia stomatologiczne, otyłość, choroby gruczołów okołoodbytowych, zapalenie ucha zewnętrznego, dermatozy i choroby serca184. Choć brak analogicznego ogólnopolskiego rejestru populacyjnego, brytyjskie dane VetCompass stanowią użyteczny punkt odniesienia przy ustalaniu priorytetów mapowania kodów SOAP dla polskich przychodni małych zwierząt.
+  
+
+Poniższa tabela mapuje 69 najczęstszych rozpoznań w praktyce psów, kotów oraz podstawowo królików i kawii domowych do nomenklatury łacińskiej/angielskiej (VeNom) oraz polskiego żargonu gabinetowego184.
+
+
+Oficjalna polska nazwa choroby
+	Nazwa łacińska / angielska (VeNom)
+	Skróty i żargon gabinetowy (PL)
+	Uwagi kliniczne / ASR
+	Błąd dietetyczny / niestrawność pokarmowa
+	Dietary indiscretion
+	błąd dietetyczny, zjadł coś na spacerze, przejedzenie
+	Bardzo częste rozpoznanie wstępne w ostrych biegunkach
+	Ostre zapalenie żołądka i jelit
+	Acute gastroenteritis (AGE)
+	ostre gastro, gastroenteritis, zapalenie żołądka i jelit
+	Odróżnić od postaci krwotocznej (AHDS)
+	Ostry zespół krwotocznej biegunki
+	Acute haemorrhagic diarrhoea syndrome (AHDS / HGE)
+	AHDS, HGE, krwotoczne zapalenie jelit
+	Stan pilny wymagający intensywnej płynoterapii
+	Przewlekła enteropatia / nieswoiste zapalenie jelit
+	Inflammatory bowel disease (IBD) / Chronic enteropathy
+	IBD, enteropatia przewlekła, jelitówka przewlekła
+	Wymaga różnicowania z enteropatią dietozależną i chłoniakiem
+	Zapalenie trzustki (ostre / przewlekłe)
+	Pancreatitis (acute / chronic)
+	pancreatitis, trzustka, ostra trzustka
+	U kotów często współistnieje z zapaleniem jelit i wątroby
+	Zapalenie trójnarządowe kotów
+	Feline triaditis
+	triaditis, triada kocia
+	Zapalenie dróg żółciowych, trzustki i jelit
+	Zewnątrzwydzielnicza niewydolność trzustki
+	Exocrine pancreatic insufficiency (EPI)
+	ZNT, EPI, niewydolność trzustki
+	Wymaga suplementacji enzymów trawiennych (np. AmylaDol, Amylactiv)95
+	Rozszerzenie i skręt żołądka
+	Gastric dilatation-volvulus (GDV)
+	GDV, skręt żołądka, rozszerzenie żołądka
+	Stan nagły chirurgiczny u psów dużych ras191
+	Ciało obce w przewodzie pokarmowym
+	Gastrointestinal foreign body
+	ciało obce, CO w żołądku/jelicie, niedrożność, ciało obce linijne
+	Whisper często transkrybuje skrót „CO” jako „co”
+	Zapalenie / przepełnienie gruczołów okołoodbytowych
+	Anal sac disease / Anal sacculitis
+	GOO, zatoki, przepełnione zatoki, ropień gruczołu okołoodbytowego
+	Jedno z najczęstszych rozpoznań u psów ras małych i średnich186
+	Giardioza (lamblioza)
+	Giardiasis (Giardia duodenalis)
+	giardia, giardioza, lamblie
+	Leczenie m.in. fenbendazolem, Drontal Plus (3 dni) lub metronidazolem148
+	Zastój treści w przewodzie pokarmowym (zajęczaki/kawie)
+	Gastrointestinal stasis (GI stasis)
+	staza, zatkanie królika, atonia jelit, zakłaczenie królika
+	Bardzo częsty stan nagły u królików i kawii domowych
+	Stłuszczenie wątroby kotów
+	Feline hepatic lipidosis
+	stłuszczenie wątroby, lipidoza wątrobowa
+	Powikłanie głodówki u kotów z nadwagą
+	Choroba przyzębia
+	Periodontal disease
+	choroba przyzębia, periodontitis, kamień i zapalenie przyzębia
+	Najczęstsze pojedyncze rozpoznanie w badaniach VetCompass184
+	Zapalenie dziąseł
+	Gingivitis
+	gingivitis, zapalenie dziąseł
+	Często poprzedza sanację jamy ustnej183
+	Resorpcja zębów u kotów
+	Feline odontoclastic resorptive lesions (FORL) / Tooth resorption (TR)
+	FORL, resorpcja zębów, dziury w szyjkach
+	Wymaga RTG stomatologicznego i ekstrakcji
+	Przewlekłe zapalenie jamy ustnej i gardła kotów
+	Feline chronic gingivostomatitis (FCGS)
+	FCGS, plazmocytarne zapalenie dziąseł, kalici-stomatitis
+	Silna bolesność jamy ustnej, ślinienie
+	Choroba stomatologiczna zajęczaków i gryzoni
+	Dental malocclusion / Cheek teeth elongation
+	przerost zębów, haki na trzonowcach, wada zgryzu królika
+	Wymaga korekty w znieczuleniu ogólnym
+	Przewlekła choroba nerek
+	Chronic kidney disease (CKD)
+	PChN, PNN, CKD, niewydolność nerek, nerki (IRIS I–IV)
+	Skrót PNN nadal powszechnie wypowiadany w gabinetach99
+	Ostre uszkodzenie nerek
+	Acute kidney injury (AKI)
+	AKI, ONN, ostra niewydolność nerek
+	M.in. zatrucia (lilie, glikol, winogrona), babeszjoza, leptospiroza
+	Choroba dolnych dróg moczowych kotów
+	Feline lower urinary tract disease (FLUTD)
+	SUK, FLUTD, syndrom urologiczny kotów
+	Termin parasolowy (FIC, kamica, ZUM, czop cewkowy)189
+	Idiopatyczne zapalenie pęcherza moczowego kotów
+	Feline idiopathic cystitis (FIC)
+	FIC, idiopatyczny pęcherz, stresowe zapalenie pęcherza
+	Częsta przyczyna objawów FLUTD u młodych kotów189
+	Niedrożność cewki moczowej
+	Urethral obstruction (UO)
+	zatkany kot, zatkanie cewki, niedrożność cewki
+	Stan nagły zagrażający życiu (hiperkaliemia)189
+	Kamica moczowa
+	Urolithiasis (struvite / calcium oxalate)
+	kamica pęcherza, struwity, oksalaty, piasek w pęcherzu
+	Wymaga oceny typu kryształów/kamieni189
+	Bakteryjne zapalenie pęcherza moczowego
+	Bacterial cystitis / Urinary tract infection (UTI)
+	ZUM, UTI, bakteryjne zapalenie pęcherza
+	Diagnostyka: badanie moczu z cystocentezy i posiew
+	Nietrzymanie moczu (niewydolność zwieracza)
+	Urethral sphincter mechanism incompetence (USMI)
+	USMI, posterylkowe nietrzymanie moczu
+	Częste u kastrowanych suk ras średnich i dużych
+	Zwyrodnieniowa choroba zastawki mitralnej
+	Myxomatous mitral valve disease (MMVD / DMVD)
+	MMVD, endokardioza, niedomykalność mitralna (ACVIM B1/B2/C/D)
+	Najczęstsza choroba serca psów małych ras188
+	Kardiomiopatia przerostowa
+	Hypertrophic cardiomyopathy (HCM)
+	HCM, kardiomiopatia przerostowa kota
+	Najczęstsza kardiomiopatia kotów180
+	Kardiomiopatia rozstrzeniowa
+	Dilated cardiomyopathy (DCM)
+	DCM, kardiomiopatia rozstrzeniowa
+	Głównie psy ras dużych i olbrzymich177
+	Zastoinowa niewydolność serca / obrzęk płuc
+	Congestive heart failure (CHF) / Pulmonary oedema
+	CHF, obrzęk płuc, niewydolność lewokomorowa/prawokomorowa
+	Wymaga pilnej tlenoterapii i diuretyku pętlowego
+	Zakrzepica tętnicza kotów
+	Feline arterial thromboembolism (FATE / ATE)
+	FATE, zakrzepica siodłowa, zator aorty
+	Powikłanie kardiomiopatii kotów
+	Nadciśnienie tętnicze układowe
+	Systemic hypertension
+	nadciśnienie, wysokie ciśnienie (mmHg)
+	Częste w PChN i nadczynności tarczycy u kotów93
+	Zapalenie ucha zewnętrznego
+	Otitis externa
+	otitis externa, zapalenie ucha, drożdżakowe/bakteryjne uszy
+	Jedno z najczęstszych rozpoznań u psów186
+	Zapalenie ucha środkowego
+	Otitis media
+	otitis media, zapalenie ucha środkowego
+	Często przy perforacji błony bębenkowej i zespole przedsionkowym
+	Krwiak małżowiny usznej
+	Aural haematoma (otohaematoma)
+	krwiak ucha, otohaematoma
+	Zwykle wtórny do świądu w przebiegu otitis externa
+	Atopowe zapalenie skóry
+	Canine / Feline atopic dermatitis (CAD / FASS)
+	AZS, atopia, alergia środowiskowa
+	Wymaga wykluczenia ektopasożytów i alergii pokarmowej194
+	Alergia pokarmowa
+	Cutaneous adverse food reaction (CAFR)
+	alergia pokarmowa, nietolerancja pokarmowa
+	Diagnozowana dietą eliminacyjną (3–8 tyg.)170
+	Alergiczne pchle zapalenie skóry
+	Flea allergic dermatitis (FAD)
+	APZS, FAD, alergia na pchły
+	Świąd okolicy lędźwiowo-krzyżowej150
+	Powierzchowne lub głębokie ropne zapalenie skóry
+	Pyoderma / Acute moist dermatitis (hot spot)
+	pyoderma, piodermia, hot spot, ropniak skóry
+	Często wtórne do alergii (Staphylococcus pseudintermedius)
+	Dermatofitoza (grzybica skóry)
+	Dermatophytosis
+	grzybica, dermatofitoza, Microsporum
+	Zoonoza; badanie lampą Wooda, posiew lub PCR
+	Świerzb uszny / świerzb drążący
+	Otodectic mange (Otodectes cynotis) / Sarcoptic mange (Sarcoptes)
+	świerzb uszny, świerzbowiec, sarkoptoza
+	Częsty u młodych kotów i psów schroniskowych138
+	Nużyca
+	Demodicosis (Demodex canis / cati)
+	nużyca, demodekoza, nużeniec
+	Leczenie m.in. izoksazolinami (Credelio Plus, Simparica, Bravecto)141
+	Zakaźne zapalenie górnych dróg oddechowych kotów
+	Feline upper respiratory tract disease (URTD)
+	koci katar, herpeswiroza (FHV), kaliciwiroza (FCV)
+	Wypływ z oczu i nosa, nadżerki na języku195
+	Zakaźne zapalenie tchawicy i oskrzeli psów
+	Canine infectious respiratory disease complex (CIRDC)
+	kaszel kenelowy, bordetella, zapalenie tchawicy
+	Suchy krztuszący kaszel, dodatni odruch kaszlowy
+	Astma kotów / przewlekłe zapalenie oskrzeli
+	Feline asthma / Chronic bronchitis
+	astma kocia, zapalenie oskrzeli
+	Epizody kaszlu mylone przez opiekunów z kłaczkami
+	Zapadanie tchawicy
+	Tracheal collapse
+	zapadanie tchawicy, zapad tchawicy
+	Psy ras miniaturowych (Yorkshire Terrier, Maltańczyk, Pomeranian)
+	Zespół oddechowy ras brachycefalicznych
+	Brachycephalic obstructive airway syndrome (BOAS)
+	BOAS, zespół brachycefaliczny, przerost podniebienia miękkiego
+	Zwężone nozdrza, przedłużone podniebienie miękkie
+	Parwowiroza psów
+	Canine parvovirus enteritis (CPV)
+	parwo, parwowiroza
+	Szczenięta nieszczepione; wymioty, krwista biegunka, leukopenia159
+	Panleukopenia kotów
+	Feline panleukopenia (FPV)
+	panleuko, panleukopenia, tyfus koci
+	Ciężka choroba wirusowa u nieszczepionych kotów163
+	Babeszjoza
+	Canine babesiosis (Babesia canis)
+	babeszja, babeszjoza, odkleszczówka
+	Gorączka, apatia, ciemny mocz, małopłytkowość i niedokrwistość
+	Zakaźne zapalenie otrzewnej kotów
+	Feline infectious peritonitis (FIP)
+	FIP, wysiękowy FIP, bezwysiękowy/neurologiczny/oczny FIP
+	Płyn żółty ciągliwy, hiperglobulinemia
+	Białaczka kotów / Zespół nabytego niedoboru odporności
+	Feline leukaemia virus (FeLV) / Feline immunodeficiency virus (FIV)
+	FeLV, FIV, białaczka kocia, koci AIDS
+	Diagnostyka rutynowymi testami płytkowymi
+	Niedokrwistość hemolityczna tła immunologicznego
+	Immune-mediated haemolytic anaemia (IMHA)
+	IMHA, AIHA, hemoliza immunologiczna
+	Bladość/żółtaczka, autoaglutynacja, sferocyty
+	Ropomacicze
+	Pyometra (open / closed)
+	ropomacicze, pyometra (otwarte/zamknięte)
+	Niesterylizowane suki po cieczce; PU/PD, wypływ lub jego brak197
+	Cukrzyca
+	Diabetes mellitus (DM)
+	cukrzyca, diabetes, kwasica ketonowa (DKA)
+	PU/PD, spadek masy ciała, hiperglikemia, fruktozamina
+	Nadczynność kory nadnerczy
+	Hyperadrenocorticism (Cushing's disease)
+	Cushing, nadczynność nadnerczy, HAC
+	PU/PD, polifagia, obwisły brzuch, wyłysienia, wysokie ALP
+	Niedoczynność kory nadnerczy
+	Hypoadrenocorticism (Addison's disease)
+	Addison, przełom nadnerczowy
+	Wymioty, osłabienie, zaburzenia Na/K, brak leukogramu stresowego
+	Niedoczynność tarczycy (psy)
+	Hypothyroidism
+	niedoczynność tarczycy, tarczyca u psa
+	Przyrost masy ciała, apatia, symetryczne wyłysienia
+	Nadczynność tarczycy (koty)
+	Hyperthyroidism
+	nadczynność tarczycy u kota, tarczyca kota
+	Starsze koty: chudnięcie mimo dużego apetytu, tachykardia, wysokie T4185
+	Zerwanie więzadła krzyżowego przedniego
+	Cranial cruciate ligament rupture (CCLR)
+	zerwane więzadło, CCL, ACL, dodatnia szuflada
+	Najczęstsza przyczyna kulawizny kończyny miednicznej u psów
+	Zwichnięcie rzepki
+	Patellar luxation (MPL / LPL)
+	zwichnięcie rzepki, wypadająca rzepka (st. I–IV)
+	Rasy małe i miniaturowe (zwykle przyśrodkowe MPL)
+	Choroba zwyrodnieniowa stawów
+	Osteoarthritis (OA) / Degenerative joint disease (DJD)
+	OA, DJD, zwyrodnienia stawów, artroza
+	Często niedodiagnozowana u kotów seniorów185
+	Choroba krążka międzykręgowego
+	Intervertebral disc disease (IVDD)
+	IVDD, dyskopatia, wypadnięcie dysku
+	Jamniki, buldogi francuskie; spektrum od bólu po porażenie
+	Padaczka idiopatyczna
+	Idiopathic epilepsy
+	padaczka, epilepsja, ataki padaczkowe
+	Rozpoznanie z wykluczenia (badania krwi i MRI)
+	Zespół przedsionkowy
+	Vestibular syndrome (idiopathic / peripheral / central)
+	przedsionkowy, zespół przedsionkowy, geriatryczny przedsionkowy
+	Head tilt, oczopląs, ataksja; u królika różnicować z E. cuniculi
+	Wrzód rogówki
+	Corneal ulceration
+	wrzód rogówki, ubytek rogówki, erozja rogówki
+	Dodatni test z fluoresceiną
+	Suche zapalenie rogówki i spojówki
+	Keratoconjunctivitis sicca (KCS)
+	KCS, suche oko, zespół suchego oka
+	Obniżony wynik testu łzowego Schirmera; leczenie Optimmune126
+	Ropień pokąsany u kota
+	Cat bite abscess
+	ropień po bójce, ropień pokąsany, ropowica
+	Częsty u młodych kotów wychodzących185
+	Otyłość / nadwaga
+	Obesity / Overweight
+	otyłość, nadwaga, wysokie BCS (7–9/9)
+	Drugie najczęstsze rozpoznanie w badaniach VetCompass185
+	SEKCJA 5: Top 120–150 fraz do Whisper initial_prompt
+Lista zawiera dokładnie 150 pojedynczych terminów lub krótkich 2-wyrazowych fraz (rozdzielonych przecinkami, bez wewnętrznych przecinków w liczbach), ułożonych tak, aby najbardziej krytyczne fonetycznie nazwy leków i krótkie akronimy kliniczne znajdowały się w końcowej części ciągu:
+skala Levine'a, rytm cwałowy, tętno deficytowe, stridor, stertor, dyspnoe, tachypnoe, per rectum, hepatomegalia, splenomegalia, chełbotanie, koprostaza, gingivitis, periodontitis, anizokoria, blefarospazm, fluoresceina, test Schirmera, epistaxis, hot spot, lichenifikacja, test szufladowy, propriocepcja, parapareza, ataksja, head tilt, stranguria, pollakiuria, hematuria, hematochezja, melena, periuria, endokardioza, pancreatitis, pyometra, babeszjoza, giardioza, otitis externa, Malassezia, staza GI, RodiCare Instant, Royal Canin, Gastrointestinal, Urinary S/O, Hypoallergenic, Anallergenic, Hill's z/d, Purina NF, FortiFlora, płyn Ringera, mleczan Ringera, Optilyte, Duphalyte, Canikur Pro, Diarsanyl Plus, BioProtect, Alugastrin, sukralfat, Bioprazol, famotydyna, No-Spa, Emeprid, Prevomax, Cerenia, maropitant, Metacam, meloksykam, Onsior, Tolfine, Galliprant, Biovetalgin, Bupaq, Librela, Solensia, Bonqat, Dexafort, Prednicortone, Encortolon, Synulox, Clavaseptin, Baytril, Orniflox, Marbocyl, Veraflox, Eradia, metronidazol, Doxybactin, Convenia, Vetmedin, pimobendan, Furosoral, UpCard, Fortekor, Semintra, Amodip, Pronefra, Ipakitine, Porus One, Vetoryl, Apelka, Apoquel, Zenrelia, Cytopoint, Aurizon, Posatex, Easotic, Neptra, Osurnia, Tobrex, Floxal, Optimmune, Corneregel, Simparica Trio, Bravecto Plus, NexGard Combo, Credelio Plus, Milbemax, Drontal, Advocate, Broadline, Nobivac, Versican Plus, Purevax, PWE, mmHg, BCS, MCS, CRT, BAR, QAR, LAQ, PChN, PNN, SUK, FLUTD, FIC, MMVD, HCM, DCM, CHF, GDV, IBD, FORL, KCS, PLR, IVDD, IMHA, FIP, FeLV, FIV
+Uwaga architektoniczna dla wdrożenia Whisper large-v3-turbo
+Implementacja initial_prompt w modelu Whisper wykorzystuje okno o sztywnym limicie 224 tokenów BPE (połowa kontekstu 448 tokenów) i zachowuje wyłącznie końcowe 224 tokeny ciągu (prompt_tokens[-224:]), cicho ignorując wcześniejszą część tekstu12. Ponieważ listy terminów rozdzielanych przecinkami zużywają szacunkowo ok. 2,3 znaku na token13, pełna lista 150 fraz (ok. 1560 znaków) wielokrotnie przekracza limit 224 tokenów. W środowisku produkcyjnym pełną listę należy dzielić na krótkie, kontekstowe presety specjalizacyjne (ok. 450–500 znaków / ≤215 tokenów) lub dynamicznie umieszczać priorytetowe nazwy leków i skróty na samym końcu promptu13.
