@@ -413,15 +413,15 @@ Implement backend drain/flush of pending queued VAD segments and trailing speech
 ---
 
 ### TASK-026: SOAP Regeneration Endpoint with Clinician-Only Guard (US-010/US-006/US-017)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement POST `/api/sessions/{sessionId}/soap/regenerate` re-runnable before clinician approval producing updated S/O/A/P draft volatile RAM; enforce clinician-only session no transcript rejection 409 CLINICIAN_NOTE_NO_TRANSCRIPT and approved lock 403 SOAP_APPROVED_LOCKED for edit/dictation/regeneration attempts after approval.
 
 **Acceptance Criteria**:
-- [ ] POST `/api/sessions/{sessionId}/soap/regenerate` re-runs llama.cpp/Bielik synthesis before approval and stores updated draft volatile RAM; FIFO coordination and solo-vulkan swap cleanup respected
-- [ ] Clinician-only session with no transcript returns 409 CLINICIAN_NOTE_NO_TRANSCRIPT
-- [ ] Approved SOAP blocks edit/dictation/regeneration attempts with 403 SOAP_APPROVED_LOCKED
+- [x] POST `/api/sessions/{sessionId}/soap/regenerate` re-runs llama.cpp/Bielik synthesis before approval and stores updated draft volatile RAM; FIFO coordination and solo-vulkan swap cleanup respected
+- [x] Clinician-only session with no transcript returns 409 CLINICIAN_NOTE_NO_TRANSCRIPT
+- [x] Approved SOAP blocks edit/dictation/regeneration attempts with 403 SOAP_APPROVED_LOCKED
 
 **Blocked by**: TASK-005, TASK-017, TASK-023, TASK-024, TASK-025
 **Blocks**: TASK-033
