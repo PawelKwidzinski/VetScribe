@@ -1,5 +1,6 @@
 package com.vetassistant.web;
 
+import com.vetassistant.asrorchestration.AsrRecordingConsumer;
 import com.vetassistant.asrorchestration.AsrSidecarException;
 import com.vetassistant.notegeneration.LlamaSidecarException;
 import com.vetassistant.notegeneration.RecordingEndOrchestrator;
@@ -29,20 +30,30 @@ public class SessionController {
     private final SessionService sessionService;
     private final RecordingLifecycleService lifecycleService;
     private final RecordingEndOrchestrator recordingEndOrchestrator;
+    private final AsrRecordingConsumer recordingConsumer;
 
     public SessionController(
             SessionService sessionService, RecordingLifecycleService lifecycleService) {
-        this(sessionService, lifecycleService, null);
+        this(sessionService, lifecycleService, null, null);
+    }
+
+    public SessionController(
+            SessionService sessionService,
+            RecordingLifecycleService lifecycleService,
+            RecordingEndOrchestrator recordingEndOrchestrator) {
+        this(sessionService, lifecycleService, recordingEndOrchestrator, null);
     }
 
     @Autowired
     public SessionController(
             SessionService sessionService,
             RecordingLifecycleService lifecycleService,
-            RecordingEndOrchestrator recordingEndOrchestrator) {
+            RecordingEndOrchestrator recordingEndOrchestrator,
+            AsrRecordingConsumer recordingConsumer) {
         this.sessionService = sessionService;
         this.lifecycleService = lifecycleService;
         this.recordingEndOrchestrator = recordingEndOrchestrator;
+        this.recordingConsumer = recordingConsumer;
     }
 
     @PostMapping("/api/sessions")
@@ -58,7 +69,11 @@ public class SessionController {
 
     @PostMapping("/api/sessions/{sessionId}/recording/start")
     public Session startRecording(@PathVariable UUID sessionId) {
-        return sessionService.startRecording(sessionId);
+        Session session = sessionService.startRecording(sessionId);
+        if (recordingConsumer != null) {
+            recordingConsumer.start(sessionId, session.roomId());
+        }
+        return session;
     }
 
     @PostMapping("/api/sessions/{sessionId}/recording/end")
@@ -71,6 +86,9 @@ public class SessionController {
 
     @PostMapping("/api/sessions/{sessionId}/recording/cancel")
     public Session cancelRecording(@PathVariable UUID sessionId) {
+        if (recordingConsumer != null) {
+            recordingConsumer.stop(sessionId);
+        }
         return lifecycleService.cancelRecording(sessionId);
     }
 

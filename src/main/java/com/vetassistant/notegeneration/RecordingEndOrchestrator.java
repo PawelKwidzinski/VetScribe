@@ -1,5 +1,6 @@
 package com.vetassistant.notegeneration;
 
+import com.vetassistant.asrorchestration.AsrRecordingConsumer;
 import com.vetassistant.asrorchestration.AsrTranscriptStore;
 import com.vetassistant.asrorchestration.IncrementalAsrService;
 import com.vetassistant.metrics.ClinicalMetric;
@@ -29,6 +30,7 @@ public final class RecordingEndOrchestrator {
     private final WebSocketSessionRegistry webSocketRegistry;
     private final AuditLogWriter auditLogWriter;
     private final FailSafeMetricService metricService;
+    private final AsrRecordingConsumer recordingConsumer;
 
     public RecordingEndOrchestrator(
             SessionRepository sessionRepository,
@@ -58,6 +60,28 @@ public final class RecordingEndOrchestrator {
             WebSocketSessionRegistry webSocketRegistry,
             AuditLogWriter auditLogWriter,
             FailSafeMetricService metricService) {
+        this(
+                sessionRepository,
+                asrService,
+                synthesisService,
+                transcriptStore,
+                draftRepository,
+                webSocketRegistry,
+                auditLogWriter,
+                metricService,
+                null);
+    }
+
+    public RecordingEndOrchestrator(
+            SessionRepository sessionRepository,
+            IncrementalAsrService asrService,
+            SoapSynthesisService synthesisService,
+            AsrTranscriptStore transcriptStore,
+            SoapDraftRepository draftRepository,
+            WebSocketSessionRegistry webSocketRegistry,
+            AuditLogWriter auditLogWriter,
+            FailSafeMetricService metricService,
+            AsrRecordingConsumer recordingConsumer) {
         this.sessionRepository = Objects.requireNonNull(sessionRepository, "sessionRepository");
         this.asrService = Objects.requireNonNull(asrService, "asrService");
         this.synthesisService = Objects.requireNonNull(synthesisService, "synthesisService");
@@ -66,6 +90,7 @@ public final class RecordingEndOrchestrator {
         this.webSocketRegistry = Objects.requireNonNull(webSocketRegistry, "webSocketRegistry");
         this.auditLogWriter = Objects.requireNonNull(auditLogWriter, "auditLogWriter");
         this.metricService = metricService;
+        this.recordingConsumer = recordingConsumer;
     }
 
     public RecordingEndResult endRecording(UUID sessionId) {
@@ -76,10 +101,14 @@ public final class RecordingEndOrchestrator {
         }
 
         long drainStarted = System.nanoTime();
+        // Stop ingestion before draining so a full queue cannot block WebSocket threads during ASR.
+        Session ended = sessionRepository.save(session.withRecordingEnded(Instant.now()));
+        webSocketRegistry.closeNormally(sessionId);
+        if (recordingConsumer != null) {
+            recordingConsumer.finish(sessionId, session.roomId());
+        }
         asrService.processRoom(sessionId, session.roomId());
         long drainLatencyMs = elapsedMillis(drainStarted);
-        webSocketRegistry.closeNormally(sessionId);
-        Session ended = sessionRepository.save(session.withRecordingEnded(Instant.now()));
         audit(session, AuditEventType.ASR_COMPLETED);
 
         List<ClinicalMetric> metrics =

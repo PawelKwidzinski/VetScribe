@@ -1,5 +1,6 @@
 package com.vetassistant.notegeneration;
 
+import com.vetassistant.asrorchestration.AsrRecordingConsumer;
 import com.vetassistant.asrorchestration.AsrTranscriptStore;
 import com.vetassistant.asrorchestration.IncrementalAsrService;
 import com.vetassistant.config.tls.HardwareProfile;
@@ -99,7 +100,8 @@ public class NoteGenerationConfiguration {
             SoapDraftRepository draftRepository,
             WebSocketSessionRegistry webSocketRegistry,
             AuditLogWriter auditLogWriter,
-            FailSafeMetricService metricService) {
+            FailSafeMetricService metricService,
+            AsrRecordingConsumer recordingConsumer) {
         return new RecordingEndOrchestrator(
                 sessionRepository,
                 asrService,
@@ -108,7 +110,8 @@ public class NoteGenerationConfiguration {
                 draftRepository,
                 webSocketRegistry,
                 auditLogWriter,
-                metricService);
+                metricService,
+                recordingConsumer);
     }
 
     @Bean

@@ -6,6 +6,28 @@ import org.junit.jupiter.api.Test;
 
 class RoomAudioRingBufferTest {
     @Test
+    void shouldBlockProducerUntilConsumerDrains() throws Exception {
+        RoomAudioRingBuffer buffer = new RoomAudioRingBuffer(1, 1_024, 1);
+        buffer.offer(new byte[] {1, 0});
+        Thread consumer =
+                Thread.ofVirtual()
+                        .start(() -> {
+                            try {
+                                Thread.sleep(100);
+                            } catch (InterruptedException exception) {
+                                Thread.currentThread().interrupt();
+                            }
+                            buffer.drain();
+                        });
+
+        buffer.put(new byte[] {2, 0});
+        consumer.join(1_000);
+
+        assertThat(consumer.isAlive()).isFalse();
+        assertThat(buffer.poll()).containsExactly(2, 0);
+    }
+
+    @Test
     void shouldBoundQueueAndOverwriteOldestPcmWhenFull() {
         // AC-2: per-room ring buffer has a bounded queue and 30-minute memory ceiling.
         RoomAudioRingBuffer buffer = new RoomAudioRingBuffer(1, 8, 2);

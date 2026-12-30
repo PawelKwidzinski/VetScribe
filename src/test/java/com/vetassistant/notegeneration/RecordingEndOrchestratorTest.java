@@ -42,6 +42,7 @@ class RecordingEndOrchestratorTest {
         assertThat(result.metrics()).isEmpty();
         assertThat(fixture.transcripts.hasTranscript(fixture.sessionId)).isTrue();
         assertThat(fixture.rooms.get(1).queuePendingCount()).isZero();
+        assertThat(fixture.stateDuringAsr).isEqualTo(RecordingState.ENDED);
     }
 
     @Test
@@ -64,6 +65,7 @@ class RecordingEndOrchestratorTest {
         private final SoapDraftRepository drafts = new SoapDraftRepository();
         private final IncrementalAsrService asr;
         private final SoapSynthesisService synthesis;
+        private RecordingState stateDuringAsr;
 
         private Fixture(List<String> calls, boolean speech) throws IOException {
             sessions.save(
@@ -93,6 +95,8 @@ class RecordingEndOrchestratorTest {
                     new IncrementalAsrService(
                             pipeline,
                             segment -> {
+                                stateDuringAsr =
+                                        sessions.findById(sessionId).orElseThrow().recordingState();
                                 calls.add("asr");
                                 return new WhisperHypothesis("Puls 14,2", 0.1f, -0.2f, 1.1f);
                             },

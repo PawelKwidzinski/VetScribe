@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 /** Bounded volatile PCM16 ring buffer with a bounded producer-consumer queue. */
 public final class RoomAudioRingBuffer implements RamPurgeable {
@@ -60,6 +61,20 @@ public final class RoomAudioRingBuffer implements RamPurgeable {
         return true;
     }
 
+    /**
+     * Applies backpressure instead of dropping audio or failing the WebSocket immediately. The
+     * consumer releases the monitor while draining, so producers can wait for space.
+     */
+    public synchronized void put(byte[] pcm) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(120);
+        while (!offer(pcm)) {
+            if (System.nanoTime() >= deadline) {
+                throw new IllegalStateException("AUDIO_QUEUE_FULL");
+            }
+            wait(100);
+        }
+    }
+
     private void write(byte[] pcm) {
         int first = Math.min(pcm.length, data.length - writeIndex);
         System.arraycopy(pcm, 0, data, writeIndex, first);
@@ -78,6 +93,7 @@ public final class RoomAudioRingBuffer implements RamPurgeable {
         byte[] frame = queue.poll();
         if (frame != null) {
             queuedBytes -= frame.length;
+            notifyAll();
         }
         return frame;
     }
@@ -88,6 +104,9 @@ public final class RoomAudioRingBuffer implements RamPurgeable {
         while ((frame = queue.poll()) != null) {
             queuedBytes -= frame.length;
             drained.add(frame);
+        }
+        if (!drained.isEmpty()) {
+            notifyAll();
         }
         return drained;
     }
@@ -157,5 +176,6 @@ public final class RoomAudioRingBuffer implements RamPurgeable {
         queuedBytes = 0;
         purged = true;
         queue.clear();
+        notifyAll();
     }
 }
