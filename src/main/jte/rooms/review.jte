@@ -1,4 +1,5 @@
 @param java.util.UUID sessionId
+@param int roomId
 @param java.util.List<com.vetassistant.metrics.ClinicalMetric> metrics
 @param java.util.List<com.vetassistant.dictionary.DiagnosisCodeEntry> diagnosisCodes
 @param com.vetassistant.notegeneration.SoapDraft soapDraft
@@ -11,9 +12,14 @@
     <title>VetAssistant — przegląd notatki</title>
     <link rel="stylesheet" href="/static/css/app.css">
   </head>
-  <body class="bg-slate-50 text-slate-900" data-session-id="${sessionId.toString()}">
+  <body
+    class="bg-slate-50 text-slate-900"
+    data-session-id="${sessionId.toString()}"
+    data-room-id="${roomId}"
+    data-lease-entry="true">
     <main class="mx-auto max-w-5xl p-6">
       <h1 class="mb-6 text-2xl font-bold">Przegląd notatki — ${sessionId.toString()}</h1>
+      @template.rooms.TabLeaseLockBanner(roomId, false)
 
       @if(approved)
         <section role="alert" class="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4" aria-label="Approved lock">
@@ -119,8 +125,6 @@
                   <span>${metric.unit()}</span>
                   @if(metric.amberWarning())<span class="text-amber-600">⚠</span>@endif
                   @if(metric.manuallyEdited())<span class="text-teal-700">✎</span>@endif
-                  <button type="button" class="rounded border border-slate-300 px-2" disabled="${approved}" x-on:click="VetMetrics.adjust('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value, -1)">−</button>
-                  <button type="button" class="rounded border border-slate-300 px-2" disabled="${approved}" x-on:click="VetMetrics.adjust('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value, 1)">+</button>
                   <button type="button" class="rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}" x-on:click="VetMetrics.save('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value)">Zapisz</button>
                 </div>
               </div>
@@ -143,8 +147,6 @@
                   <span>${metric.unit()}</span>
                   @if(metric.amberWarning())<span class="text-amber-600">⚠</span>@endif
                   @if(metric.manuallyEdited())<span class="text-teal-700">✎</span>@endif
-                  <button type="button" class="rounded border border-slate-300 px-2" disabled="${approved}" x-on:click="VetMetrics.adjust('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value, -1)">−</button>
-                  <button type="button" class="rounded border border-slate-300 px-2" disabled="${approved}" x-on:click="VetMetrics.adjust('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value, 1)">+</button>
                   <button type="button" class="rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}" x-on:click="VetMetrics.save('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value)">Zapisz</button>
                 </div>
               </div>
@@ -181,6 +183,7 @@
         </div>
       </section>
     </main>
+    <script src="/static/js/room-lease.js" defer></script>
     <script src="/static/js/metrics.js" defer></script>
     <script src="/static/js/dictation.js" defer></script>
     <script src="/static/js/approval.js" defer></script>

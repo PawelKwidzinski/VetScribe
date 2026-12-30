@@ -11,18 +11,9 @@
     return response.json();
   }
 
-  function adjustedValue(current, delta) {
-    const parsed = Number(String(current).replace(',', '.')) || 0;
-    const value = parsed + delta;
-    return Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ',');
-  }
-
   window.VetMetrics = {
     save(sessionId, metricId, valueText) {
       return request('PUT', `/api/sessions/${sessionId}/metrics/${metricId}`, { valueText });
-    },
-    adjust(sessionId, metricId, current, delta) {
-      return this.save(sessionId, metricId, adjustedValue(current, delta));
     },
     addCustom(sessionId, canonicalName, valueText, unit) {
       return request('POST', `/api/sessions/${sessionId}/metrics/custom`, {
