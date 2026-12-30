@@ -1,0 +1,14 @@
+# Production/offline override. Use with the selected hardware file, for example:
+# docker compose -f compose.rtx-hybrid.yml -f compose.prod.yml up -d --no-build
+# Every image must already be present locally; Compose never pulls during install.
+services:
+  app:
+    image: ${VETASSISTANT_IMAGE:-vetassistant:v1.0}
+    pull_policy: never
+    command: ["java", "-Xms256m", "-Xmx1280m", "-jar", "/app/app.jar"]
+  whisper:
+    image: ${WHISPER_IMAGE:-vetassistant/whisper:latest}
+    pull_policy: never
+  bielik:
+    image: ${BIELIK_IMAGE:-vetassistant/llama:latest}
+    pull_policy: never

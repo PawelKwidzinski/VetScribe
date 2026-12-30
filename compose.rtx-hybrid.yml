@@ -1,0 +1,113 @@
+# Delivery order 1: AMD iGPU Vulkan Whisper + NVIDIA RTX llama.cpp.
+# Select with: VETASSISTANT_PROFILE=rtx-hybrid docker compose -f compose.rtx-hybrid.yml up
+name: vetscribe
+x-vetassistant-profile: rtx-hybrid
+x-vetassistant-delivery-order: 1
+x-vetassistant-resource-ceiling:
+  hostRamMiB: 8192
+  jvmMinHeapMiB: 256
+  jvmMaxHeapMiB: 1280
+  roomCount: 3
+  pcmBytesPerRoom: 57600000
+  audioBytes: 172800000
+  vadQueueMiBPerRoom: 15
+  nvidiaDeviceMiB: 12288
+  nvidiaTotalMiB: 10240
+  nvidiaSafetyBufferMiB: 2048
+  declaredWhisperVramMiB: 2048
+  declaredLlmVramMiB: 6144
+  declaredNvidiaVramMiB: 6144
+x-vetassistant-orchestration:
+  sequentialSwap: false
+  maxResidentHeavyEngines: 2
+  cleanupTriggers: [completion, failure, cancel, revocation]
+  timeToSoapTypicalSeconds: 30
+  timeToSoapCapSeconds: 45
+services:
+  app:
+    image: ${VETASSISTANT_IMAGE:-vetassistant:v1.0}
+    command: ["java", "-Xms256m", "-Xmx1280m", "-jar", "/app/app.jar"]
+    init: true
+    ports:
+      - "8443:8443"
+      - "8080:8080"
+    volumes:
+      - ./certs/keystore.p12:/app/certs/keystore.p12:ro
+      - ./models:/app/models:ro
+      - ./assets:/app/assets:ro
+      - vetscribe-logs:/app/logs
+    environment:
+      SERVER_PORT: "8443"
+      TLS_KEYSTORE_PATH: file:/app/certs/keystore.p12
+      TLS_KEYSTORE_PASSWORD: ${TLS_KEYSTORE_PASSWORD:-change-me-dev-password}
+      TLS_KEY_PASSWORD: ${TLS_KEY_PASSWORD:-change-me-dev-password}
+      TLS_KEY_ALIAS: vetassistant
+      VETASSISTANT_PROFILE: rtx-hybrid
+      WHISPER_COMPUTE_PLACEMENT: Vulkan
+      WHISPER_DEVICE: "0"
+      VETASSISTANT_WHISPER_VRAMMIB: "${VETASSISTANT_WHISPER_VRAMMIB:-2048}"
+      WHISPER_SERVER_URL: http://whisper:8081
+      BIELIK_PARALLEL: ${BIELIK_PARALLEL:-2}
+      BIELIK_LOAD_MODE: ${BIELIK_LOAD_MODE:-no-mlock}
+      VETASSISTANT_BIELIK_VRAMMIB: "${VETASSISTANT_BIELIK_VRAMMIB:-6144}"
+      BIELIK_SERVER_URL: http://bielik:8082
+      VETASSISTANT_RESOURCES_HOSTRAMBUDGETMIB: "${VETASSISTANT_RESOURCES_HOSTRAMBUDGETMIB:-8192}"
+      VETASSISTANT_RESOURCES_JVMMINHEAPMIB: "${VETASSISTANT_RESOURCES_JVMMINHEAPMIB:-256}"
+      VETASSISTANT_RESOURCES_JVMMAXHEAPMIB: "${VETASSISTANT_RESOURCES_JVMMAXHEAPMIB:-1280}"
+      VETASSISTANT_RESOURCES_ROOMCOUNT: "${VETASSISTANT_RESOURCES_ROOMCOUNT:-3}"
+      VETASSISTANT_RESOURCES_PCMBYTESPERROOM: "${VETASSISTANT_RESOURCES_PCMBYTESPERROOM:-57600000}"
+      VETASSISTANT_RESOURCES_VADQUEUEBUDGETMIBPERROOM: "${VETASSISTANT_RESOURCES_VADQUEUEBUDGETMIBPERROOM:-15}"
+      VETASSISTANT_RESOURCES_RTXDEVICEVRAMMIB: "${VETASSISTANT_RESOURCES_RTXDEVICEVRAMMIB:-12288}"
+      VETASSISTANT_RESOURCES_RTXVRAMCEILINGMIB: "${VETASSISTANT_RESOURCES_RTXVRAMCEILINGMIB:-10240}"
+      VETASSISTANT_RESOURCES_RTXSAFETYBUFFERMIB: "${VETASSISTANT_RESOURCES_RTXSAFETYBUFFERMIB:-2048}"
+      VETASSISTANT_TELEMETRY_ENABLED: "false"
+      OTEL_SDK_DISABLED: "true"
+    depends_on:
+      whisper:
+        condition: service_started
+      bielik:
+        condition: service_started
+  whisper:
+    image: ${WHISPER_IMAGE:-vetassistant/whisper:latest}
+    init: true
+    command:
+      - whisper-server
+      - -m
+      - /app/models/ggml-large-v3-turbo.bin
+      - -t
+      - "4"
+      - -l
+      - pl
+      - -dev
+      - "0"
+      - --no-fallback
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8081"
+    environment:
+      GGML_VULKAN: "1"
+    volumes:
+      - ./models:/app/models:ro
+      - /dev/dri:/dev/dri
+  bielik:
+    image: ${BIELIK_IMAGE:-vetassistant/llama:latest}
+    gpus: all
+    init: true
+    command: ["/app/llama-entrypoint.sh"]
+    environment:
+      GGML_CUDA: "1"
+      VETASSISTANT_PROFILE: rtx-hybrid
+      BIELIK_MODEL_PATH: /app/models/Bielik-11B-v3.2-Instruct.Q4_K_M.gguf
+      BIELIK_MODEL_ALIAS: bielik-11b
+      BIELIK_CTX_SIZE: "4096"
+      BIELIK_PARALLEL: ${BIELIK_PARALLEL:-2}
+      BIELIK_LOAD_MODE: ${BIELIK_LOAD_MODE:-no-mlock}
+      BIELIK_N_GPU_LAYERS: "12"
+      BIELIK_PORT: "8082"
+    volumes:
+      - ./models:/app/models:ro
+      - ./scripts/llama-entrypoint.sh:/app/llama-entrypoint.sh:ro
+
+volumes:
+  vetscribe-logs:

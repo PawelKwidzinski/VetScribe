@@ -14,6 +14,7 @@ public class VetAssistantProperties {
     private Whisper whisper = new Whisper();
     private Bielik bielik = new Bielik();
     private Vad vad = new Vad();
+    private Resources resources = new Resources();
 
     @Getter
     @Setter
@@ -34,6 +35,9 @@ public class VetAssistantProperties {
         private String serverUrl = "http://127.0.0.1:8081";
         private String language = "pl";
         private String device = "0";
+
+        /** Declared VRAM budget; the validator caps it by the selected profile. */
+        private int vramMiB = 2048;
     }
 
     @Getter
@@ -59,5 +63,31 @@ public class VetAssistantProperties {
         private boolean jsonGrammar = true;
         private String serverUrl = "http://127.0.0.1:8082";
         private Duration timeout = Duration.ofSeconds(120);
+
+        /** Declared VRAM budget; no host mlock is required by the deployment presets. */
+        private int vramMiB = 6144;
+    }
+
+    /** Host and device admission-control limits. */
+    @Getter
+    @Setter
+    public static class Resources {
+        private int hostRamBudgetMiB = HardwareProfile.HOST_RAM_CEILING_MIB;
+        private int jvmMinHeapMiB = HardwareProfile.JVM_MIN_HEAP_MIB;
+        private int jvmMaxHeapMiB = HardwareProfile.JVM_MAX_HEAP_MIB;
+        private int roomCount = HardwareProfile.ROOM_COUNT;
+        private long pcmBytesPerRoom = HardwareProfile.ROOM_PCM_BYTES;
+        private int vadQueueBudgetMiBPerRoom = HardwareProfile.VAD_QUEUE_BUDGET_MIB_PER_ROOM;
+        private int rtxDeviceVramMiB = HardwareProfile.RTX_DEVICE_VRAM_MIB;
+        private int rtxVramCeilingMiB = HardwareProfile.RTX_TOTAL_VRAM_CEILING_MIB;
+        private int rtxSafetyBufferMiB = HardwareProfile.RTX_SAFETY_BUFFER_MIB;
+
+        public long getThreeRoomAudioBytes() {
+            return roomCount * pcmBytesPerRoom;
+        }
+
+        public long getTotalVadQueueBytes() {
+            return roomCount * vadQueueBudgetMiBPerRoom * 1024L * 1024L;
+        }
     }
 }
