@@ -90,10 +90,14 @@ public final class RecordingEndOrchestrator {
                                 session.species(),
                                 transcriptStore.findBySessionId(sessionId));
         long synthesisStarted = System.nanoTime();
-        SoapDraft draft =
-                transcriptStore.hasTranscript(sessionId)
-                        ? synthesisService.synthesize(sessionId)
-                        : emptyDraft(sessionId);
+        SoapDraft draft;
+        if (!transcriptStore.hasTranscript(sessionId)) {
+            draft = emptyDraft(sessionId);
+        } else {
+            draft =
+                    RoomSynthesisContext.execute(
+                            session.roomId(), () -> synthesisService.synthesize(sessionId));
+        }
         long timeToSoapMs = elapsedMillis(synthesisStarted);
         audit(session, AuditEventType.SOAP_SYNTHESIZED);
         return new RecordingEndResult(

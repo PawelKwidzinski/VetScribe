@@ -6,6 +6,7 @@ import com.vetassistant.notegeneration.RecordingEndOrchestrator;
 import com.vetassistant.session.rooms.ConsentRequiredException;
 import com.vetassistant.session.rooms.CreateSessionRequest;
 import com.vetassistant.session.rooms.RecordingLifecycleService;
+import com.vetassistant.session.rooms.RoomLockedException;
 import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionNotFoundException;
 import com.vetassistant.session.rooms.SessionService;
@@ -47,7 +48,7 @@ public class SessionController {
     @PostMapping("/api/sessions")
     @ResponseStatus(HttpStatus.CREATED)
     public Session create(@RequestBody CreateSessionRequest request) {
-        return sessionService.create(request.roomId(), request.species());
+        return sessionService.create(request);
     }
 
     @GetMapping("/api/sessions/{sessionId}")
@@ -71,6 +72,16 @@ public class SessionController {
     @PostMapping("/api/sessions/{sessionId}/recording/cancel")
     public Session cancelRecording(@PathVariable UUID sessionId) {
         return lifecycleService.cancelRecording(sessionId);
+    }
+
+    @ExceptionHandler(RoomLockedException.class)
+    public ResponseEntity<Map<String, Object>> roomLocked(RoomLockedException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(
+                        Map.of(
+                                "error", "ROOM_LOCKED",
+                                "message", "Room is locked by another anonymous tab",
+                                "lockBannerVisible", true));
     }
 
     @ExceptionHandler(SessionNotFoundException.class)

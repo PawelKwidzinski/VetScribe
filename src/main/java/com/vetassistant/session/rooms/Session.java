@@ -134,6 +134,24 @@ public record Session(
                 isApproved);
     }
 
+    /** Changes only the volatile lease capability, preserving every visit field. */
+    public Session withLeaseToken(UUID leaseToken) {
+        return new Session(
+                sessionId,
+                roomId,
+                species,
+                consentState,
+                consentClauseVersion,
+                consentTimestamp,
+                clinicianOnly,
+                oralConsent,
+                recordingState,
+                leaseToken,
+                startedAt,
+                endedAt,
+                isApproved);
+    }
+
     public Session withApproved(Instant timestamp) {
         return new Session(
                 sessionId,
