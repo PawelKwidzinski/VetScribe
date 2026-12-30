@@ -12,11 +12,14 @@ import org.springframework.web.client.RestClient;
 @Configuration(proxyBeanMethods = false)
 public class AsrConfiguration {
     @Bean
-    VadProbabilitySource vadProbabilitySource(VetAssistantProperties properties) {
+    VadProbabilitySourceProvider vadProbabilitySourceProvider(VetAssistantProperties properties) {
         return new VadProbabilitySourceProvider(
-                        properties.getVad().getModelPath(),
-                        properties.getVad().isSpectralFallback())
-                .get();
+                properties.getVad().getModelPath(), properties.getVad().isSpectralFallback());
+    }
+
+    @Bean
+    VadProbabilitySource vadProbabilitySource(VadProbabilitySourceProvider provider) {
+        return provider.get();
     }
 
     @Bean
@@ -26,8 +29,12 @@ public class AsrConfiguration {
 
     @Bean
     PerRoomVadPipeline perRoomVadPipeline(
-            RoomAudioRingBufferRegistry rooms, SileroVadSegmenter segmenter) {
-        return new PerRoomVadPipeline(rooms, segmenter);
+            RoomAudioRingBufferRegistry rooms,
+            SileroVadSegmenter segmenter,
+            SessionBufferRegistry bufferRegistry,
+            VadProbabilitySourceProvider streamingProbabilitySources) {
+        return new PerRoomVadPipeline(
+                rooms, segmenter, bufferRegistry, streamingProbabilitySources);
     }
 
     @Bean
@@ -43,6 +50,14 @@ public class AsrConfiguration {
     @Bean
     AsrConcurrencyLimiter asrConcurrencyLimiter() {
         return new AsrConcurrencyLimiter();
+    }
+
+    @Bean
+    AsrRecordingConsumer asrRecordingConsumer(
+            PerRoomVadPipeline vadPipeline,
+            IncrementalAsrService asrService,
+            SessionBufferRegistry bufferRegistry) {
+        return new AsrRecordingConsumer(vadPipeline, asrService, bufferRegistry);
     }
 
     @Bean

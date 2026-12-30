@@ -1,6 +1,9 @@
 package com.vetassistant.privacy;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.slf4j.Logger;
 
 /** Writes one anonymized JSON audit event per line through SLF4J. */
@@ -8,6 +11,7 @@ public class AuditLogWriter {
     public static final String LOGGER_NAME = "vetassistant.audit";
 
     private final Logger logger;
+    private final List<AuditEvent> events = new CopyOnWriteArrayList<>();
 
     public AuditLogWriter(Logger logger) {
         this.logger = Objects.requireNonNull(logger, "logger");
@@ -15,7 +19,19 @@ public class AuditLogWriter {
 
     public void write(AuditEvent event) {
         Objects.requireNonNull(event, "event");
+        events.add(event);
         logger.info(toLogLine(event));
+    }
+
+    /** Returns an immutable snapshot; callers cannot mutate the append-only event history. */
+    public List<AuditEvent> findAll() {
+        return List.copyOf(events);
+    }
+
+    /** Returns only technical events belonging to the requested volatile session. */
+    public List<AuditEvent> findBySessionId(UUID sessionId) {
+        Objects.requireNonNull(sessionId, "sessionId");
+        return events.stream().filter(event -> event.sessionId().equals(sessionId)).toList();
     }
 
     static String toLogLine(AuditEvent event) {

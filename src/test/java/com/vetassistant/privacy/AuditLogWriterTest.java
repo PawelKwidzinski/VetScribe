@@ -1,6 +1,7 @@
 package com.vetassistant.privacy;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
@@ -8,6 +9,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -46,6 +48,25 @@ class AuditLogWriterTest {
                 .contains("\"status\":\"RAM_PURGED_SUCCESS\"")
                 .contains("\"consentClauseVersion\":\"v1.3\"")
                 .doesNotContain("owner", "pet", "microchip", "transcript", "clinical");
+    }
+
+    @Test
+    void shouldExposeImmutableSnapshotsWithoutAllowingHistoryMutation() {
+        AuditLogWriter writer = new AuditLogWriter(mock(Logger.class));
+        UUID sessionId = UUID.randomUUID();
+        AuditEvent first =
+                AuditEvent.ramPurgedSuccess(sessionId, new RamPurgeResult(1, Instant.now()));
+        writer.write(first);
+        List<AuditEvent> snapshot = writer.findAll();
+
+        assertThatThrownBy(() -> snapshot.add(first))
+                .isInstanceOf(UnsupportedOperationException.class);
+
+        AuditEvent second =
+                AuditEvent.ramPurgedSuccess(sessionId, new RamPurgeResult(2, Instant.now()));
+        writer.write(second);
+        assertThat(snapshot).containsExactly(first);
+        assertThat(writer.findAll()).containsExactly(first, second);
     }
 
     @Test

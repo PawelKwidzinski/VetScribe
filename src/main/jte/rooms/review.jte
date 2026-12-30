@@ -1,4 +1,5 @@
 @param java.util.UUID sessionId
+@param int roomId
 @param java.util.List<com.vetassistant.metrics.ClinicalMetric> metrics
 @param java.util.List<com.vetassistant.dictionary.DiagnosisCodeEntry> diagnosisCodes
 @param com.vetassistant.notegeneration.SoapDraft soapDraft
@@ -8,179 +9,118 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VetAssistant — przegląd notatki</title>
+    <title>Medyczny Skryba — przegląd notatki</title>
     <link rel="stylesheet" href="/static/css/app.css">
+    <script src="/static/js/theme.js"></script>
   </head>
-  <body class="bg-slate-50 text-slate-900" data-session-id="${sessionId.toString()}">
-    <main class="mx-auto max-w-5xl p-6">
-      <h1 class="mb-6 text-2xl font-bold">Przegląd notatki — ${sessionId.toString()}</h1>
-
-      @if(approved)
-        <section role="alert" class="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4" aria-label="Approved lock">
-          <strong>SOAP_APPROVED_LOCKED</strong>
-          <p class="mt-1">Notatka została zatwierdzona. Edycja jest zablokowana.</p>
-        </section>
-      @else
-        <p class="mb-6 text-sm text-slate-600">Edytuj sekcje S/O/A/P i zapisz zmiany.</p>
-      @endif
-
-      <section id="approval-controls" data-approved="${Boolean.toString(approved)}" class="mb-8 rounded-lg border border-slate-200 bg-white p-4" aria-label="Approval and export controls">
-        <h2 class="mb-3 text-xl font-semibold">Zatwierdzenie i eksport</h2>
-        @if(!approved)
-          <button id="approve-note" type="button" class="rounded bg-teal-600 px-4 py-2 text-white" x-on:click="VetApproval.approve('${sessionId.toString()}')">Zatwierdź notatkę</button>
-        @endif
-        <button id="export-full-note" disabled="${!approved}" type="button" class="ml-2 rounded border border-slate-300 px-4 py-2" x-on:click="VetExport.exportFull('${sessionId.toString()}')">Eksportuj notatkę</button>
-        <div class="mt-3 flex flex-wrap gap-2" aria-label="Per-section plain copy">
-          <button id="export-section-S" disabled="${!approved}" type="button" class="rounded border border-slate-300 px-3 py-1" x-on:click="VetExport.copySection('${sessionId.toString()}', 'S')">Kopiuj S</button>
-          <button id="export-section-O" disabled="${!approved}" type="button" class="rounded border border-slate-300 px-3 py-1" x-on:click="VetExport.copySection('${sessionId.toString()}', 'O')">Kopiuj O</button>
-          <button id="export-section-A" disabled="${!approved}" type="button" class="rounded border border-slate-300 px-3 py-1" x-on:click="VetExport.copySection('${sessionId.toString()}', 'A')">Kopiuj A</button>
-          <button id="export-section-P" disabled="${!approved}" type="button" class="rounded border border-slate-300 px-3 py-1" x-on:click="VetExport.copySection('${sessionId.toString()}', 'P')">Kopiuj P</button>
+  <body
+    class="min-h-screen bg-slate-100 text-slate-800 transition-colors dark:bg-slate-950 dark:text-slate-200"
+    data-session-id="${sessionId.toString()}"
+    data-room-id="${roomId}"
+    data-lease-entry="true"
+    x-data="{ approved: ${approved}, diagnosisCode: '', customName: '', customValue: '', customUnit: '' }">
+    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur transition-colors dark:border-slate-800 dark:bg-slate-900/90">
+      <div class="mx-auto flex max-w-[1640px] items-center justify-between gap-4 px-4 py-3 sm:px-6 2xl:px-8">
+        <div class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-teal-700 text-base font-bold text-white shadow-sm">S</span><span><span class="block text-sm font-semibold leading-tight text-slate-900 dark:text-slate-100 sm:text-base">Medyczny Skryba</span><span class="text-xs text-slate-500 dark:text-slate-400">Gabinet weterynaryjny · <a href="/rooms/${roomId}" data-room-badge class="font-semibold text-teal-700 dark:text-teal-400 hover:underline">Gabinet ${roomId}</a></span></span></div>
+        <nav data-step-nav class="flex items-center gap-1.5 rounded-xl bg-slate-100 p-1 text-xs font-medium dark:bg-slate-800 sm:text-sm" aria-label="Ekrany wizyty">
+          <a href="/rooms/${roomId}" id="nav-step-1" class="step-item rounded-lg px-4 py-2 font-medium text-slate-400 transition hover:text-teal-600 dark:text-slate-500"><span>1. Zgoda</span></a>
+          <a href="/rooms/${roomId}/recording?sessionId=${sessionId.toString()}" id="nav-step-2" class="step-item rounded-lg px-4 py-2 font-medium text-slate-400 transition hover:text-teal-600 dark:text-slate-500"><span>2. Nagrywanie</span></a>
+          <a href="/rooms/${roomId}/review?sessionId=${sessionId.toString()}" id="nav-step-3" aria-current="step" class="step-item step-active rounded-lg bg-white px-4 py-2 font-semibold text-teal-700 shadow-sm ring-1 ring-teal-500/20 dark:bg-slate-900 dark:text-teal-400"><span>3. Akceptacja</span></a>
+        </nav>
+        <div class="flex items-center gap-2 text-xs sm:gap-3">
+          <span id="nav-rec-timer" data-rec-timer class="hidden font-mono text-lg font-semibold tabular-nums text-slate-700 dark:text-slate-200">00:00</span>
+          <span id="nav-species-badge-plain" data-species-badge class="inline-flex items-center rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700 dark:border-teal-900 dark:bg-teal-950/60 dark:text-teal-400"><span data-species-label>—</span></span>
+          <button type="button" data-mic-modal-open aria-haspopup="dialog" aria-label="Test mikrofonu" class="hidden h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 font-semibold text-slate-500 transition hover:border-teal-500 hover:text-teal-600 dark:border-slate-600 dark:text-slate-400 dark:hover:text-teal-400 sm:inline-flex"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v7a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1M12 18v4"/></svg><span>Testuj</span></button>
+          <button type="button" data-theme-toggle aria-label="Przełącz motyw" aria-pressed="false" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-300 text-slate-500 transition hover:border-teal-500 hover:text-teal-600 dark:border-slate-600 dark:text-slate-400 dark:hover:text-teal-400"><svg class="h-4 w-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
+          <span class="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-400 lg:inline-flex"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>100% lokalnie · offline</span>
         </div>
-        <div id="approval-error" role="alert" class="mt-2 text-red-700" hidden></div>
-        <div id="export-error" role="alert" class="mt-2 text-red-700" hidden></div>
+      </div>
+    </header>
+
+    <main data-review-screen class="mx-auto max-w-[1480px] space-y-4 px-4 pb-6 pt-4 sm:px-6 2xl:px-8">
+      @template.rooms.TabLeaseLockBanner(roomId, false)
+      <div data-approval-banner="review" class="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300" hidden="${approved}"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><p><strong>Notatka wymaga weryfikacji lekarza weterynarii.</strong> Sprawdź każdą sekcję przed akceptacją — AI może się mylić.</p></div>
+      <div data-approval-banner="verified" class="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300" hidden="${!approved}"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>@if(approved)<strong>SOAP_APPROVED_LOCKED</strong> @endif<p><strong>Notatka zweryfikowana i zatwierdzona.</strong> Skopiuj ją do systemu dokumentacji, a potem zakończ wizytę.</p></div>
+
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-3"><div><h1 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Notatka SOAP do akceptacji</h1><p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Edytuj dowolną sekcję — zmiany zapisują się po kliknięciu Zapisz</p></div><span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Gabinet ${roomId} · lokalnie</span></div>
       </section>
 
-      <section class="mb-8 grid gap-4 md:grid-cols-2" aria-label="SOAP review">
-        <form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()">
-          <label class="rounded-lg border border-slate-200 bg-white p-4">S
-            <textarea name="sectionS" class="mt-2 w-full" disabled="${approved}">${soapDraft.sectionS()}</textarea>
-          </label>
-          <button type="submit" class="mt-2 rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}">Zapisz S</button>
-        </form>
-        <form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()">
-          <label class="rounded-lg border border-slate-200 bg-white p-4">O
-            <textarea name="sectionO" class="mt-2 w-full" disabled="${approved}">${soapDraft.sectionO()}</textarea>
-          </label>
-          <button type="submit" class="mt-2 rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}">Zapisz O</button>
-        </form>
-        <form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()">
-          <label class="rounded-lg border border-slate-200 bg-white p-4">A
-            <textarea name="sectionA" class="mt-2 w-full" disabled="${approved}">${soapDraft.sectionA()}</textarea>
-          </label>
-          <button type="submit" class="mt-2 rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}">Zapisz A</button>
-        </form>
-        <form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()">
-          <label class="rounded-lg border border-slate-200 bg-white p-4">P
-            <textarea name="sectionP" class="mt-2 w-full" disabled="${approved}">${soapDraft.sectionP()}</textarea>
-          </label>
-          <button type="submit" class="mt-2 rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}">Zapisz P</button>
-        </form>
-      </section>
-
-      <section id="dictation-controls" data-approved="${approved}" class="mb-8 rounded-lg border border-slate-200 bg-white p-4" aria-label="Dictation controls">
-        <h2 class="mb-3 text-xl font-semibold">Dictation</h2>
+      <section id="approval-controls" data-approved="${Boolean.toString(approved)}" x-bind:data-approved="approved" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900" aria-label="Approval and export controls">
         <div class="flex flex-wrap items-center gap-3">
-          <label for="dictation-section">Section</label>
-          <select id="dictation-section" class="rounded border border-slate-300 p-2" disabled="${approved}">
-            <option value="S">S</option>
-            <option value="O">O</option>
-            <option value="A">A</option>
-            <option value="P">P</option>
-          </select>
-          <button id="nagraj-dictation" type="button" class="rounded bg-teal-600 px-4 py-2 text-white" disabled="${approved}" x-on:click="VetDictation.toggle()">Nagraj / Push to talk</button>
-          <span class="text-sm text-slate-600">Right Ctrl: hold to dictate, release to transcribe</span>
+          @if(!approved)<button id="approve-note" type="button" x-on:click="VetApproval.approve('${sessionId.toString()}')" class="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800">Zatwierdź notatkę</button>@endif
+          <button id="export-full-note" disabled="${!approved}" type="button" x-bind:disabled="!approved" x-on:click="VetExport.exportFull('${sessionId.toString()}')" class="rounded-xl border border-teal-300 px-5 py-2.5 text-sm font-semibold text-teal-700 transition hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-teal-700 dark:text-teal-300 dark:hover:bg-teal-950">Eksportuj notatkę</button>
         </div>
-        <div id="dictation-transcript" class="mt-3 rounded bg-slate-100 p-3" aria-live="polite"></div>
-        <div id="dictation-error" role="alert" class="mt-2 text-red-700" hidden></div>
+        <div class="mt-3 flex flex-wrap gap-2" aria-label="Per-section plain copy">
+          <button id="export-section-S" disabled="${!approved}" type="button" x-bind:disabled="!approved" x-on:click="VetExport.copySection('${sessionId.toString()}', 'S')" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-600 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300">Kopiuj S</button>
+          <button id="export-section-O" disabled="${!approved}" type="button" x-bind:disabled="!approved" x-on:click="VetExport.copySection('${sessionId.toString()}', 'O')" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-600 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300">Kopiuj O</button>
+          <button id="export-section-A" disabled="${!approved}" type="button" x-bind:disabled="!approved" x-on:click="VetExport.copySection('${sessionId.toString()}', 'A')" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-600 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300">Kopiuj A</button>
+          <button id="export-section-P" disabled="${!approved}" type="button" x-bind:disabled="!approved" x-on:click="VetExport.copySection('${sessionId.toString()}', 'P')" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-600 disabled:opacity-40 dark:border-slate-600 dark:text-slate-300">Kopiuj P</button>
+        </div>
+        <div id="approval-error" role="alert" class="mt-2 text-red-700 dark:text-red-300" hidden></div><div id="export-error" role="alert" class="mt-2 text-red-700 dark:text-red-300" hidden></div>
       </section>
 
-      <section id="diagnosis-panel" data-approved="${Boolean.toString(approved)}" class="mt-8 rounded-lg border border-slate-200 bg-white p-4" aria-label="Diagnosis panel">
-        <h2 class="mb-3 text-xl font-semibold">Rozpoznania SRW/VeNom</h2>
-        <div class="grid gap-3 md:grid-cols-2">
-          @for(com.vetassistant.dictionary.DiagnosisCodeEntry code : diagnosisCodes)
-            <div class="diagnosis-card rounded-lg border border-slate-200 p-4" data-srw-code="${code.srwCode()}">
-              <div class="font-semibold">${code.srwCode()} / ${code.veNomCode()}</div>
-              <div class="mt-1">${code.officialPolishName()}</div>
-              <div class="text-sm text-slate-600">${code.latinName()}</div>
-              <div class="text-sm text-slate-600">${code.species()}</div>
+      <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        <div class="space-y-4" aria-label="SOAP review">
+          <div data-soap-panel="S" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div class="mb-3 flex items-center gap-2.5"><span class="grid h-8 w-8 place-items-center rounded-lg bg-teal-100 text-sm font-bold text-teal-700 dark:bg-teal-900/60 dark:text-teal-300">S</span><div><h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Podmiotowy (Subjective)</h2><p class="text-[11px] text-slate-400 dark:text-slate-500">wywiad z właścicielem</p></div></div><form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()"><textarea id="review-S" name="sectionS" data-soap-section="S" rows="3" disabled="${approved}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm leading-relaxed dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">${soapDraft.sectionS()}</textarea><button type="submit" disabled="${approved}" class="mt-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">Zapisz S</button></form></div>
+          <div data-soap-panel="O" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div class="mb-3 flex items-center gap-2.5"><span class="grid h-8 w-8 place-items-center rounded-lg bg-sky-100 text-sm font-bold text-sky-700 dark:bg-sky-900/60 dark:text-sky-300">O</span><div><h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Przedmiotowe (Objective)</h2><p class="text-[11px] text-slate-400 dark:text-slate-500">badanie fizykalne i parametry</p></div></div><form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()"><textarea id="review-O" name="sectionO" data-soap-section="O" rows="3" disabled="${approved}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm leading-relaxed dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">${soapDraft.sectionO()}</textarea><button type="submit" disabled="${approved}" class="mt-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">Zapisz O</button></form></div>
+          <div data-soap-panel="A" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div class="mb-3 flex items-center gap-2.5"><span class="grid h-8 w-8 place-items-center rounded-lg bg-amber-100 text-sm font-bold text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">A</span><div><h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Ocena (Assessment)</h2><p class="text-[11px] text-slate-400 dark:text-slate-500">rozpoznanie i kody SRW</p></div></div><form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()"><textarea id="review-A" name="sectionA" data-soap-section="A" rows="3" disabled="${approved}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm leading-relaxed dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">${soapDraft.sectionA()}</textarea><button type="submit" disabled="${approved}" class="mt-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">Zapisz A</button></form></div>
+          <div data-soap-panel="P" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div class="mb-3 flex items-center gap-2.5"><span class="grid h-8 w-8 place-items-center rounded-lg bg-violet-100 text-sm font-bold text-violet-700 dark:bg-violet-900/60 dark:text-violet-300">P</span><div><h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Plan (Plan)</h2><p class="text-[11px] text-slate-400 dark:text-slate-500">leczenie i zalecenia</p></div></div><form hx-put="/api/sessions/${sessionId.toString()}/soap" hx-swap="none" hx-on::after-request="if (event.detail.successful) window.location.reload()"><textarea id="review-P" name="sectionP" data-soap-section="P" rows="3" disabled="${approved}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm leading-relaxed dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">${soapDraft.sectionP()}</textarea><button type="submit" disabled="${approved}" class="mt-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">Zapisz P</button></form></div>
+        </div>
+
+        <div class="space-y-4">
+          <section id="diagnosis-panel" data-approved="${Boolean.toString(approved)}" x-bind:data-approved="approved" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Diagnosis panel">
+            <div class="mb-1 flex items-center justify-between gap-2"><h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Kody rozpoznań (SRW / VeNom)</h2><span data-export-code-count class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">${diagnosisCodes.size()}</span></div><p class="mb-3 text-xs text-slate-500 dark:text-slate-400">Kody z listy poniżej trafiają do eksportu notatki</p>
+            <div id="diagnosis-list" class="space-y-2.5">
+              @for(com.vetassistant.dictionary.DiagnosisCodeEntry code : diagnosisCodes)
+                <div class="diagnosis-card rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-800/40" data-srw-code="${code.srwCode()}"><div class="font-mono text-xs font-bold text-teal-700 dark:text-teal-400">${code.srwCode()} / ${code.veNomCode()}</div><p class="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200">${code.officialPolishName()}</p><div class="mt-1 text-xs text-slate-500 dark:text-slate-400">${code.latinName()} · ${code.species()}</div></div>
+              @else
+                <p class="text-xs italic text-slate-400 dark:text-slate-500">Brak zatwierdzonych kodów.</p>
+              @endfor
             </div>
-          @endfor
-          @if(diagnosisCodes.isEmpty())<p class="text-sm text-slate-600">Brak zatwierdzonych kodów.</p>@endif
-        </div>
-        <div class="mt-4 flex flex-wrap items-center gap-2">
-          <input id="diagnosis-code" class="rounded border border-slate-300 p-2" x-ref="diagnosisCode" placeholder="Kod SRW" disabled="${approved}">
-          <button id="lookup-diagnosis" type="button" class="rounded border border-slate-300 px-3 py-2" disabled="${approved}" x-on:click="VetDiagnosis.lookup($refs.diagnosisCode.value)">Sprawdź kod</button>
-          <button id="add-diagnosis" type="button" class="rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}" x-on:click="VetDiagnosis.add('${sessionId.toString()}', $refs.diagnosisCode.value)">Dodaj kod</button>
-        </div>
-        <div id="diagnosis-preview" class="mt-3 rounded bg-slate-100 p-3" aria-live="polite"></div>
-        <div id="diagnosis-error" role="alert" class="mt-2 text-red-700" hidden></div>
-      </section>
+            <div class="mt-4 flex flex-wrap items-center gap-2"><input id="diagnosis-code" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-600 dark:bg-slate-800" x-ref="diagnosisCode" x-model="diagnosisCode" placeholder="Kod SRW" disabled="${approved}"><button id="lookup-diagnosis" disabled="${approved}" type="button" class="rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-600" x-bind:disabled="approved" x-on:click="VetDiagnosis.lookup($refs.diagnosisCode.value)">Sprawdź kod</button><button id="add-diagnosis" disabled="${approved}" type="button" class="rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white" x-bind:disabled="approved" x-on:click="VetDiagnosis.add('${sessionId.toString()}', $refs.diagnosisCode.value)">Dodaj kod</button></div>
+            <div id="diagnosis-preview" class="mt-3 rounded-xl bg-slate-100 p-3 text-sm dark:bg-slate-800" aria-live="polite"></div><div id="diagnosis-error" role="alert" class="mt-2 text-red-700 dark:text-red-300" hidden></div>
+          </section>
 
-      <section aria-label="Row 1 Basic metrics">
-        <h2 class="mb-3 text-xl font-semibold">Row 1 Basic</h2>
-        <div class="grid gap-3 md:grid-cols-2">
-          @for(com.vetassistant.metrics.ClinicalMetric metric : metrics)
-            @if(!metric.custom() && (metric.row() == null || metric.row() == 1))
-              <div class="metric-chip rounded-lg border border-slate-200 bg-white p-4" data-metric-id="${metric.metricId().toString()}" data-custom="${metric.custom()}">
-                <div class="font-semibold">${metric.canonicalName()}</div>
-                <div class="text-sm text-slate-600">Norm: ${metric.speciesNormHint()}</div>
-                <div class="mt-2 flex items-center gap-2">
-                  <input class="metric-value rounded border border-slate-300 p-2" placeholder="--" x-ref="metricValue" value="${metric.valueText()}" disabled="${approved}">
-                  <span>${metric.unit()}</span>
-                  @if(metric.amberWarning())<span class="text-amber-600">⚠</span>@endif
-                  @if(metric.manuallyEdited())<span class="text-teal-700">✎</span>@endif
-                  <button type="button" class="rounded border border-slate-300 px-2" disabled="${approved}" x-on:click="VetMetrics.adjust('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value, -1)">−</button>
-                  <button type="button" class="rounded border border-slate-300 px-2" disabled="${approved}" x-on:click="VetMetrics.adjust('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value, 1)">+</button>
-                  <button type="button" class="rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}" x-on:click="VetMetrics.save('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value)">Zapisz</button>
-                </div>
-              </div>
-            @endif
-          @endfor
-          @if(metrics.isEmpty())<div class="metric-chip rounded-lg border border-slate-200 bg-white p-4">--</div>@endif
-        </div>
-      </section>
+          <section aria-label="Row 1 Basic metrics" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><h2 class="mb-3 text-sm font-semibold dark:text-slate-100">Row 1 Basic</h2><div class="grid gap-3 md:grid-cols-2">
+            @for(com.vetassistant.metrics.ClinicalMetric metric : metrics)
+              @if(!metric.custom() && (metric.row() == null || metric.row() == 1))
+                <div class="metric-chip rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900" data-metric-id="${metric.metricId().toString()}" data-custom="${metric.custom()}"><div class="font-semibold text-slate-800 dark:text-slate-100">${metric.canonicalName()}</div><div class="text-xs text-slate-500 dark:text-slate-400">Norm: ${metric.speciesNormHint()}</div><div class="mt-2 flex flex-wrap items-center gap-2"><input x-ref="metricValue" class="metric-value min-w-0 flex-1 rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200" placeholder="--" value="${metric.valueText()}" disabled="${approved}"><span class="text-xs text-slate-500">${metric.unit()}</span>@if(metric.amberWarning())<span class="text-amber-600" title="Wartość wymaga weryfikacji">⚠</span>@endif@if(metric.manuallyEdited())<span class="text-teal-700" title="Edycja ręczna">✎</span>@endif<button type="button" class="rounded-lg bg-teal-700 px-3 py-2 text-xs text-white disabled:opacity-40" disabled="${approved}" x-on:click="VetMetrics.save('${sessionId.toString()}', '${metric.metricId().toString()}', $event.target.closest('.metric-chip').querySelector('.metric-value').value)">Zapisz</button></div></div>
+              @endif
+            @endfor
+            @if(metrics.isEmpty())<div class="metric-chip rounded-xl border border-slate-200 p-4 text-slate-400 dark:border-slate-700">--</div>@endif
+          </div></section>
 
-      <section class="mt-8" aria-label="Row 2 Extended metrics">
-        <h2 class="mb-3 text-xl font-semibold">Row 2 Extended</h2>
-        <div class="grid gap-3 md:grid-cols-2">
-          @for(com.vetassistant.metrics.ClinicalMetric metric : metrics)
-            @if(!metric.custom() && (metric.row() == null || metric.row() == 2))
-              <div class="metric-chip rounded-lg border border-slate-200 bg-white p-4" data-metric-id="${metric.metricId().toString()}" data-custom="${metric.custom()}">
-                <div class="font-semibold">${metric.canonicalName()}</div>
-                <div class="text-sm text-slate-600">Norm: ${metric.speciesNormHint()}</div>
-                <div class="mt-2 flex items-center gap-2">
-                  <input class="metric-value rounded border border-slate-300 p-2" placeholder="--" x-ref="metricValue" value="${metric.valueText()}" disabled="${approved}">
-                  <span>${metric.unit()}</span>
-                  @if(metric.amberWarning())<span class="text-amber-600">⚠</span>@endif
-                  @if(metric.manuallyEdited())<span class="text-teal-700">✎</span>@endif
-                  <button type="button" class="rounded border border-slate-300 px-2" disabled="${approved}" x-on:click="VetMetrics.adjust('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value, -1)">−</button>
-                  <button type="button" class="rounded border border-slate-300 px-2" disabled="${approved}" x-on:click="VetMetrics.adjust('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value, 1)">+</button>
-                  <button type="button" class="rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}" x-on:click="VetMetrics.save('${sessionId.toString()}', '${metric.metricId().toString()}', $refs.metricValue.value)">Zapisz</button>
-                </div>
-              </div>
-            @endif
-          @endfor
-          @if(metrics.isEmpty())<div class="metric-chip rounded-lg border border-slate-200 bg-white p-4">--</div>@endif
-        </div>
-      </section>
+          <section aria-label="Row 2 Extended metrics" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><h2 class="mb-3 text-sm font-semibold dark:text-slate-100">Row 2 Extended</h2><div class="grid gap-3 md:grid-cols-2">
+            @for(com.vetassistant.metrics.ClinicalMetric metric : metrics)
+              @if(!metric.custom() && (metric.row() == null || metric.row() == 2))
+                <div class="metric-chip rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900" data-metric-id="${metric.metricId().toString()}" data-custom="${metric.custom()}"><div class="font-semibold text-slate-800 dark:text-slate-100">${metric.canonicalName()}</div><div class="text-xs text-slate-500 dark:text-slate-400">Norm: ${metric.speciesNormHint()}</div><div class="mt-2 flex flex-wrap items-center gap-2"><input x-ref="metricValue" class="metric-value min-w-0 flex-1 rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200" placeholder="--" value="${metric.valueText()}" disabled="${approved}"><span class="text-xs text-slate-500">${metric.unit()}</span>@if(metric.amberWarning())<span class="text-amber-600" title="Wartość wymaga weryfikacji">⚠</span>@endif@if(metric.manuallyEdited())<span class="text-teal-700" title="Edycja ręczna">✎</span>@endif<button type="button" class="rounded-lg bg-teal-700 px-3 py-2 text-xs text-white disabled:opacity-40" disabled="${approved}" x-on:click="VetMetrics.save('${sessionId.toString()}', '${metric.metricId().toString()}', $event.target.closest('.metric-chip').querySelector('.metric-value').value)">Zapisz</button></div></div>
+              @endif
+            @endfor
+            @if(metrics.isEmpty())<div class="metric-chip rounded-xl border border-slate-200 p-4 text-slate-400 dark:border-slate-700">--</div>@endif
+          </div></section>
 
-      <section class="mt-8" aria-label="Custom metric chips">
-        <h2 class="mb-3 text-xl font-semibold">Custom parameters</h2>
-        <div class="flex flex-wrap gap-2">
-          @for(com.vetassistant.metrics.ClinicalMetric metric : metrics)
-            @if(metric.custom())
-              <div class="metric-chip rounded-lg border border-slate-200 bg-white p-4" data-metric-id="${metric.metricId().toString()}" data-custom="true">
-                <div class="font-semibold">${metric.canonicalName()}</div>
-                <div class="mt-1">${metric.valueText()} ${metric.unit()}</div>
-                <div class="text-sm text-slate-600">Norm: ${metric.speciesNormHint()}</div>
-                @if(metric.amberWarning())<span class="text-amber-600">⚠</span>@endif
-                @if(metric.manuallyEdited())<span class="text-teal-700">✎</span>@endif
-              </div>
-            @endif
-          @endfor
+          <section aria-label="Custom metric chips" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><h2 class="mb-3 text-sm font-semibold dark:text-slate-100">Custom parameters</h2><div class="flex flex-wrap gap-2">
+            @for(com.vetassistant.metrics.ClinicalMetric metric : metrics)
+              @if(metric.custom())<div class="metric-chip rounded-xl border border-slate-200 p-3 dark:border-slate-700" data-metric-id="${metric.metricId().toString()}" data-custom="true"><div class="text-xs font-semibold">${metric.canonicalName()}</div><div class="mt-1 text-sm">${metric.valueText()} ${metric.unit()}</div><div class="text-xs text-slate-500">Norm: ${metric.speciesNormHint()}</div>@if(metric.amberWarning())<span class="text-amber-600">⚠</span>@endif@if(metric.manuallyEdited())<span class="text-teal-700">✎</span>@endif</div>@endif
+            @endfor
+          </div></section>
         </div>
-      </section>
+      </div>
 
-      <section class="mt-8 rounded-lg border border-slate-200 bg-white p-4" aria-label="Custom parameter">
-        <h2 class="mb-3 text-xl font-semibold">Custom parameter</h2>
-        <div class="flex flex-wrap gap-2">
-          <input class="rounded border border-slate-300 p-2" x-ref="customName" placeholder="SpO₂" disabled="${approved}">
-          <input class="rounded border border-slate-300 p-2" x-ref="customValue" placeholder="98%" disabled="${approved}">
-          <input class="rounded border border-slate-300 p-2" x-ref="customUnit" placeholder="%" disabled="${approved}">
-          <button type="button" class="rounded bg-teal-600 px-3 py-2 text-white" disabled="${approved}" x-on:click="VetMetrics.addCustom('${sessionId.toString()}', $refs.customName.value, $refs.customValue.value, $refs.customUnit.value)">Dodaj</button>
-        </div>
+      <section id="dictation-controls" data-approved="${Boolean.toString(approved)}" x-bind:data-approved="approved" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900" aria-label="Dictation controls"><h2 class="mb-3 text-sm font-semibold dark:text-slate-100">Dictation</h2><div class="flex flex-wrap items-center gap-3"><label for="dictation-section" class="text-sm">Section</label><select id="dictation-section" class="rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-600 dark:bg-slate-800" disabled="${approved}" x-bind:disabled="approved"><option value="S">S</option><option value="O">O</option><option value="A">A</option><option value="P">P</option></select><button id="nagraj-dictation" disabled="${approved}" type="button" class="rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40" x-bind:disabled="approved" x-on:click="VetDictation.toggle()">Nagraj / Push to talk</button><span class="text-xs text-slate-500 dark:text-slate-400">Right Ctrl: hold to dictate, release to transcribe</span></div><div id="dictation-transcript" class="mt-3 rounded-xl bg-slate-100 p-3 text-sm dark:bg-slate-800" aria-live="polite"></div><div id="dictation-error" role="alert" class="mt-2 text-red-700 dark:text-red-300" hidden></div></section>
+
+      <section aria-label="Custom parameter" class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><h2 class="mb-3 text-sm font-semibold dark:text-slate-100">Custom parameter</h2><div class="flex flex-wrap gap-2"><input class="rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-600 dark:bg-slate-800" x-ref="customName" x-model="customName" placeholder="SpO₂" disabled="${approved}"><input class="rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-600 dark:bg-slate-800" x-ref="customValue" x-model="customValue" placeholder="—" disabled="${approved}"><input class="rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-slate-600 dark:bg-slate-800" x-ref="customUnit" x-model="customUnit" placeholder="j.m." disabled="${approved}"><button type="button" disabled="${approved}" class="rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40" x-bind:disabled="approved" x-on:click="VetMetrics.addCustom('${sessionId.toString()}', $refs.customName.value, $refs.customValue.value, $refs.customUnit.value)">Dodaj</button></div></section>
+
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Podsumowanie wizyty">
+        <div class="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400"><span data-summary-mode-pill class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 font-semibold text-amber-700 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300">${approved ? "Notatka zatwierdzona" : "Nagrywanie zakończone"}</span><span data-summary-recording-time class="inline-flex items-center gap-1.5">Nagranie: <strong id="review-rec-clock" class="font-mono tabular-nums text-slate-700 dark:text-slate-200">00:00</strong></span><span>Czas generowania notatki: <strong class="font-mono tabular-nums">—</strong></span><span>Sekcje SOAP: <strong data-soap-section-progress class="tabular-nums text-slate-700 dark:text-slate-200">${(soapDraft.sectionS().isEmpty() ? 0 : 1) + (soapDraft.sectionO().isEmpty() ? 0 : 1) + (soapDraft.sectionA().isEmpty() ? 0 : 1) + (soapDraft.sectionP().isEmpty() ? 0 : 1)}/4 wygenerowane</strong><span class="inline-flex h-1.5 w-16 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><span data-soap-section-progress-bar class="h-full rounded-full bg-emerald-500" style="width: ${((soapDraft.sectionS().isEmpty() ? 0 : 1) + (soapDraft.sectionO().isEmpty() ? 0 : 1) + (soapDraft.sectionA().isEmpty() ? 0 : 1) + (soapDraft.sectionP().isEmpty() ? 0 : 1)) * 25}%"></span></span></span><span class="ml-auto inline-flex items-center gap-1.5 text-slate-400 dark:text-slate-500"><span data-summary-right-hint>${approved ? "Po akceptacji nagranie zostanie trwale usunięte" : "Zatwierdź notatkę przed eksportem"}</span></span></div>
+        <div id="review-bottom-actions" class="flex flex-wrap items-center justify-end gap-3"><a href="/rooms/${roomId}" class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600 dark:border-slate-600 dark:text-slate-300">Wróć do gabinetu</a></div>
       </section>
     </main>
+    @template.partials.MicPreflight("Test mikrofonu")
+    <script src="/static/js/audio-preflight.js" defer></script>
+    <script src="/static/js/mic-preflight.js" defer></script>
+    <script src="/static/js/room-lease.js" defer></script>
     <script src="/static/js/metrics.js" defer></script>
     <script src="/static/js/dictation.js" defer></script>
     <script src="/static/js/approval.js" defer></script>

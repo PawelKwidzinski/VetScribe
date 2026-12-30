@@ -9,6 +9,7 @@ import com.vetassistant.session.rooms.Session;
 import com.vetassistant.session.rooms.SessionBufferRegistry;
 import com.vetassistant.session.rooms.SessionRepository;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -41,7 +42,9 @@ public class AudioIngestService {
         if (payload.remaining() % 4 != 0) {
             throw new IllegalArgumentException("Float32 payload must contain complete samples");
         }
-        float[] samples = new float[payload.remaining() / 4];
+        payload.order(ByteOrder.LITTLE_ENDIAN);
+        int payloadBytes = payload.remaining();
+        float[] samples = new float[payloadBytes / 4];
         for (int i = 0; i < samples.length; i++) {
             samples[i] = payload.getFloat();
         }
@@ -49,8 +52,11 @@ public class AudioIngestService {
         if (registeredSessions.add(sessionId)) {
             bufferRegistry.register(sessionId, buffer);
         }
-        if (!buffer.offer(PcmResampler.toPcm16(samples))) {
-            throw new IllegalStateException("AUDIO_QUEUE_FULL");
+        try {
+            buffer.put(PcmResampler.toPcm16(samples));
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("AUDIO_INGEST_INTERRUPTED", exception);
         }
     }
 }

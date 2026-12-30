@@ -42,9 +42,14 @@ public class RecordingController {
         templateEngine.render(
                 "rooms/recording.jte",
                 Map.of(
-                        "sessionId", sessionId,
-                        "recordingState", session.recordingState().name(),
-                        "consentState", session.consentState().name()),
+                        "sessionId",
+                        sessionId,
+                        "roomId",
+                        roomId,
+                        "recordingState",
+                        session.recordingState().name(),
+                        "consentState",
+                        session.consentState().name()),
                 output);
         return ResponseEntity.ok()
                 .contentType(new MediaType("text", "html", StandardCharsets.UTF_8))

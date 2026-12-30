@@ -6,14 +6,43 @@ import java.util.UUID;
 /** Volatile session creation, retrieval and recording transitions. */
 public class SessionService {
     private final SessionRepository repository;
+    private final TabLeaseService leases;
+    private final RoomContextRegistry contexts;
 
     public SessionService(SessionRepository repository) {
-        this.repository = repository;
+        this(repository, null, null);
     }
 
+    public SessionService(SessionRepository repository, TabLeaseService leases) {
+        this(repository, leases, null);
+    }
+
+    public SessionService(
+            SessionRepository repository, TabLeaseService leases, RoomContextRegistry contexts) {
+        this.repository = repository;
+        this.leases = leases;
+        this.contexts = contexts;
+    }
+
+    /**
+     * Legacy creation remains compatible with the existing two-field API. Supplying a lease token
+     * through the overload binds the new volatile session to that exact room lease.
+     */
     public Session create(int roomId, Species species) {
-        if (roomId < 1 || roomId > 3) {
-            throw new IllegalArgumentException("roomId must be between 1 and 3");
+        return create(roomId, species, null);
+    }
+
+    public Session create(int roomId, Species species, UUID leaseToken) {
+        RoomContextRegistry.validateRoomId(roomId);
+        if (leaseToken != null) {
+            if (leases == null) {
+                throw new IllegalArgumentException("LEASE_VALIDATION_UNAVAILABLE");
+            }
+            TabLease lease =
+                    leases.find(roomId).orElseThrow(() -> new RoomLeaseNotFoundException(roomId));
+            if (!lease.leaseToken().equals(leaseToken)) {
+                throw new RoomLockedException(lease);
+            }
         }
         Session session =
                 new Session(
@@ -26,11 +55,27 @@ public class SessionService {
                         false,
                         null,
                         RecordingState.ENDED,
-                        null,
+                        leaseToken,
                         null,
                         null,
                         false);
-        return repository.save(session);
+        Session saved = repository.save(session);
+        if (contexts != null) {
+            contexts.update(
+                    roomId,
+                    context ->
+                            new RoomContext(
+                                    roomId,
+                                    saved.sessionId(),
+                                    context.synthesisQueuePosition(),
+                                    context.tabLeaseToken(),
+                                    context.tabLocked()));
+        }
+        return saved;
+    }
+
+    public Session create(CreateSessionRequest request) {
+        return create(request.roomId(), request.species(), request.leaseToken());
     }
 
     public Session get(UUID sessionId) {

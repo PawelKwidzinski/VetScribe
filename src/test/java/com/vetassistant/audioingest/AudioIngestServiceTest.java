@@ -61,6 +61,40 @@ class AudioIngestServiceTest {
     }
 
     @Test
+    void shouldReadLittleEndianFramesFromWebSocket() {
+        UUID sessionId = UUID.randomUUID();
+        SessionRepository repository = mock(SessionRepository.class);
+        Session session =
+                new Session(
+                        sessionId,
+                        2,
+                        Species.Dog,
+                        ConsentState.CONSENT_GRANTED,
+                        "v1.3",
+                        null,
+                        false,
+                        true,
+                        RecordingState.RECORDING,
+                        null,
+                        null,
+                        null,
+                        false);
+        when(repository.findById(sessionId)).thenReturn(Optional.of(session));
+        RoomAudioRingBufferRegistry rooms = new RoomAudioRingBufferRegistry();
+        AudioIngestService service =
+                new AudioIngestService(
+                        repository,
+                        rooms,
+                        new SessionBufferRegistry(new com.vetassistant.privacy.RamPurgeHelper()));
+        ByteBuffer payload =
+                ByteBuffer.wrap(new byte[] {0, 0, 0, 0x3f, 0, 0, 0, 0x3f, 0, 0, 0, 0x3f});
+
+        service.ingest(sessionId, payload);
+
+        assertThat(rooms.get(2).drain().getFirst()).containsExactly(0, 64);
+    }
+
+    @Test
     void shouldRefuseIngestionWithoutConsent() {
         UUID sessionId = UUID.randomUUID();
         SessionRepository repository = mock(SessionRepository.class);

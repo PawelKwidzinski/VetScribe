@@ -706,15 +706,15 @@ Build Screen 3 DiagnosisPanel UI displaying validated grounded SRW/VeNom diagnos
 ## Sprint 6: Privacy, Audit, Runtime Safety & Deployment Profiles
 
 ### TASK-044: RAM-Only Privacy Lifecycle Integration Tests (US-021)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Verify RAM-only privacy lifecycle across approval, consent withdrawal and cancellation: raw PCM audio/transcripts/metrics/SOAP drafts volatile RAM only, deterministic purge <1.0 s with RAM_PURGED_SUCCESS evidence, solo-vulkan LLM swap-gate cleanup guaranteed, only append-only anonymized audit.log persisted without PII/clinical data.
 
 **Acceptance Criteria**:
-- [ ] Integration tests verify raw PCM audio, transcripts, metrics and SOAP drafts exist only in volatile RAM; no persistent audio/transcript files written to disk
-- [ ] Approval, consent withdrawal and cancellation purge session buffers <1.0 s with RAM_PURGED_SUCCESS logged and purgeLatencyMs <1.0
-- [ ] Solo-vulkan LLM swap-gate cleanup guaranteed on completion, failure, cancellation or revocation; persisted disk output only append-only anonymized audit.log with no PII/clinical content
+- [x] Integration tests verify raw PCM audio, transcripts, metrics and SOAP drafts exist only in volatile RAM; no persistent audio/transcript files written to disk
+- [x] Approval, consent withdrawal and cancellation purge session buffers <1.0 s with RAM_PURGED_SUCCESS logged and purgeLatencyMs <1.0
+- [x] Solo-vulkan LLM swap-gate cleanup guaranteed on completion, failure, cancellation or revocation; persisted disk output only append-only anonymized audit.log with no PII/clinical content
 
 **Blocked by**: TASK-005, TASK-012, TASK-016, TASK-024, TASK-039
 **Blocks**: None
@@ -722,15 +722,15 @@ Verify RAM-only privacy lifecycle across approval, consent withdrawal and cancel
 ---
 
 ### TASK-045: Append-Only Anonymized Audit.log Endpoint GET /api/audit/logs (US-022)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/audit/logs` readable append-only anonymized audit evidence with fields eventId timestamp sessionId eventType durationSeconds purgeLatencyMs status consentClauseVersion; consent clause version reference without PII; RAM_PURGED_SUCCESS evidence; exclude owner names, pet names, microchip IDs, transcript text and clinical data.
 
 **Acceptance Criteria**:
-- [ ] GET `/api/audit/logs` returns readable anonymized audit evidence fields eventId, timestamp, sessionId, eventType, durationSeconds, purgeLatencyMs, status, consentClauseVersion
-- [ ] Consent granted clause version referenced without identity data; consent revoked and RAM_PURGED_SUCCESS evidence available
-- [ ] Audit evidence excludes owner names, pet names, microchip IDs, transcript text and clinical content; pagination/query filters supported
+- [x] GET `/api/audit/logs` returns readable anonymized audit evidence fields eventId, timestamp, sessionId, eventType, durationSeconds, purgeLatencyMs, status, consentClauseVersion
+- [x] Consent granted clause version referenced without identity data; consent revoked and RAM_PURGED_SUCCESS evidence available
+- [x] Audit evidence excludes owner names, pet names, microchip IDs, transcript text and clinical content; pagination/query filters supported
 
 **Blocked by**: TASK-005, TASK-006, TASK-012, TASK-017, TASK-039
 **Blocks**: None
@@ -738,15 +738,15 @@ Implement GET `/api/audit/logs` readable append-only anonymized audit evidence w
 ---
 
 ### TASK-046: Operational Health Endpoint GET /api/health (US-023)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/health` returning sidecar status/profile visibility and deployment smoke verification; report selected hardware profile (rtx-hybrid, solo-vulkan, rtx-cuda) status.
 
 **Acceptance Criteria**:
-- [ ] GET `/api/health` returns sidecar status/profile visibility and deployment smoke verification
-- [ ] Selected hardware profile rtx-hybrid/solo-vulkan/rtx-cuda status reported
-- [ ] JSON HealthReport fields profile, profileStatus, overallStatus, sidecars whisper/sileroVad/llamaBielik, deploymentSmokePassed; smoke verification tests pass
+- [x] GET `/api/health` returns sidecar status/profile visibility and deployment smoke verification
+- [x] Selected hardware profile rtx-hybrid/solo-vulkan/rtx-cuda status reported
+- [x] JSON HealthReport fields profile, profileStatus, overallStatus, sidecars whisper/sileroVad/llamaBielik, deploymentSmokePassed; smoke verification tests pass
 
 **Blocked by**: TASK-003, TASK-004, TASK-018, TASK-019, TASK-022
 **Blocks**: None
@@ -754,15 +754,15 @@ Implement GET `/api/health` returning sidecar status/profile visibility and depl
 ---
 
 ### TASK-047: ASR Diagnostics Endpoint GET /api/diagnostics/asr (US-024)
-**Priority**: P1 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Implement GET `/api/diagnostics/asr` returning ASR inference counters/metrics for SLA/RTF validation with partial inference counters isolated from finalized RTF metrics and status/runtime/profile/hardware visibility.
 
 **Acceptance Criteria**:
-- [ ] GET `/api/diagnostics/asr` returns ASR inference counters/metrics for SLA/RTF validation
-- [ ] Partial inference counters isolated from finalized RTF metrics via separate partialMetrics and finalizedMetrics objects
-- [ ] Metrics reflect status/runtime/profile/hardware (profile enum, runtimeStatus, queueCapacity 16, queuePendingCount, finalizedRTF, drainLatencyMs, timestamp)
+- [x] GET `/api/diagnostics/asr` returns ASR inference counters/metrics for SLA/RTF validation
+- [x] Partial inference counters isolated from finalized RTF metrics via separate partialMetrics and finalizedMetrics objects
+- [x] Metrics reflect status/runtime/profile/hardware (profile enum, runtimeStatus, queueCapacity 16, queuePendingCount, finalizedRTF, drainLatencyMs, timestamp)
 
 **Blocked by**: TASK-003, TASK-019, TASK-020, TASK-025
 **Blocks**: None
@@ -770,15 +770,15 @@ Implement GET `/api/diagnostics/asr` returning ASR inference counters/metrics fo
 ---
 
 ### TASK-048: Multi-Room Isolated Contexts `/rooms/1..3` & Memory Ceilings (US-025 part 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement up to 3 concurrent room contexts `/rooms/1..3` with isolated volatile audio buffers and transcript contexts plus FIFO synthesis queue positions; verify memory ceilings: per-room 16 kHz PCM16 ring buffers ~57 MB max each (~173 MB total), Silero VAD state + bounded queues <=15 MB, JVM heap `-Xms256m -Xmx1280m` respected; expose GET `/api/rooms/{roomId}` status.
 
 **Acceptance Criteria**:
-- [ ] Up to 3 concurrent room contexts `/rooms/1..3` with isolated audio buffers and transcript contexts and FIFO synthesis coordination queue positions
-- [ ] Per-room 16 kHz PCM16 ring buffers ~57 MB max each (~173 MB total for 3 rooms); Silero VAD state + bounded queues <=15 MB
-- [ ] JVM heap bounds `-Xms256m -Xmx1280m` respected; GET `/api/rooms/{roomId}` exposes occupancy/tab lease/session state status
+- [x] Up to 3 concurrent room contexts `/rooms/1..3` with isolated audio buffers and transcript contexts and FIFO synthesis coordination queue positions
+- [x] Per-room 16 kHz PCM16 ring buffers ~57 MB max each (~173 MB total for 3 rooms); Silero VAD state + bounded queues <=15 MB
+- [x] JVM heap bounds `-Xms256m -Xmx1280m` respected; GET `/api/rooms/{roomId}` exposes occupancy/tab lease/session state status
 
 **Blocked by**: TASK-003, TASK-006, TASK-010, TASK-015, TASK-024
 **Blocks**: TASK-049, TASK-050, TASK-052, TASK-053
@@ -786,15 +786,15 @@ Implement up to 3 concurrent room contexts `/rooms/1..3` with isolated volatile 
 ---
 
 ### TASK-049: FIFO Synthesis Coordination Across Profiles & 3-Room Simultaneous Finish Tests (US-025 part 2)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Validate FIFO synthesis coordination when 3 rooms finish simultaneously: rtx-cuda `--parallel 1` FIFO queue, rtx-hybrid configurable `--parallel 2..3` slots, solo-vulkan sequential Whisper<->Bielik swap cleanup respected across profiles with Time-to-SOAP budgets.
 
 **Acceptance Criteria**:
-- [ ] Integration tests when 3 rooms finish simultaneously verify rtx-cuda `--parallel 1` FIFO queue, rtx-hybrid configurable `--parallel 2..3` slots, and solo-vulkan sequential Whisper<->Bielik swap cleanup respected
-- [ ] FIFO synthesis queue positions respected across profiles with deterministic profile ceilings
-- [ ] Time-to-SOAP budgets respected for queued 3-room FIFO and solo-vulkan swap-gate cleanup
+- [x] Integration tests when 3 rooms finish simultaneously verify rtx-cuda `--parallel 1` FIFO queue, rtx-hybrid configurable `--parallel 2..3` slots, and solo-vulkan sequential Whisper<->Bielik swap cleanup respected
+- [x] FIFO synthesis queue positions respected across profiles with deterministic profile ceilings
+- [x] Time-to-SOAP budgets respected for queued 3-room FIFO and solo-vulkan swap-gate cleanup
 
 **Blocked by**: TASK-024, TASK-025, TASK-048
 **Blocks**: None
@@ -802,15 +802,15 @@ Validate FIFO synthesis coordination when 3 rooms finish simultaneously: rtx-cud
 ---
 
 ### TASK-050: Tab Lease Backend Endpoints Acquire/Takeover/Release & Atomic Lease Token Update (US-026 backend)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement POST `/api/rooms/{roomId}/lease` acquire volatile per-room single-session tab lease, POST `/api/rooms/{roomId}/lease/takeover` safe takeover atomically updating leaseToken without clobbering active visit data/state, DELETE `/api/rooms/{roomId}/lease` release; block conflicting browser sessions with `ROOM_LOCKED` and lock banner flags; lease tokens volatile only.
 
 **Acceptance Criteria**:
-- [ ] POST lease endpoint creates volatile `leaseToken` UUID and anonymous `holderTabToken` for single-session tab lease; 409 ROOM_LOCKED blocks conflicting browser session with lock banner preventing silent overwrite/pause
-- [ ] POST takeover endpoint safely updates leaseToken atomically without clobbering active visit data/state
-- [ ] DELETE lease endpoint releases volatile lease; lease tokens volatile only with no accounts/auth
+- [x] POST lease endpoint creates volatile `leaseToken` UUID and anonymous `holderTabToken` for single-session tab lease; 409 ROOM_LOCKED blocks conflicting browser session with lock banner preventing silent overwrite/pause
+- [x] POST takeover endpoint safely updates leaseToken atomically without clobbering active visit data/state
+- [x] DELETE lease endpoint releases volatile lease; lease tokens volatile only with no accounts/auth
 
 **Blocked by**: TASK-006, TASK-010, TASK-048
 **Blocks**: TASK-051, TASK-052
@@ -818,15 +818,15 @@ Implement POST `/api/rooms/{roomId}/lease` acquire volatile per-room single-sess
 ---
 
 ### TASK-051: TabLeaseLockBanner UI & Safe Takeover Control (US-026 UI)
-**Priority**: P0 | **Estimate**: 2h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 2h | **Status**: Done
 
 **Description**:
 Build TabLeaseLockBanner UI displaying lock banner blocking conflicting browser sessions from silent overwrite/pause of active visit; provide safe takeover control wiring atomic lease token update without clobbering visit data/state; volatile tokens no accounts/auth.
 
 **Acceptance Criteria**:
-- [ ] TabLeaseLockBanner UI displays lock banner preventing silent overwrite/pause and blocks conflicting browser session in active room
-- [ ] Safe takeover control requests atomic lease token update without clobbering active visit data/state
-- [ ] Lease state volatile only with no accounts/auth; lock banner visibility handled
+- [x] TabLeaseLockBanner UI displays lock banner preventing silent overwrite/pause and blocks conflicting browser session in active room
+- [x] Safe takeover control requests atomic lease token update without clobbering active visit data/state
+- [x] Lease state volatile only with no accounts/auth; lock banner visibility handled
 
 **Blocked by**: TASK-050
 **Blocks**: TASK-052
@@ -834,15 +834,15 @@ Build TabLeaseLockBanner UI displaying lock banner blocking conflicting browser 
 ---
 
 ### TASK-052: Room Dashboard Backend + Gabinet 1–3 UI Routes & Collapse State (US-027)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Implement GET `/api/rooms` dashboard endpoint returning Gabinet 1–3 status cards and UI room dashboard displaying occupancy/tab lease/session state, routes to `/rooms/{roomId}` consent->recording->review flow, collapse toggle persisted localStorage `skryba.roomsCollapsed`, zero-auth LAN access with lock banner integration.
 
 **Acceptance Criteria**:
-- [ ] GET `/api/rooms` dashboard returns Gabinet 1–3 status (occupancy/tab lease/session state/synthesis queue) and routes to `/rooms/{roomId}`
-- [ ] UI room dashboard displays Gabinet 1–3 cards and routes to `/rooms/{roomId}` consent->recording->review flow; collapse toggle persisted localStorage `skryba.roomsCollapsed`
-- [ ] Dashboard accessible with zero-auth LAN perimeter no accounts/login; active rooms show occupancy/tab lease/session state and TabLeaseLockBanner lock state
+- [x] GET `/api/rooms` dashboard returns Gabinet 1–3 status (occupancy/tab lease/session state/synthesis queue) and routes to `/rooms/{roomId}`
+- [x] UI room dashboard displays Gabinet 1–3 cards and routes to `/rooms/{roomId}` consent->recording->review flow; collapse toggle persisted localStorage `skryba.roomsCollapsed`
+- [x] Dashboard accessible with zero-auth LAN perimeter no accounts/login; active rooms show occupancy/tab lease/session state and TabLeaseLockBanner lock state
 
 **Blocked by**: TASK-048, TASK-050, TASK-051
 **Blocks**: TASK-058
@@ -850,15 +850,15 @@ Implement GET `/api/rooms` dashboard endpoint returning Gabinet 1–3 status car
 ---
 
 ### TASK-053: Hardware Profile Orchestration Config & Resource Ceilings Validation (US-029 config/resources)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Configure profile orchestration presets rtx-hybrid/solo-vulkan/rtx-cuda with Whisper compute placement CPU/CUDA/Vulkan, llama.cpp load-mode without host mlock, JVM heap bounds and VRAM ceilings; validate resource ceilings and 3-room audio buffers ~173 MB via `.env`/setup probe selection.
 
 **Acceptance Criteria**:
-- [ ] Profile orchestration config presets rtx-hybrid/solo-vulkan/rtx-cuda with Whisper compute placement CPU/CUDA/Vulkan; llama.cpp load-mode configurable without host mlock pinning
-- [ ] JVM heap `-Xms256m -Xmx1280m` bounds and VRAM ceilings enforced: rtx-cuda Whisper+LLM resident total <=10.0 GB VRAM + >=2.0 GB safety buffer; rtx-hybrid Whisper AMD iGPU Vulkan `/dev/dri` + LLM RTX VRAM `--parallel 2..3`; solo-vulkan <=1 heavy engine resident
-- [ ] Resource verification tests verify host RAM ceilings and 3-room audio buffers ~173 MB; profile selection via `.env`/setup probe works
+- [x] Profile orchestration config presets rtx-hybrid/solo-vulkan/rtx-cuda with Whisper compute placement CPU/CUDA/Vulkan; llama.cpp load-mode configurable without host mlock pinning
+- [x] JVM heap `-Xms256m -Xmx1280m` bounds and VRAM ceilings enforced: rtx-cuda Whisper+LLM resident total <=10.0 GB VRAM + >=2.0 GB safety buffer; rtx-hybrid Whisper AMD iGPU Vulkan `/dev/dri` + LLM RTX VRAM `--parallel 2..3`; solo-vulkan <=1 heavy engine resident
+- [x] Resource verification tests verify host RAM ceilings and 3-room audio buffers ~173 MB; profile selection via `.env`/setup probe works
 
 **Blocked by**: TASK-003, TASK-024, TASK-048
 **Blocks**: TASK-054, TASK-055, TASK-056, TASK-057
@@ -866,15 +866,15 @@ Configure profile orchestration presets rtx-hybrid/solo-vulkan/rtx-cuda with Whi
 ---
 
 ### TASK-054: compose.rtx-hybrid.yml First Profile — Whisper iGPU Vulkan + LLM RTX VRAM (US-029 profile 1)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Create Docker Compose preset `compose.rtx-hybrid.yml` delivered first: Whisper runs on AMD iGPU Vulkan `/dev/dri`, LLM on RTX VRAM with configurable `--parallel 2..3`; configure/document AMD Vulkan driver + NVIDIA RTX CUDA/CDI/SELinux requirements.
 
 **Acceptance Criteria**:
-- [ ] `compose.rtx-hybrid.yml` first profile composes Whisper on AMD iGPU Vulkan `/dev/dri` and LLM on RTX VRAM with configurable `--parallel 2..3`
-- [ ] Profile setup requirements AMD Vulkan driver + NVIDIA RTX CUDA/CDI/SELinux documented/configured
-- [ ] Profile compose configuration validates respecting VRAM/RAM ceilings and delivery order first
+- [x] `compose.rtx-hybrid.yml` first profile composes Whisper on AMD iGPU Vulkan `/dev/dri` and LLM on RTX VRAM with configurable `--parallel 2..3`
+- [x] Profile setup requirements AMD Vulkan driver + NVIDIA RTX CUDA/CDI/SELinux documented/configured
+- [x] Profile compose configuration validates respecting VRAM/RAM ceilings and delivery order first
 
 **Blocked by**: TASK-004, TASK-019, TASK-022, TASK-053
 **Blocks**: TASK-057
@@ -882,15 +882,15 @@ Create Docker Compose preset `compose.rtx-hybrid.yml` delivered first: Whisper r
 ---
 
 ### TASK-055: compose.yml Solo-Vulkan Profile Second — Sequential Whisper<->Bielik Swap (US-029 profile 2)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Create Docker Compose preset `compose.yml` delivered second for solo-vulkan: AMD Ryzen iGPU sequential Whisper<->Bielik swap supporting <=1 heavy engine resident, guaranteed cleanup and Time-to-SOAP budgets.
 
 **Acceptance Criteria**:
-- [ ] `compose.yml` second profile composes AMD Ryzen iGPU solo-vulkan with sequential Whisper<->Bielik swap supporting <=1 heavy engine resident
-- [ ] Guaranteed cleanup on completion/failure/cancel/revocation configured; Time-to-SOAP <=70 s typical / <=120 s cap respected
-- [ ] Profile compose configuration validates VRAM/RAM ceilings and delivery order second
+- [x] `compose.yml` second profile composes AMD Ryzen iGPU solo-vulkan with sequential Whisper<->Bielik swap supporting <=1 heavy engine resident
+- [x] Guaranteed cleanup on completion/failure/cancel/revocation configured; Time-to-SOAP <=70 s typical / <=120 s cap respected
+- [x] Profile compose configuration validates VRAM/RAM ceilings and delivery order second
 
 **Blocked by**: TASK-004, TASK-019, TASK-022, TASK-024, TASK-053
 **Blocks**: TASK-057
@@ -898,15 +898,15 @@ Create Docker Compose preset `compose.yml` delivered second for solo-vulkan: AMD
 ---
 
 ### TASK-056: compose.rtx.yml rtx-cuda Profile Last — Resident Whisper + LLM RTX VRAM (US-029 profile 3)
-**Priority**: P0 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P0 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Create Docker Compose preset `compose.rtx.yml` delivered last for rtx-cuda: Whisper + LLM resident on RTX 12 GB VRAM within total <=10.0 GB VRAM + >=2.0 GB safety buffer, `--parallel 1` FIFO queue for up to 3 simultaneous room finishes.
 
 **Acceptance Criteria**:
-- [ ] `compose.rtx.yml` last profile composes Whisper + LLM resident on RTX 12 GB VRAM with total <=10.0 GB VRAM + >=2.0 GB safety buffer
-- [ ] `--parallel 1` FIFO queue configured for up to 3 simultaneous room finishes
-- [ ] Profile compose configuration validates VRAM/RAM ceilings, JVM heap bounds and delivery order last
+- [x] `compose.rtx.yml` last profile composes Whisper + LLM resident on RTX 12 GB VRAM with total <=10.0 GB VRAM + >=2.0 GB safety buffer
+- [x] `--parallel 1` FIFO queue configured for up to 3 simultaneous room finishes
+- [x] Profile compose configuration validates VRAM/RAM ceilings, JVM heap bounds and delivery order last
 
 **Blocked by**: TASK-004, TASK-019, TASK-022, TASK-024, TASK-053
 **Blocks**: TASK-057
@@ -914,15 +914,15 @@ Create Docker Compose preset `compose.rtx.yml` delivered last for rtx-cuda: Whis
 ---
 
 ### TASK-057: Air-Gapped Offline Bundle & Clinic Installability (US-030)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Package prebuilt containers for offline clinic installation via docker save/docker load + `--no-build` production compose and portable USB setup bundle; zero Maven/JDK/git/internet on clinic hosts; operation during internet outages with zero outbound telemetry; TLS keystore bind-mount + SAN generator works without rebuilding app image.
 
 **Acceptance Criteria**:
-- [ ] Offline bundle deployment supports docker save/docker load + `--no-build` production compose; zero Maven/JDK/git/internet required on clinic hosts
-- [ ] Portable USB setup bundle enables offline installation entirely within clinic LAN even during total internet outage; zero outbound telemetry
-- [ ] Bind-mounted TLS `./certs/keystore.p12` + parameterized SAN generator works without rebuilding app image
+- [x] Offline bundle deployment supports docker save/docker load + `--no-build` production compose; zero Maven/JDK/git/internet required on clinic hosts
+- [x] Portable USB setup bundle enables offline installation entirely within clinic LAN even during total internet outage; zero outbound telemetry
+- [x] Bind-mounted TLS `./certs/keystore.p12` + parameterized SAN generator works without rebuilding app image
 
 **Blocked by**: TASK-004, TASK-053, TASK-054, TASK-055, TASK-056
 **Blocks**: None
@@ -930,15 +930,15 @@ Package prebuilt containers for offline clinic installation via docker save/dock
 ---
 
 ### TASK-058: Browser-Only LAN UI Integration & Deferred v1.1 Affordances Absent (US-031)
-**Priority**: P1 | **Estimate**: 3h | **Status**: Ready
+**Priority**: P1 | **Estimate**: 3h | **Status**: Done
 
 **Description**:
 Integrate browser-only Chrome/Edge LAN UI `/rooms/{roomId}` consent->recording->review three-screen flow: Screen 1 consent/species tiles, Screen 2 recording cockpit Start/End/Cancel gain/mic controls, Screen 3 review/dictation/export panels; UI served at https://vetscribe.lan:8443 or LAN IP; zero software installs/drivers/daemons; zero-auth no accounts/login consent gate independent; verify deferred v1.1 affordances absent while core controls remain present.
 
 **Acceptance Criteria**:
-- [ ] Browser-only Chrome/Edge LAN UI served at https://vetscribe.lan:8443 or LAN IP with zero software installs/drivers/daemons; zero-auth no accounts/login consent gate independent
-- [ ] `/rooms/{roomId}` three-screen flow consent->recording->review exists with Screen 1 consent/species tiles, Screen 2 recording cockpit controls Start/End/Cancel and gain/mic controls, Screen 3 review/dictation/export panels
-- [ ] Deferred v1.1 conveniences (RMS VU-meter/self-test playback, live interim transcript strip, pause/resume controls, tablet chip controls, rich edit popovers) absent in v1.0 UI while core controls remain present; browser UI integration/smoke tests pass
+- [x] Browser-only Chrome/Edge LAN UI served at https://vetscribe.lan:8443 or LAN IP with zero software installs/drivers/daemons; zero-auth no accounts/login consent gate independent
+- [x] `/rooms/{roomId}` three-screen flow consent->recording->review exists with Screen 1 consent/species tiles, Screen 2 recording cockpit controls Start/End/Cancel and gain/mic controls, Screen 3 review/dictation/export panels
+- [x] Deferred v1.1 conveniences (RMS VU-meter/self-test playback, live interim transcript strip, pause/resume controls, tablet chip controls, rich edit popovers) absent in v1.0 UI while core controls remain present; browser UI integration/smoke tests pass
 
 **Blocked by**: TASK-004, TASK-009, TASK-011, TASK-013, TASK-016, TASK-034, TASK-036, TASK-040, TASK-042, TASK-043, TASK-052
 **Blocks**: None

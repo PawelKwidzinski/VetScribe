@@ -16,11 +16,76 @@
     return id;
   }
 
+  function roomId() {
+    const id = Number(document.body.dataset.roomId);
+    return id >= 1 && id <= 3 ? id : null;
+  }
+
+  async function canOperate() {
+    const lease = typeof window !== 'undefined' ? window.VetRoomLease : null;
+    const id = roomId();
+    if (!lease || !id) {
+      return true;
+    }
+    return lease.ensureUnlocked ? lease.ensureUnlocked(id) : !lease.isLocked(id);
+  }
+
+  async function responseBody(response) {
+    try {
+      return await response.json();
+    } catch {
+      return {};
+    }
+  }
+
+  function locked(response, data) {
+    return response.status === 409 &&
+      (data.error === 'ROOM_LOCKED' || data.code === 'ROOM_LOCKED' || data.lockBannerVisible === true);
+  }
+
+  function refused(response, data) {
+    const error = new Error(data.message || `Recording request failed: ${response.status}`);
+    error.status = response.status;
+    error.code = data.error || data.code || 'RECORDING_REQUEST_FAILED';
+    error.data = data;
+    return error;
+  }
+
+  async function checkResponse(response) {
+    const data = await responseBody(response);
+    if (locked(response, data)) {
+      if (typeof window !== 'undefined' && window.VetRoomLease && roomId()) {
+        window.VetRoomLease.handleConflict(roomId(), data);
+      }
+      stop();
+      return false;
+    }
+    if (!response.ok) {
+      throw refused(response, data);
+    }
+    return true;
+  }
+
+  function navigateAfter(action) {
+    if (typeof window === 'undefined' || !window.location || !document.body.dataset) {
+      return;
+    }
+    const target = action === 'end'
+      ? document.body.dataset.reviewUrl
+      : document.body.dataset.consentUrl;
+    if (target) {
+      window.location.href = target;
+    }
+  }
+
   async function start() {
+    if (!(await canOperate())) {
+      return false;
+    }
     const id = sessionId();
     const response = await fetch(`/api/sessions/${id}/recording/start`, { method: 'POST' });
-    if (!response.ok) {
-      throw new Error(`Recording start refused: ${response.status}`);
+    if (!(await checkResponse(response))) {
+      return false;
     }
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { sampleRate: SAMPLE_RATE, channelCount: 1 }
@@ -43,18 +108,35 @@
         socket.send(event.data);
       }
     };
+    return true;
   }
 
   async function end() {
+    if (!(await canOperate())) {
+      return false;
+    }
     const id = sessionId();
-    await fetch(`/api/sessions/${id}/recording/end`, { method: 'POST' });
+    const response = await fetch(`/api/sessions/${id}/recording/end`, { method: 'POST' });
+    if (!(await checkResponse(response))) {
+      return false;
+    }
     stop();
+    navigateAfter('end');
+    return true;
   }
 
   async function cancel() {
+    if (!(await canOperate())) {
+      return false;
+    }
     const id = sessionId();
-    await fetch(`/api/sessions/${id}/recording/cancel`, { method: 'POST' });
+    const response = await fetch(`/api/sessions/${id}/recording/cancel`, { method: 'POST' });
+    if (!(await checkResponse(response))) {
+      return false;
+    }
     stop();
+    navigateAfter('cancel');
+    return true;
   }
 
   function stop() {
@@ -75,5 +157,11 @@
     }
   }
 
-  window.VetAudioCapture = { start, end, cancel, stop };
+  const api = { start, end, cancel, stop };
+  if (typeof window !== 'undefined') {
+    window.VetAudioCapture = api;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
 })();

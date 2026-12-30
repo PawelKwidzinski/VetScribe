@@ -30,7 +30,7 @@ public final class SoloVulkanSwapGate {
 
     public static final class EngineLease implements AutoCloseable {
         private final SoloVulkanSwapGate gate;
-        private boolean closed;
+        private volatile boolean closed;
 
         private EngineLease(SoloVulkanSwapGate gate) {
             this.gate = gate;
@@ -39,12 +39,16 @@ public final class SoloVulkanSwapGate {
         @Override
         public void close() {
             if (!closed) {
-                closed = true;
-                gate.release();
+                synchronized (this) {
+                    if (!closed) {
+                        closed = true;
+                        gate.release();
+                    }
+                }
             }
         }
 
-        public synchronized boolean isClosed() {
+        public boolean isClosed() {
             return closed;
         }
     }

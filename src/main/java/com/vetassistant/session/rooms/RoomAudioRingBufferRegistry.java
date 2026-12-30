@@ -1,5 +1,6 @@
 package com.vetassistant.session.rooms;
 
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Isolated volatile ring buffer per clinic room. */
@@ -8,11 +9,15 @@ public class RoomAudioRingBufferRegistry {
             new ConcurrentHashMap<>();
 
     public RoomAudioRingBuffer get(int roomId) {
-        if (roomId < 1 || roomId > 3) {
-            throw new IllegalArgumentException("roomId must be between 1 and 3");
-        }
+        RoomContextRegistry.validateRoomId(roomId);
         return buffers.computeIfAbsent(
                 roomId,
                 ignored -> new RoomAudioRingBuffer(roomId, RoomAudioRingBuffer.MAX_CAPACITY_BYTES));
+    }
+
+    /** Inspects a room without allocating its large ring buffer just to render status. */
+    public Optional<RoomAudioRingBuffer> find(int roomId) {
+        RoomContextRegistry.validateRoomId(roomId);
+        return Optional.ofNullable(buffers.get(roomId));
     }
 }

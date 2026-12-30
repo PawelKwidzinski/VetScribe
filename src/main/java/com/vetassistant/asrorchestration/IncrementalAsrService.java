@@ -49,38 +49,55 @@ public final class IncrementalAsrService {
     }
 
     public List<TranscriptSegment> processRoom(UUID sessionId, int roomId) {
-        List<TranscriptSegment> result = new ArrayList<>();
-        while (true) {
-            List<SpeechSegment> speechSegments = vadPipeline.drain(roomId);
-            if (speechSegments.isEmpty()) {
-                break;
-            }
-            try {
-                for (SpeechSegment speech : speechSegments) {
-                    AsrRequest request =
-                            new AsrRequest(sessionId, roomId, speech, InferenceKind.FINAL);
-                    if (!limiter.enqueue(request)) {
-                        continue;
-                    }
-                    AsrRequest queued = limiter.dequeue().orElse(null);
-                    if (queued == null) {
-                        continue;
-                    }
-                    TranscriptSegment segment =
-                            limiter.execute(
-                                    queued,
-                                    () -> transcribeAndStore(sessionId, roomId, queued.segment()));
-                    if (segment != null) {
-                        result.add(segment);
-                    }
+        long drainStarted = System.nanoTime();
+        try {
+            List<TranscriptSegment> result = new ArrayList<>();
+            while (true) {
+                List<SpeechSegment> speechSegments = vadPipeline.drain(sessionId, roomId);
+                if (speechSegments.isEmpty()) {
+                    break;
                 }
-            } catch (RuntimeException exception) {
-                vadPipeline.requeue(roomId);
-                throw exception;
+                result.addAll(processSegments(sessionId, roomId, speechSegments));
+                if (vadPipeline.pendingCount(roomId) == 0) {
+                    break;
+                }
             }
-            if (vadPipeline.pendingCount(roomId) == 0) {
-                break;
+            return List.copyOf(result);
+        } finally {
+            limiter.recordDrainLatency(
+                    java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(
+                            System.nanoTime() - drainStarted));
+        }
+    }
+
+    /** Runs inference for already drained VAD segments without holding the PCM queue. */
+    public List<TranscriptSegment> processSegments(
+            UUID sessionId, int roomId, List<SpeechSegment> speechSegments) {
+        List<TranscriptSegment> result = new ArrayList<>();
+        if (speechSegments.isEmpty()) {
+            return List.of();
+        }
+        try {
+            for (SpeechSegment speech : speechSegments) {
+                AsrRequest request = new AsrRequest(sessionId, roomId, speech, InferenceKind.FINAL);
+                if (!limiter.enqueue(request)) {
+                    continue;
+                }
+                AsrRequest queued = limiter.dequeue().orElse(null);
+                if (queued == null) {
+                    continue;
+                }
+                TranscriptSegment segment =
+                        limiter.execute(
+                                queued,
+                                () -> transcribeAndStore(sessionId, roomId, queued.segment()));
+                if (segment != null) {
+                    result.add(segment);
+                }
             }
+        } catch (RuntimeException exception) {
+            vadPipeline.requeue(roomId);
+            throw exception;
         }
         return List.copyOf(result);
     }

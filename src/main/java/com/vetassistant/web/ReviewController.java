@@ -83,6 +83,7 @@ public class ReviewController {
                         : diagnosisCodeRepository.findBySessionId(sessionId);
         Map<String, Object> model = new HashMap<>();
         model.put("sessionId", sessionId);
+        model.put("roomId", roomId);
         model.put("metrics", metrics);
         model.put("soapDraft", draft);
         model.put("diagnosisCodes", diagnosisCodes);
