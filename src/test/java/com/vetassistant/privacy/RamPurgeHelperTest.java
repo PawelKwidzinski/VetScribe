@@ -36,6 +36,23 @@ class RamPurgeHelperTest {
     }
 
     @Test
+    void shouldMeasurePurgeLatencyInMilliseconds() {
+        RamPurgeResult result =
+                new RamPurgeHelper()
+                        .purge(
+                                List.of(() -> {
+                                    try {
+                                        Thread.sleep(20);
+                                    } catch (InterruptedException exception) {
+                                        Thread.currentThread().interrupt();
+                                        throw new IllegalStateException(exception);
+                                    }
+                                }));
+
+        assertThat(result.purgeLatencyMs()).isGreaterThanOrEqualTo(10).isLessThan(1000);
+    }
+
+    @Test
     void shouldCreateRamPurgedSuccessAuditEvidence() {
         // AC-4: purge evidence uses the technical event and measured latency.
         UUID sessionId = UUID.randomUUID();

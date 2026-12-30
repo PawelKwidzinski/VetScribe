@@ -23,6 +23,23 @@ public class SessionBufferRegistry {
 
     public RamPurgeResult purge(UUID sessionId) {
         List<RamPurgeable> sessionBuffers = buffers.remove(sessionId);
-        return purgeHelper.purge(sessionBuffers == null ? List.of() : sessionBuffers);
+        if (sessionBuffers == null) {
+            return purgeHelper.purge(List.of());
+        }
+        try {
+            return purgeHelper.purge(sessionBuffers);
+        } catch (RuntimeException | Error exception) {
+            // A failed purge must remain retryable instead of becoming a false empty success.
+            buffers.compute(
+                    sessionId,
+                    (ignored, current) -> {
+                        List<RamPurgeable> restored = new CopyOnWriteArrayList<>(sessionBuffers);
+                        if (current != null) {
+                            restored.addAll(current);
+                        }
+                        return restored;
+                    });
+            throw exception;
+        }
     }
 }

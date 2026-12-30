@@ -14,8 +14,9 @@ public class SessionConfiguration {
     }
 
     @Bean
-    SessionService sessionService(SessionRepository repository) {
-        return new SessionService(repository);
+    SessionService sessionService(
+            SessionRepository repository, TabLeaseService leases, RoomContextRegistry contexts) {
+        return new SessionService(repository, leases, contexts);
     }
 
     @Bean
@@ -29,8 +30,8 @@ public class SessionConfiguration {
     }
 
     @Bean
-    TranscriptRepository transcriptRepository() {
-        return new TranscriptRepository();
+    TranscriptRepository transcriptRepository(SessionBufferRegistry bufferRegistry) {
+        return new TranscriptRepository(bufferRegistry);
     }
 
     @Bean

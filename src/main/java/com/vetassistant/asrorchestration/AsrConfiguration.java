@@ -26,8 +26,10 @@ public class AsrConfiguration {
 
     @Bean
     PerRoomVadPipeline perRoomVadPipeline(
-            RoomAudioRingBufferRegistry rooms, SileroVadSegmenter segmenter) {
-        return new PerRoomVadPipeline(rooms, segmenter);
+            RoomAudioRingBufferRegistry rooms,
+            SileroVadSegmenter segmenter,
+            SessionBufferRegistry bufferRegistry) {
+        return new PerRoomVadPipeline(rooms, segmenter, bufferRegistry);
     }
 
     @Bean
