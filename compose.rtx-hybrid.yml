@@ -15,8 +15,8 @@ x-vetassistant-resource-ceiling:
   nvidiaTotalMiB: 10240
   nvidiaSafetyBufferMiB: 2048
   declaredWhisperVramMiB: 2048
-  declaredLlmVramMiB: 6144
-  declaredNvidiaVramMiB: 6144
+  declaredLlmVramMiB: 10240
+  declaredNvidiaVramMiB: 10240
 x-vetassistant-orchestration:
   sequentialSwap: false
   maxResidentHeavyEngines: 2
@@ -48,8 +48,10 @@ services:
       VETASSISTANT_WHISPER_VRAMMIB: "${VETASSISTANT_WHISPER_VRAMMIB:-2048}"
       WHISPER_SERVER_URL: http://whisper:8081
       BIELIK_PARALLEL: ${BIELIK_PARALLEL:-2}
+      BIELIK_CTX_SIZE: ${BIELIK_CTX_SIZE:-8192}
+      BIELIK_N_GPU_LAYERS: ${BIELIK_N_GPU_LAYERS:-50}
       BIELIK_LOAD_MODE: ${BIELIK_LOAD_MODE:-no-mlock}
-      VETASSISTANT_BIELIK_VRAMMIB: "${VETASSISTANT_BIELIK_VRAMMIB:-6144}"
+      VETASSISTANT_BIELIK_VRAMMIB: "${VETASSISTANT_BIELIK_VRAMMIB:-10240}"
       BIELIK_SERVER_URL: http://bielik:8082
       VETASSISTANT_RESOURCES_HOSTRAMBUDGETMIB: "${VETASSISTANT_RESOURCES_HOSTRAMBUDGETMIB:-8192}"
       VETASSISTANT_RESOURCES_JVMMINHEAPMIB: "${VETASSISTANT_RESOURCES_JVMMINHEAPMIB:-256}"
@@ -100,10 +102,10 @@ services:
       VETASSISTANT_PROFILE: rtx-hybrid
       BIELIK_MODEL_PATH: /app/models/Bielik-11B-v3.2-Instruct.Q4_K_M.gguf
       BIELIK_MODEL_ALIAS: bielik-11b
-      BIELIK_CTX_SIZE: "4096"
+      BIELIK_CTX_SIZE: ${BIELIK_CTX_SIZE:-8192}
       BIELIK_PARALLEL: ${BIELIK_PARALLEL:-2}
       BIELIK_LOAD_MODE: ${BIELIK_LOAD_MODE:-no-mlock}
-      BIELIK_N_GPU_LAYERS: "12"
+      BIELIK_N_GPU_LAYERS: ${BIELIK_N_GPU_LAYERS:-50}
       BIELIK_PORT: "8082"
     volumes:
       - ./models:/app/models:ro

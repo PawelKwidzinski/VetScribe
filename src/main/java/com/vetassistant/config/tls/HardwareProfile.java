@@ -19,7 +19,7 @@ public enum HardwareProfile {
             2,
             3,
             2048,
-            6144,
+            10240,
             2,
             false,
             30,

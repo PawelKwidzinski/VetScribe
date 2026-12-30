@@ -15,6 +15,7 @@ class HardwareProfileResourceTest {
         assertThat(hybrid.getWhisperDeviceNode()).isEqualTo("/dev/dri");
         assertThat(hybrid.getMinParallel()).isEqualTo(2);
         assertThat(hybrid.getMaxParallel()).isEqualTo(3);
+        assertThat(hybrid.getLlmVramMiB()).isEqualTo(10_240);
 
         HardwareProfile solo = HardwareProfile.fromId("solo-vulkan");
         assertThat(solo.getDeliveryOrder()).isEqualTo(2);
@@ -22,6 +23,7 @@ class HardwareProfileResourceTest {
         assertThat(solo.getWhisperDeviceNode()).isEqualTo("/dev/dri");
         assertThat(solo.isSequentialSwap()).isTrue();
         assertThat(solo.getMaxResidentHeavyEngines()).isEqualTo(1);
+        assertThat(solo.getLlmVramMiB()).isEqualTo(6_144);
         assertThat(solo.getTimeToSoapTypicalSeconds()).isEqualTo(70);
         assertThat(solo.getTimeToSoapCapSeconds()).isEqualTo(120);
         assertThat(solo.getCleanupTriggers())
@@ -34,6 +36,7 @@ class HardwareProfileResourceTest {
         assertThat(rtx.getMinParallel()).isEqualTo(1);
         assertThat(rtx.getMaxParallel()).isEqualTo(1);
         assertThat(rtx.getMaxResidentHeavyEngines()).isEqualTo(2);
+        assertThat(rtx.getLlmVramMiB()).isEqualTo(6_144);
     }
 
     @Test

@@ -27,6 +27,8 @@ class DeploymentProfileConfigurationTest {
         assertThat(ceiling.get("audioBytes")).isEqualTo(172_800_000);
         assertThat(ceiling.get("nvidiaDeviceMiB")).isEqualTo(12_288);
         assertThat(ceiling.get("nvidiaSafetyBufferMiB")).isEqualTo(2_048);
+        assertThat(ceiling.get("declaredLlmVramMiB")).isEqualTo(10_240);
+        assertThat(ceiling.get("declaredNvidiaVramMiB")).isEqualTo(10_240);
 
         Map<String, Object> services = map(compose.get("services"));
         Map<String, Object> whisper = map(services.get("whisper"));
@@ -34,6 +36,16 @@ class DeploymentProfileConfigurationTest {
         assertThat(whisper.get("environment").toString()).contains("GGML_VULKAN=1");
         Map<String, Object> bielik = map(services.get("bielik"));
         assertThat(bielik.get("environment").toString()).contains("GGML_CUDA=1");
+        assertThat(bielik.get("environment").toString())
+                .contains("BIELIK_N_GPU_LAYERS")
+                .contains("${BIELIK_N_GPU_LAYERS:-50}");
+        assertThat(bielik.get("environment").toString())
+                .contains("BIELIK_CTX_SIZE")
+                .contains("8192");
+        Map<String, Object> app = map(services.get("app"));
+        assertThat(app.get("environment").toString())
+                .contains("VETASSISTANT_BIELIK_VRAMMIB")
+                .contains("10240");
         assertThat(bielik.get("environment").toString())
                 .contains("BIELIK_PARALLEL")
                 .contains("${BIELIK_PARALLEL:-2}");
