@@ -35,10 +35,15 @@
       approved: false,
       revoked: false,
       error: '',
+      transcriptStop: null,
 
       init() {
         if (window.location?.search && new URLSearchParams(window.location.search).get('revoked') === '1') {
           this.revoked = true;
+        }
+        if (document.body.dataset.sessionId) {
+          this.sessionId = document.body.dataset.sessionId;
+          this.connectTranscript();
         }
         if (lease()) {
           lease().enter(this.roomId, (state) => {
@@ -58,6 +63,21 @@
       setGain(value) {
         this.gain = Number(value);
         window.VetAudioPreflight?.setGain(this.gain);
+      },
+
+      connectTranscript() {
+        this.disconnectTranscript();
+        const container = document.getElementById('transcript-stream');
+        if (container && window.VetTranscriptStream) {
+          this.transcriptStop = window.VetTranscriptStream.mount(this.sessionId, container);
+        }
+      },
+
+      disconnectTranscript() {
+        if (this.transcriptStop) {
+          this.transcriptStop();
+          this.transcriptStop = null;
+        }
       },
 
       reviewUrl() {
@@ -91,6 +111,7 @@
         }
         this.sessionId = data.sessionId;
         document.body.dataset.sessionId = this.sessionId;
+        this.connectTranscript();
         const consentResponse = await fetch(`/api/sessions/${this.sessionId}/consent`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -183,6 +204,7 @@
           this.sessionId = null;
           this.consentConfirmed = false;
           this.screen = 'consent';
+          this.disconnectTranscript();
           delete document.body.dataset.sessionId;
           if (lease()) {
             await lease().release(this.roomId);
@@ -218,6 +240,7 @@
           this.recording = false;
           this.sessionId = null;
           delete document.body.dataset.sessionId;
+          this.disconnectTranscript();
           this.revoked = true;
           this.consentConfirmed = false;
           this.screen = 'consent';
